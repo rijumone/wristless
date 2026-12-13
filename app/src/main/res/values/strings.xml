@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wristless</string>
+    <string name="face_diver">Diver</string>
+    <string name="community_body">Own or covet a watch that should be here? Ask for it, or show off your home screen.</string>
+    <string name="community_request">Request a face</string>
+    <string name="community_share">Share your home screen</string>
+    <string name="community_request_url" translatable="false">https://github.com/rijumone/wristless/issues/new?template=face_request.yml</string>
+    <string name="community_share_url" translatable="false">https://github.com/rijumone/wristless/discussions</string>
+    <string name="face_diver_description">Classic dive watch: 60-minute bezel, lume indices and date at 3.</string>
+    <string name="app_tagline">Unbranded watch faces for your home screen, inspired by real watches.</string>
+    <string name="face_world">World Time</string>
+    <string name="face_world_description">Digital world-time watch: LCD time with seconds, small analog dial, and your time zone\'s city on a world map.</string>
+    <string name="face_octagon">Octagon</string>
+    <string name="face_octagon_description">Steel octagon: brushed bezel, vertically brushed dial with a minute track, applied 12 and 6, and date at 3.</string>
+    <string name="face_sports">5Sports</string>
+    <string name="face_databank">Data Bank</string>
+    <string name="face_databank_description">Steel databank digital watch: big LCD with a dot-matrix day, time with seconds, and the year and date.</string>
+    <string name="face_roman">Roman</string>
+    <string name="face_roman_description">Gold rectangular dress watch: champagne sunburst dial, black Roman numerals, railway minute track and lance hands.</string>
+    <string name="face_sports_description">Automatic GMT sports watch: two-tone 24-hour bezel, sunburst dial, lume dots, date at 3 and a gold GMT hand.</string>
+    <string name="world_map_description">World map showing %1$s</string>
+    <string name="exact_title">LCD-style time</string>
+    <string name="exact_body">To draw the time in LCD digits, the app redraws it each minute, which needs permission to set alarms. Without it, the time shows in your phone\'s font. Seconds and the date work either way.</string>
+    <string name="exact_allow">Allow</string>
+    <string name="add_to_home">Add to home screen</string>
+    <string name="pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen, tap Widgets and find Wristless.</string>
+
+    <string name="dial_text">Dial text</string>
+    <string name="colors">Colours</string>
+    <string name="color_use">Use</string>
+    <string name="color_default">Default</string>
+    <string name="color_hex_hint">#RRGGBB</string>
+    <string name="color_bad_hex">Enter a colour as #RRGGBB.</string>
+    <string name="color_case">Case</string>
+    <string name="color_bezel">Bezel</string>
+    <string name="color_bezel_print">Bezel markings</string>
+    <string name="color_dial">Dial</string>
+    <string name="color_dial_print">Dial markings and text</string>
+    <string name="color_indices">Index frames</string>
+    <string name="color_indices_applied">Indices and numerals</string>
+    <string name="color_lume">Lume</string>
+    <string name="color_hands">Hands</string>
+    <string name="color_accent">Seconds hand</string>
+    <string name="color_bezel_upper">Bezel, upper half</string>
+    <string name="color_bezel_lower">Bezel, lower half</string>
+    <string name="color_gmt">GMT hand and text</string>
+    <string name="label_brand">Top (logo)</string>
+    <string name="label_lower">Bottom</string>
+    <string name="label_left6">Beside 6, left</string>
+    <string name="label_right6">Beside 6, right</string>
+    <string name="hint_brand">Empty</string>
+    <string name="save">Save</string>
+    <string name="reset">Reset</string>
+    <string name="saved">Saved. Widgets updated.</string>
+
+    <string name="label_world_top">Top of case</string>
+    <string name="label_world_brand">Logo</string>
+    <string name="label_world_alarms">Above the dial</string>
+    <string name="label_world_wr">Below the dial</string>
+    <string name="label_world_battery">Below the display</string>
+    <string name="label_world_bottom">Bottom of case</string>
+    <string name="label_octagon_wr">Above 6, upper</string>
+    <string name="label_octagon_depth">Above 6, lower</string>
+    <string name="label_sports_auto">Above 6, script</string>
+    <string name="label_sports_gmt">Above 6, lower</string>
+    <string name="label_roman_wr">Above 6</string>
+    <string name="label_roman_left6">At 6, left box</string>
+    <string name="label_roman_right6">At 6, right box</string>
+    <string name="label_databank_wr">Above the display, right</string>
+    <string name="label_databank_left">Above the display, left</string>
+    <string name="label_databank_right">Above the display, large</string>
+    <string name="gmt_zone_title">GMT hand</string>
+    <string name="gmt_zone_body">The gold hand goes round once a day and reads against the 24-hour bezel. Choose the time zone it shows.</string>
+    <string name="gmt_zone_local">This phone\'s time zone</string>
+    <string name="gmt_zone_choose">Change</string>
+    <string name="sweep_title">Smooth seconds</string>
+    <string name="sweep_body">Android moves the seconds hand of every home-screen clock once a second, and apps can\'t change that. To make it sweep in six small steps a second, as an automatic does, run this once from a computer with adb. It applies to all clock widgets, only while the home screen is showing, and Android may reset it after a system update. It also makes the seconds of World Time and Data Bank roll from one number to the next instead of changing at once.</string>
+    <string name="sweep_copy">Copy command</string>
+    <string name="sweep_copied">Command copied.</string>
+
+    <string name="default_brand" translatable="false"></string>
+    <string name="world_default_top" translatable="false">WORLD TIME</string>
+    <string name="world_default_alarms" translatable="false">5ALARMS</string>
+    <string name="world_default_wr" translatable="false">WR100M</string>
+    <string name="world_default_battery" translatable="false">10YEAR BATTERY</string>
+    <string name="world_default_bottom" translatable="false">ILLUMINATOR</string>
+    <string name="octagon_default_wr" translatable="false">WATER RESIST</string>
+    <string name="octagon_default_depth" translatable="false">50M</string>
+    <string name="sports_default_auto" translatable="false">Automatic</string>
+    <string name="sports_default_gmt" translatable="false">GMT</string>
+    <string name="roman_default_wr" translatable="false">WR 50M</string>
+    <string name="databank_default_top" translatable="false">ILLUMINATOR</string>
+    <string name="databank_default_wr" translatable="false">WATER RESIST</string>
+    <string name="databank_default_left" translatable="false">MULTI LINGUAL</string>
+    <string name="databank_default_right" translatable="false">DATA BANK</string>
+    <string name="databank_default_battery" translatable="false">10 YEAR BATTERY</string>
+    <string name="sweep_command" translatable="false">adb shell device_config put widget AnalogClockFeature__analog_clock_seconds_hand_fps 6</string>
+    <string name="default_lower" translatable="false">WR 200M</string>
+    <string name="default_left6" translatable="false">JAPAN</string>
+    <string name="default_right6" translatable="false">MOV\'T</string>
+</resources>

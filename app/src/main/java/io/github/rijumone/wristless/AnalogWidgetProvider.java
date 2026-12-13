@@ -1,0 +1,115 @@
+package io.github.rijumone.wristless;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.SizeF;
+import android.widget.RemoteViews;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+
+/**
+ * A home-screen widget for an analog face. The system animates the AnalogClock hands by itself;
+ * this provider lays out the dial for the widget's size and redraws the date just after midnight
+ * and whenever the clock or time zone changes.
+ */
+public abstract class AnalogWidgetProvider extends AppWidgetProvider {
+
+    private static final String ACTION_NEW_DAY = "io.github.rijumone.wristless.action.NEW_DAY";
+    /** How late the midnight redraw may run; an inexact window needs no exact-alarm permission. */
+    private static final long MIDNIGHT_WINDOW_MS = 60_000;
+
+    abstract Face face();
+
+    /** For a face with more to redraw than the date, e.g. a 24-hour hand: schedules its next redraw. */
+    void scheduleTicks(Context context) {
+    }
+
+    void cancelTicks(Context context) {
+    }
+
+    /** Handles a broadcast scheduleTicks asked for; returns false for any other. */
+    boolean onTick(Context context, Intent intent) {
+        return false;
+    }
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+        for (int id : appWidgetIds) {
+            update(context, manager, id, face());
+        }
+        scheduleMidnight(context);
+        scheduleTicks(context);
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        String action = intent.getAction();
+        if (ACTION_NEW_DAY.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            updateAll(context, face());
+            scheduleMidnight(context);
+            scheduleTicks(context);
+        } else if (!onTick(context, intent)) {
+            super.onReceive(context, intent);
+        }
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        context.getSystemService(AlarmManager.class).cancel(newDayIntent(context));
+        cancelTicks(context);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
+        update(context, manager, id, face());
+    }
+
+    private void scheduleMidnight(Context context) {
+        long midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        context.getSystemService(AlarmManager.class)
+                .setWindow(AlarmManager.RTC, midnight + 1_000, MIDNIGHT_WINDOW_MS, newDayIntent(context));
+    }
+
+    private PendingIntent newDayIntent(Context context) {
+        Intent intent = new Intent(context, getClass()).setAction(ACTION_NEW_DAY);
+        return PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Redraws every widget of the face, e.g. after its text or colours change. */
+    static void updateAll(Context context, Face face) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        for (int id : manager.getAppWidgetIds(new ComponentName(context, face.provider))) {
+            update(context, manager, id, face);
+        }
+    }
+
+    private static void update(Context context, AppWidgetManager manager, int id, Face face) {
+        RemoteViews views = face.build(context, dialSizeDp(manager.getAppWidgetOptions(id)));
+        views.setOnClickPendingIntent(R.id.widget_root, FaceActivity.openIntent(context, face));
+        manager.updateAppWidget(id, views);
+    }
+
+    /** The dial fills the smaller side of the widget. Uses the portrait size the launcher reports. */
+    static float dialSizeDp(Bundle options) {
+        ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
+        if (sizes != null && !sizes.isEmpty()) {
+            SizeF size = sizes.get(0);
+            return Math.min(size.getWidth(), size.getHeight());
+        }
+        int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+        int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        float dial = Math.min(width, height);
+        return dial > 0 ? dial : 150f;
+    }
+}

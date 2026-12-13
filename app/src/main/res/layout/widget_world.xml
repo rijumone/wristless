@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The World Time face. WorldFace sizes and places every child; they start centred and 1dp. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/face"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/world_face" />
+
+    <ImageView android:id="@+id/text_top" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_brand" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_alarms" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_wr" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_battery" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_bottom" style="@style/WorldImage" />
+    <ImageView android:id="@+id/city" style="@style/WorldImage" />
+    <ImageView android:id="@+id/map" style="@style/WorldImage" />
+    <ImageView android:id="@+id/day_date" style="@style/WorldImage" />
+    <ImageView android:id="@+id/time" style="@style/WorldImage" />
+
+    <!-- Used instead of the time image when the app can't redraw it every minute. -->
+    <TextClock
+        android:id="@+id/time_text"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:fontFamily="sans-serif-condensed"
+        android:format12Hour="h:mm"
+        android:format24Hour="H:mm"
+        android:gravity="end|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="#FF1F2124"
+        android:textStyle="bold|italic"
+        android:visibility="gone" />
+
+    <!-- The small dial's LCD hands. -->
+    <AnalogClock
+        android:id="@+id/dial"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:dial="@drawable/world_dial_frame"
+        android:hand_hour="@drawable/world_dial_hour"
+        android:hand_minute="@drawable/world_dial_minute"
+        android:hand_second="@drawable/world_dial_second" />
+
+    <!-- The seconds: a window that clips a wheel of digits turned by a second hand. -->
+    <FrameLayout
+        android:id="@+id/sec_window"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center">
+
+        <AnalogClock
+            android:id="@+id/sec_wheel"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:layout_gravity="center"
+            android:dial="@drawable/world_sec_frame"
+            android:hand_hour="@android:color/transparent"
+            android:hand_minute="@android:color/transparent"
+            android:hand_second="@drawable/world_sec_wheel"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+</FrameLayout>

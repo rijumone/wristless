@@ -1,0 +1,35 @@
+name: Bug report
+description: Something on a face or in the app doesn't work or looks wrong.
+labels: ["bug"]
+body:
+  - type: input
+    id: face
+    attributes:
+      label: Face
+      placeholder: e.g. Data Bank
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what happened instead? A screenshot helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: e.g. Pixel 8, Android 15
+    validations:
+      required: true
+  - type: input
+    id: launcher
+    attributes:
+      label: Launcher
+      placeholder: e.g. Pixel Launcher, Nova, One UI Home
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the app's listing on the Play Store or in Android's app info.

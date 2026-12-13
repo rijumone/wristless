@@ -1,0 +1,40 @@
+# --- Secrets & machine-specific config (never commit) ---
+local.properties
+keystore.properties
+signing.properties
+secrets.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+google-services.json
+.env
+.env.*
+
+# --- Build outputs ---
+build/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# --- IDE / OS ---
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+
+# --- Python ---
+__pycache__/
+*.pyc

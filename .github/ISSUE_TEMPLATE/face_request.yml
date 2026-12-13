@@ -1,0 +1,54 @@
+name: Face request
+description: Ask for a face inspired by a watch you own, want, or spotted in the wild.
+title: "Face request: "
+labels: ["face request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Faces are *inspired by* real watches: no brand names or logos, and the
+        printed text stays editable. Upvote existing requests with 👍 instead of opening duplicates.
+  - type: input
+    id: watch
+    attributes:
+      label: The watch
+      description: What is it? A make and model is fine here, it just helps us find reference photos.
+      placeholder: e.g. a gold tank watch with Roman numerals
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of face
+      options:
+        - Analog
+        - Digital
+        - Ana-digi (hands and a display)
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos
+      description: |
+        Drag photos here. A sharp photo taken straight on from the front works best; a side view helps
+        with the case. Photos of your own watch are ideal.
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Printed text
+      description: What is printed on the dial and bezel? Which of it should be editable?
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Complications that matter to you (date, GMT hand, day, seconds), colours you'd want, where you saw it.
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Sharing
+      options:
+        - label: I took these photos, or I'm allowed to share them.
+          required: true

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview only (about a 150dp dial), drawn with system fonts.
+     The live widget is widget_diver.xml, whose text DiverFace renders with the bundled fonts. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/diver_dial_full" />
+
+    <TextView
+        style="@style/DialText"
+        android:layout_width="49dp"
+        android:layout_marginBottom="23dp"
+        android:fontFamily="@font/archivo_expanded_bold"
+        android:textSize="5.5dp" />
+
+    <TextView
+        style="@style/DialText"
+        android:layout_width="45dp"
+        android:layout_marginTop="24dp"
+        android:fontFamily="@font/tinos_bold"
+        android:text="@string/default_lower"
+        android:textSize="4.7dp" />
+
+    <TextView
+        style="@style/DialText"
+        android:layout_width="9dp"
+        android:layout_marginTop="47dp"
+        android:layout_marginEnd="9dp"
+        android:fontFamily="@font/archivo_expanded_semibold"
+        android:gravity="end"
+        android:text="@string/default_left6"
+        android:textSize="2dp" />
+
+    <TextView
+        style="@style/DialText"
+        android:layout_width="9dp"
+        android:layout_marginStart="9dp"
+        android:layout_marginTop="47dp"
+        android:fontFamily="@font/archivo_expanded_semibold"
+        android:gravity="start"
+        android:text="@string/default_right6"
+        android:textSize="2dp" />
+
+    <!-- Sized to the date aperture; auto-size fits one or two digits. -->
+    <TextClock
+        android:layout_width="9dp"
+        android:layout_height="6dp"
+        android:layout_gravity="center"
+        android:layout_marginStart="34dp"
+        android:autoSizeMaxTextSize="200dp"
+        android:autoSizeMinTextSize="1dp"
+        android:autoSizeStepGranularity="0.25dp"
+        android:autoSizeTextType="uniform"
+        android:fontFamily="@font/michroma"
+        android:format12Hour="d"
+        android:format24Hour="d"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/date_ink" />
+
+    <AnalogClock
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/clock_hands_only_dial"
+        android:hand_hour="@drawable/diver_hour_full"
+        android:hand_minute="@drawable/diver_minute_full"
+        android:hand_second="@drawable/diver_second_full" />
+
+    <ImageView
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:src="@drawable/diver_cap_full" />
+</FrameLayout>

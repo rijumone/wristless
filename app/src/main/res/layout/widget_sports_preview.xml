@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview only, in the default colours. The launcher can't use the app's fonts or
+     draw the GMT hand, so the dial text, GMT hand and cap are pre-drawn full-size overlays
+     (gen_sports.py). The live widget is widget_sports.xml, which SportsFace fills in. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/sports_dial_full" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/sports_preview_under" />
+
+    <AnalogClock
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/clock_hands_only_dial"
+        android:hand_hour="@drawable/sports_hour_full"
+        android:hand_minute="@drawable/sports_minute_full"
+        android:hand_second="@drawable/sports_second_full" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/sports_preview_cap" />
+</FrameLayout>

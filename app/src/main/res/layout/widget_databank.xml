@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Data Bank face. DataBankFace sizes and places every child; they start centred and 1dp. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/face"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/databank_face" />
+
+    <!-- The editable print, drawn by the app. -->
+    <ImageView android:id="@+id/text_top" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_brand" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_wr" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_left" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_right" style="@style/WorldImage" />
+    <ImageView android:id="@+id/text_battery" style="@style/WorldImage" />
+    <!-- Day, time and date: redrawn each minute. -->
+    <ImageView android:id="@+id/day" style="@style/WorldImage" />
+    <ImageView android:id="@+id/time" style="@style/WorldImage" />
+    <ImageView android:id="@+id/date" style="@style/WorldImage" />
+
+    <!-- Used instead of the LCD time when the app can't redraw it every minute. -->
+    <TextClock
+        android:id="@+id/time_text"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:fontFamily="sans-serif-condensed"
+        android:format12Hour="h:mm"
+        android:format24Hour="H:mm"
+        android:gravity="end|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="#FF161A1C"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- The seconds: a window that clips a wheel of digits turned by a second hand. -->
+    <FrameLayout
+        android:id="@+id/sec_window"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center">
+
+        <AnalogClock
+            android:id="@+id/sec_wheel"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:layout_gravity="center"
+            android:dial="@drawable/databank_sec_frame"
+            android:hand_hour="@android:color/transparent"
+            android:hand_minute="@android:color/transparent"
+            android:hand_second="@drawable/databank_sec_wheel"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+</FrameLayout>

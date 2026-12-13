@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""Generate the vector drawables for the "Roman" face.
+
+A classic, unbranded gold rectangular dress watch: stepped case with flared flanks, a polished
+inner bevel, a champagne sunburst dial with a railway minute track, sheared black Roman numerals
+whose strokes lean towards the centre while their serifs follow the dial's edge, a fluted crown,
+lance hands and a thin seconds hand with a wedge tail.
+
+Geometry is measured from a reference photo (px) and converted to the 400x400 viewport centred on
+(200, 200) that every analog face shares; the case is taller than it is wide and fits inside it.
+The dial is split into colour layers and the hands into colour parts (see dialkit.py). The dial
+text is drawn by the app (RomanFace.java). Run from the repo root:
+
+    python3 tools/gen_roman.py [--svg preview.svg]
+"""
+import math
+import os
+import random
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dialkit  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, "..", "app", "src", "main", "res")
+OUT = os.path.join(RES, "drawable")
+JAVA = os.path.join(HERE, "..", "app", "src", "main", "java", "io", "github", "rijumone", "wristless")
+APP_FONTS = os.path.join(RES, "font")
+TOOL = "tools/gen_roman.py"
+SIZE_DP = 600
+C = 200.0
+f = dialkit.f
+PX = 200.0 / 560.0   # viewport units per photo pixel
+
+# Default colours, sampled from the photo.
+GOLD = "#FFF2C66E"          # case colour: highlights brighter than this go on top as white
+GOLD_MID = "#FFD8A84E"
+GOLD_DARK = "#FF8A6524"
+DIAL = "#FFF4E0AC"          # the sunburst's lit side
+DIAL_DARK = "#FFC2A46C"     # its shaded side
+PRINT = "#FF1B1915"
+HAND = "#FFE0B55C"          # lit facet of the hands
+HAND_DARK = "#FFA97F2A"
+SECONDS = "#FFD9AE55"
+
+DEFAULTS = {"case": GOLD, "dial": DIAL, "dial_print": PRINT, "hands": HAND, "seconds": SECONDS}
+LABELS = {"case": "color_case", "dial": "color_dial", "dial_print": "color_dial_print",
+          "hands": "color_hands", "seconds": "color_accent"}
+
+
+def u(px):
+    return px * PX
+
+
+# Rectangles as half width, half height (units from the centre).
+DIAL_RECT = (u(316), u(336))
+TRACK_OUT = (u(294), u(326.5))
+TRACK_IN = (u(266), u(299))
+TRACK_LINE = u(2.6)
+BEVEL_OUT = (u(338), u(386))
+FRONT_W = u(360)                       # case front, half width
+FRONT_TOP, FRONT_BOTTOM = -u(437), u(453)
+FLANK_W = u(416)
+FLANK_Y = (-u(336), u(335))            # straight part of the flanks
+FLANK_CURVE = u(56)
+CROWN = (u(415), u(478), u(60))        # x from, x to, half height
+
+
+def poly(points):
+    return "M" + " L".join(f"{f(C + x)},{f(C + y)}" for x, y in points) + " Z"
+
+
+def rect(hw, hh, cx=0.0, cy=0.0):
+    return poly([(cx - hw, cy - hh), (cx + hw, cy - hh), (cx + hw, cy + hh), (cx - hw, cy + hh)])
+
+
+def frame(outer, inner):
+    """The ring between two centred rectangles (even-odd)."""
+    return rect(*outer) + " " + rect(*inner)
+
+
+def facets(outer, inner):
+    """Top, right, bottom and left quads between two centred rectangles."""
+    (ow, oh), (iw, ih) = outer, inner
+    return [poly([(-ow, -oh), (ow, -oh), (iw, -ih), (-iw, -ih)]),
+            poly([(ow, -oh), (ow, oh), (iw, ih), (iw, -ih)]),
+            poly([(ow, oh), (-ow, oh), (-iw, ih), (iw, ih)]),
+            poly([(-ow, oh), (-ow, -oh), (-iw, -ih), (-iw, ih)])]
+
+
+def reach(hw, hh, deg):
+    """Distance from the centre to a centred rectangle's edge along the ray at deg (clockwise from 12)."""
+    s, c = abs(math.sin(math.radians(deg))), abs(math.cos(math.radians(deg)))
+    return min(hw / s if s > 1e-9 else 1e9, hh / c if c > 1e-9 else 1e9)
+
+
+def ray(deg, r):
+    a = math.radians(deg)
+    return r * math.sin(a), -r * math.cos(a)
+
+
+def lit(white, base):
+    lb, lw = dialkit._lum(base), dialkit._lum(white)
+    alpha = max(0.0, min(1.0, (lw - lb) / (255 - lb)))
+    return f"#{round(alpha * 255):02X}FFFFFF"
+
+
+def mix(a, b, t):
+    ca, cb = dialkit._channels(a), dialkit._channels(b)
+    return "#FF" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(ca, cb))
+
+
+def case_outline():
+    """The case's silhouette: top surface, front, and the flared flanks, symmetric left to right."""
+    r = u(22)
+    right = [(FRONT_W - r, FRONT_TOP), (FRONT_W, FRONT_TOP + r),
+             (FRONT_W, FLANK_Y[0] - FLANK_CURVE), (FLANK_W, FLANK_Y[0]), (FLANK_W, FLANK_Y[1]),
+             (FRONT_W, FLANK_Y[1] + FLANK_CURVE), (FRONT_W, FRONT_BOTTOM - u(14)), (FRONT_W - u(14), FRONT_BOTTOM)]
+    left = [(-x, y) for x, y in reversed(right)]
+    return right + left
+
+
+def shoulder(side, top):
+    """One flank's flare: from the front edge out to the flank, as a curve."""
+    s = 1 if side > 0 else -1
+    if top:
+        y0, y1 = FLANK_Y[0] - FLANK_CURVE, FLANK_Y[0]
+    else:
+        y0, y1 = FLANK_Y[1] + FLANK_CURVE, FLANK_Y[1]
+    return (s * FRONT_W, y0), (s * FLANK_W, y1)
+
+
+# --- Roman numerals ----------------------------------------------------------------------------
+
+NUM_H = u(81)          # cap height
+STEM, HAIR = 0.135, 0.045
+SERIF_H = 0.034
+SERIF_THICK, SERIF_THIN = 0.15, 0.1   # serif half widths: thick and thin strokes
+ADVANCE = {"I": 0.25, "V": 0.55, "X": 0.55}
+LEAN = 0.75            # how far the strokes lean towards the centre: a share of the radial angle
+
+
+def glyph(ch, x0):
+    """Polygons for one numeral, in units of the cap height: x from the left, y up from the baseline."""
+    out = []
+
+    def bar(xc, hw, y0, y1):
+        out.append([(xc - hw, y0), (xc + hw, y0), (xc + hw, y1), (xc - hw, y1)])
+
+    def stroke(xt, xb, w):
+        out.append([(xt - w / 2, 1), (xt + w / 2, 1), (xb + w / 2, 0), (xb - w / 2, 0)])
+
+    if ch == "I":
+        xc = x0 + ADVANCE["I"] / 2
+        bar(xc, STEM / 2, 0, 1)
+        bar(xc, STEM / 2 + 0.09, 0, SERIF_H)
+        bar(xc, STEM / 2 + 0.09, 1 - SERIF_H, 1)
+    elif ch == "X":
+        a, b = x0 + 0.13, x0 + 0.42
+        stroke(a, b, STEM * 1.12)
+        stroke(b, a, HAIR * 1.15)
+        bar(a, SERIF_THICK, 1 - SERIF_H, 1)
+        bar(b, SERIF_THIN, 1 - SERIF_H, 1)
+        bar(a, SERIF_THIN, 0, SERIF_H)
+        bar(b, SERIF_THICK, 0, SERIF_H)
+    elif ch == "V":
+        a, m, b = x0 + 0.12, x0 + 0.3, x0 + 0.47
+        w = STEM * 1.12
+        out.append([(a - w / 2, 1), (a + w / 2, 1), (m + 0.02, 0), (m - 0.03, 0)])
+        out.append([(b - HAIR * 0.6, 1), (b + HAIR * 0.6, 1), (m + 0.02, 0.0), (m - 0.006, 0.04)])
+        bar(a, SERIF_THICK, 1 - SERIF_H, 1)
+        bar(b, SERIF_THIN, 1 - SERIF_H, 1)
+    return out
+
+
+def numeral(text, centre, normal, tops_out):
+    """A numeral centred on centre (units), sheared so its strokes lean along the radius.
+
+    normal is the outward normal of the dial edge it sits by; tops_out says whether the glyphs'
+    tops face out (else towards the centre).
+    """
+    x0 = 0.0
+    polys = []
+    for ch in text:
+        polys += glyph(ch, x0)
+        x0 += ADVANCE[ch]
+    width = x0
+    nx, ny = normal
+    a = (nx, ny) if tops_out else (-nx, -ny)            # glyph up
+    e1 = (-a[1], a[0])                                   # reading direction: up turned clockwise
+    cx, cy = centre
+    along = cx * nx + cy * ny
+    perp = (cx - along * nx, cy - along * ny)
+    lean = LEAN / abs(along)
+    sign = 1 if tops_out else -1
+    e2 = (a[0] + sign * perp[0] * lean, a[1] + sign * perp[1] * lean)
+    out = []
+    for p in polys:
+        pts = []
+        for x, y in p:
+            gx, gy = (x - width / 2) * NUM_H, (y - 0.5) * NUM_H
+            pts.append((cx + gx * e1[0] + gy * e2[0], cy + gx * e1[1] + gy * e2[1]))
+        # One winding for every part, so overlaps (serifs on strokes) fill rather than cancel.
+        area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+        if area < 0:
+            pts.reverse()
+        out.append(poly(pts))
+    return " ".join(out)
+
+
+TOP, RIGHT, BOTTOM, LEFT = (0, -1), (1, 0), (0, 1), (-1, 0)
+NUMERALS = [
+    ("XII", (0, -u(245)), TOP, True), ("I", (u(138), -u(245)), TOP, True),
+    ("XI", (-u(138), -u(245)), TOP, True),
+    ("II", (u(213), -u(124)), RIGHT, True), ("III", (u(213), 0), RIGHT, True),
+    ("IIII", (u(213), u(126)), RIGHT, False),
+    ("V", (u(128), u(245)), BOTTOM, False), ("VI", (0, u(245)), BOTTOM, False),
+    ("VII", (-u(130), u(245)), BOTTOM, False),
+    ("VIII", (-u(213), u(128)), LEFT, False), ("IX", (-u(213), 0), LEFT, False),
+    ("X", (-u(213), -u(124)), LEFT, True),
+]
+
+# The box in the bottom of the track for the two small words (RomanFace.java draws them).
+BOX_HALF_W = u(68)
+
+
+# --- The dial ----------------------------------------------------------------------------------
+
+def dial():
+    L = dialkit.Layers(DEFAULTS)
+    rnd = random.Random(11)
+
+    # Crown at 3: a fluted cylinder behind the case.
+    x0, x1, hh = CROWN
+    L.path("case", poly([(x0 - u(10), -hh * 0.55), (x0 + u(4), -hh * 0.55), (x0 + u(4), hh * 0.55),
+                         (x0 - u(10), hh * 0.55)]), "#FF9C7630")
+    L.path("case", poly([(x0, -hh + u(6)), (x0 + u(6), -hh), (x1 - u(6), -hh), (x1, -hh + u(8)),
+                         (x1, hh - u(8)), (x1 - u(6), hh), (x0 + u(6), hh), (x0, hh - u(6))]), GOLD_MID)
+    flutes, shine = [], []
+    for i in range(-5, 6):
+        y = i * hh / 5.6
+        flutes.append(poly([(x0 + u(3), y - u(2.2)), (x1 - u(2), y - u(2.2)), (x1 - u(2), y + u(2.2)),
+                            (x0 + u(3), y + u(2.2))]))
+    L.path("case", " ".join(flutes), "#FFA88236")
+    L.path("fixed", poly([(x0 + u(8), -hh + u(10)), (x1 - u(12), -hh + u(10)), (x1 - u(12), -hh * 0.2),
+                          (x0 + u(8), -hh * 0.2)]), "#40FFFFFF")
+
+    # Case: silhouette with a dark edge, the top surface, the bright flanks.
+    outline = case_outline()
+    L.path("case", poly(outline), GOLD_MID, stroke="#FF7A5A1E", stroke_w="0.8")
+    for side in (-1, 1):
+        s = side
+        (fx0, fy0), (fx1, fy1) = shoulder(side, True)
+        (bx0, by0), (bx1, by1) = shoulder(side, False)
+        flank = [(fx0, fy0), (fx1, fy1), (bx1, by1), (bx0, by0)]
+        L.path("case", poly(flank), "#FFD9AA55")
+        # A bright reflection down the middle of each flank.
+        mx = s * (FRONT_W + FLANK_W) / 2
+        L.path("fixed", poly([(mx - u(9), fy1 + u(20)), (mx + u(9), fy1 + u(20)), (mx + u(9), by1 - u(20)),
+                              (mx - u(9), by1 - u(20))]), "#38FFFFFF")
+    # Front: the frame around the bevel, top in shade, the sides bright.
+    front = (FRONT_W - u(8), -FRONT_TOP - u(4))
+    shades = ["#FFD9A84E", "#FFEABD68", "#FFE0B058", "#FFFAD488"]
+    fr_top, fr_bottom = FRONT_TOP + u(4), FRONT_BOTTOM - u(8)
+    ow, ih_top, ih_bottom = FRONT_W - u(6), BEVEL_OUT[1], BEVEL_OUT[1]
+    bw = BEVEL_OUT[0]
+    quads = [
+        [(-ow, fr_top), (ow, fr_top), (bw, -ih_top), (-bw, -ih_top)],
+        [(ow, fr_top), (ow, fr_bottom), (bw, ih_bottom), (bw, -ih_top)],
+        [(ow, fr_bottom), (-ow, fr_bottom), (-bw, ih_bottom), (bw, ih_bottom)],
+        [(-ow, fr_bottom), (-ow, fr_top), (-bw, -ih_top), (-bw, ih_bottom)],
+    ]
+    for q, shade in zip(quads, shades):
+        L.path("case", poly(q), shade if dialkit._lum(shade) <= dialkit._lum(GOLD) else GOLD)
+    del front
+    # The polished inner bevel down to the dial: dark top and bottom, lighter sides.
+    for q, shade in zip(facets(BEVEL_OUT, DIAL_RECT), ["#FFBC9244", "#FFD4AA58", "#FFB08840", "#FFE0B862"]):
+        L.path("case", q, shade)
+    L.path("case", frame(BEVEL_OUT, (BEVEL_OUT[0] - 0.7, BEVEL_OUT[1] - 0.7)), "#FF6E4F18", "evenOdd")
+    for q, shade in zip(quads, shades):
+        if dialkit._lum(shade) > dialkit._lum(GOLD):
+            L.path("fixed", poly(q), lit(shade, GOLD))
+
+    # Dial: a sunburst, light from the left, clipped to the dial's rectangle.
+    hw, hh = DIAL_RECT
+    L.path("dial", rect(hw, hh), mix(DIAL, DIAL_DARK, 0.4))
+    n = 180
+    wedges = {}
+    for i in range(n):
+        a0, a1 = i * 360 / n, (i + 1) * 360 / n
+        mid = math.radians((a0 + a1) / 2)
+        light = 0.5 + 0.35 * math.cos(mid - math.radians(285)) + 0.15 * math.cos(2 * (mid - math.radians(315)))
+        light += rnd.uniform(-0.02, 0.02)
+        shade = mix(DIAL_DARK, DIAL, max(0.0, min(1.0, light)))
+        pts = [(0, 0), ray(a0, reach(hw, hh, a0))]
+        # Include a corner if the wedge spans one.
+        for corner in (math.degrees(math.atan2(hw, hh)), 180 - math.degrees(math.atan2(hw, hh)),
+                       180 + math.degrees(math.atan2(hw, hh)), 360 - math.degrees(math.atan2(hw, hh))):
+            if a0 < corner < a1:
+                pts.append(ray(corner, reach(hw, hh, corner)))
+        pts.append(ray(a1, reach(hw, hh, a1)))
+        wedges.setdefault(shade, []).append(poly(pts))
+    for shade, ds in sorted(wedges.items(), key=lambda kv: dialkit._lum(kv[0])):
+        L.path("dial", " ".join(ds), shade)
+    # Fine radial hairlines.
+    hair = []
+    for i in range(240):
+        a = rnd.uniform(0, 360)
+        r1 = reach(hw, hh, a)
+        w = rnd.uniform(0.08, 0.2)
+        (x0_, y0_), (x1_, y1_) = ray(a - w, r1), ray(a + w, r1)
+        hair.append(poly([(0, 0), (x0_, y0_), (x1_, y1_)]))
+    L.path("fixed", " ".join(hair[:120]), "#08000000")
+    L.path("fixed", " ".join(hair[120:]), "#0AFFFFFF")
+
+    # Minute track: two lines and a tick per minute along the radius, a box for the words at 6.
+    lw = TRACK_LINE / 2
+    lines = [frame((TRACK_OUT[0] + lw, TRACK_OUT[1] + lw), (TRACK_OUT[0] - lw, TRACK_OUT[1] - lw)),
+             frame((TRACK_IN[0] + lw, TRACK_IN[1] + lw), (TRACK_IN[0] - lw, TRACK_IN[1] - lw))]
+    ticks = []
+    for m in range(60):
+        deg = m * 6
+        r0, r1 = reach(*TRACK_IN, deg), reach(*TRACK_OUT, deg)
+        x_end, _ = ray(deg, r1)
+        if 150 < deg < 210 and abs(x_end) < BOX_HALF_W + u(4):
+            continue
+        w = u(3.2) if m % 5 == 0 else u(2.2)
+        a = math.radians(deg)
+        px_, py_ = math.cos(a) * w / 2, math.sin(a) * w / 2
+        (ax, ay), (bx, by) = ray(deg, r0), ray(deg, r1)
+        ticks.append(poly([(ax - px_, ay - py_), (bx - px_, by - py_), (bx + px_, by + py_), (ax + px_, ay + py_)]))
+    yb0, yb1 = TRACK_IN[1], TRACK_OUT[1]
+    box = [poly([(x - lw, yb0), (x + lw, yb0), (x + lw, yb1), (x - lw, yb1)]) for x in (-BOX_HALF_W, 0, BOX_HALF_W)]
+    L.path("dial_print", " ".join(lines), PRINT, "evenOdd")
+    L.path("dial_print", " ".join(ticks + box), PRINT)
+    L.path("dial_print", " ".join(numeral(*n_) for n_ in NUMERALS), PRINT)
+    return L
+
+
+# --- Hands -------------------------------------------------------------------------------------
+
+def rel(points):
+    return poly([(x, -y) for x, y in points])
+
+
+def faceted(h, section, right_side, light, dark):
+    """A symmetric hand: the whole outline lit, its right half shaded."""
+    left_side = [(-x, y) for x, y in reversed(right_side)]
+    h.path(section, rel(right_side + left_side), light)
+    h.path(section, rel([(0, right_side[0][1])] + right_side + [(0, right_side[-1][1])]), dark)
+
+
+def hour_hand():
+    """A lance: a slowly widening shaft, a small step out to the point (measured)."""
+    h = dialkit.Hand(DEFAULTS, 60)
+    faceted(h, "hands", [(u(7.5), -u(10)), (u(7.5), u(15)), (u(11), u(128)), (u(11.3), u(135)), (u(9), u(141)), (u(6), u(150)),
+                              (0, u(161))],
+            HAND, HAND_DARK)
+    return h
+
+
+def minute_hand():
+    h = dialkit.Hand(DEFAULTS, 99)
+    faceted(h, "hands", [(u(6), -u(10)), (u(6), u(20)), (u(8.5), u(230)), (u(9.2), u(244)), (u(8), u(252)), (u(5.5), u(260)),
+                              (0, u(270))],
+            HAND, HAND_DARK)
+    return h
+
+
+def seconds_hand():
+    """Thin, with a squared wedge tail."""
+    h = dialkit.Hand(DEFAULTS, 97)
+    faceted(h, "seconds", [(u(6), -u(102)), (u(2.6), -u(10)), (u(1.5), 0), (u(0.9), u(200)), (0, u(266))],
+            SECONDS, mix(SECONDS, "#FF6B4E18", 0.45))
+    return h
+
+
+def circle(r):
+    return f"M{f(C - r)},{f(C)} A{f(r)},{f(r)} 0 1,0 {f(C + r)},{f(C)} A{f(r)},{f(r)} 0 1,0 {f(C - r)},{f(C)} Z"
+
+
+def cap():
+    """Stepped round cap: a flange, a raised ring and the pin."""
+    h = dialkit.Hand(DEFAULTS, 11)
+    s = "seconds"
+    h.path(s, circle(u(29)), "#FFC9A35A", stroke="#FF7A5A1E", stroke_w="0.4")
+    h.path(s, circle(u(24)), stroke="#FF9C7630", stroke_w="0.5")
+    h.path(s, circle(u(16.5)), "#FFD8B468", stroke="#FF8A6524", stroke_w="0.5")
+    h.path(s, circle(u(11)), "#FFB08A40")
+    h.path(s, circle(u(6)), "#FFD8B468", stroke="#FF8A6524", stroke_w="0.3")
+    return h.parts[s]
+
+
+def hand_parts():
+    return [("hour", hour_hand(), "hands"), ("minute", minute_hand(), "hands"), ("second", seconds_hand(), "seconds")]
+
+
+# --- Picker preview and output ---------------------------------------------------------------------
+
+def preview_text():
+    """The default dial text as paths, for the widget picker, which can't use the app's fonts."""
+    wr = dialkit.Numerals(os.path.join(APP_FONTS, "tinos_bold.ttf"), u(22), ref="H")
+    small = dialkit.Numerals(os.path.join(APP_FONTS, "archivo_semibold.ttf"), u(9), ref="H")
+    d = " ".join([wr.path("WR 50M", C, C + WR_Y, 0), small.path("JAPAN", C - BOX_HALF_W / 2, C + SMALL_Y, 0),
+                  small.path("MOV'T", C + BOX_HALF_W / 2, C + SMALL_Y, 0)])
+    return dialkit.path_xml(d, PRINT)
+
+
+WR_Y = u(128.5)
+SMALL_Y = (TRACK_IN[1] + TRACK_OUT[1]) / 2
+
+
+def write(name, body, extent=None):
+    with open(os.path.join(OUT, name + ".xml"), "w") as fh:
+        fh.write(dialkit.vector(body, SIZE_DP, extent=extent, tool=TOOL))
+
+
+def svg_preview(path, layers, parts, cap_body, text, angles=(305.5, 49.3, 216)):
+    def conv(body):
+        out = []
+        for m in re.finditer(r"<path\s+(.*?)/>", body, re.S):
+            a = dict(re.findall(r'android:(\w+)="([^"]*)"', m.group(1)))
+            attrs = [f'd="{a["pathData"]}"']
+            for key, svg in (("fillColor", "fill"), ("strokeColor", "stroke")):
+                if key in a:
+                    c = a[key]
+                    attrs.append(f'{svg}="#{c[3:]}" {svg}-opacity="{int(c[1:3], 16) / 255:.3f}"')
+                elif key == "fillColor":
+                    attrs.append('fill="none"')
+            if "strokeWidth" in a:
+                attrs.append(f'stroke-width="{a["strokeWidth"]}" stroke-linejoin="round"')
+            if a.get("fillType") == "evenOdd":
+                attrs.append('fill-rule="evenodd"')
+            out.append("<path " + " ".join(attrs) + "/>")
+        return "\n".join(out)
+    body = conv("".join(r[2] for r in layers.runs)) + conv(text)
+    for (part, hand, section), angle in zip(parts, angles):
+        body += f'\n<g transform="rotate({angle} {C} {C})">' + conv(hand.parts[section][1]) + "</g>"
+    body += conv(cap_body)
+    with open(path, "w") as fh:
+        fh.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">\n'
+                 + body + "\n</svg>\n")
+
+
+def main():
+    layers = dial()
+    names = layers.write(OUT, "roman_dial", SIZE_DP, TOOL)
+    dialkit.remove_stale(OUT, "roman_dial", {n for n, _ in names})
+    parts = []
+    hp = hand_parts()
+    for part, hand, section in hp:
+        name = f"roman_{part}_{section}"
+        write(name, hand.parts[section][0], hand.extent)
+        write(f"roman_{part}_full", hand.parts[section][1], hand.extent)
+        parts.append((part, name, section))
+    grey, real = cap()
+    write("roman_cap", grey, 11)
+    write("roman_cap_full", real, 11)
+    write("roman_preview_cap", real)   # full size, for the picker preview
+    text = preview_text()
+    write("roman_preview_text", text)
+    with open(os.path.join(RES, "layout", "roman_hands.xml"), "w") as fh:
+        fh.write(dialkit.hands_layout(parts, TOOL, "@drawable/clock_hands_only_dial"))
+    dialkit.java_art(os.path.join(JAVA, "RomanArt.java"), "RomanArt", TOOL, names, parts, DEFAULTS, LABELS)
+    if "--svg" in sys.argv:
+        svg_preview(sys.argv[sys.argv.index("--svg") + 1], layers, hp, real, text)
+    print("wrote", len(names), "dial layers and", len(parts), "hand parts")
+
+
+if __name__ == "__main__":
+    main()
