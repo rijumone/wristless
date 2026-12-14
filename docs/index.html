@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wristless — Watch Faces for Your Android Home Screen</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23effcfc' stroke-width='3'/%3E%3Cpath d='M32 18v14l10 6' fill='none' stroke='%230581fe' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Unbranded watch faces inspired by real watches as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta property="og:title" content="Wristless — Watch Faces for Your Android Home Screen">
+  <meta property="og:description" content="Six analog and digital watch faces as live Android 12+ home-screen widgets.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Fixed Minimalist Header (Der Baukasten collapse & dual-arrow motion) -->
+  <header class="the-header" id="siteHeader">
+    <div class="container">
+      <div class="the-header__content">
+        <div class="the-header__left">
+          <p class="the-header__desc">Classic watch faces for your Android 12+ home screen, inspired by real watches.</p>
+          <a href="#hero" class="the-header__logo" aria-label="Wristless home">
+            <span class="the-logo">Wristless</span>
+          </a>
+        </div>
+
+        <nav class="the-header__nav" aria-label="Primary navigation">
+          <a href="#faces" class="the-header__nav-link">Faces</a>
+          <a href="#architecture" class="the-header__nav-link hide-xs">How it works</a>
+          <a href="./privacy.html" class="the-header__nav-link">Privacy</a>
+          <a href="https://github.com/rijumone/wristless" target="_blank" rel="noopener noreferrer" class="buttons-main --type-text">
+            <span class="buttons-main__text">GitHub</span>
+            <span class="buttons-main__icon" aria-hidden="true">
+              <span class="buttons-main__icon__mover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+              </span>
+            </span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="section-hero" id="hero">
+      <div class="container hero-stage-row">
+        <div class="hero-watch-wrap">
+          <div class="hero-watch-tilt" id="heroWatchTilt">
+            <div class="watch-frame" id="heroWatchFrame" aria-label="Interactive live watch preview"></div>
+          </div>
+          <div class="hero-watch-pills" id="heroWatchPills" role="tablist" aria-label="Select hero watch face">
+            <button type="button" class="hero-pill is-active" data-face="diver" role="tab" aria-selected="true">Diver</button>
+            <button type="button" class="hero-pill" data-face="world" role="tab" aria-selected="false">World Time</button>
+            <button type="button" class="hero-pill" data-face="octagon" role="tab" aria-selected="false">Octagon</button>
+            <button type="button" class="hero-pill" data-face="sports" role="tab" aria-selected="false">5Sports</button>
+            <button type="button" class="hero-pill" data-face="databank" role="tab" aria-selected="false">Data Bank</button>
+            <button type="button" class="hero-pill" data-face="roman" role="tab" aria-selected="false">Roman</button>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="hero-kicker-dot" aria-hidden="true"></span>
+            <span>Android 12+ Home-Screen Widgets</span>
+          </div>
+          <h2 class="heading-1">Real watch craft.<br>Zero brand clutter.</h2>
+          <p class="hero-lead">
+            Six unbranded analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
+          </p>
+          <div class="hero-actions">
+            <a href="#faces" class="cta-outline cta-outline--accent">
+              <span>Explore 6 Faces</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4v12l-5.5-5.5-1.42 1.42L12 19.84l7.92-7.92-1.42-1.42L13 16V4z"/></svg>
+            </a>
+            <button type="button" class="cta-outline" id="heroCustomizeBtn">
+              <span>Customize Active Dial</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-hero__bottom">
+        <h1 class="heading-ticker section-hero__title">Wristless</h1>
+        <a href="#faces" class="hero-scroll-hint">Scroll to inspect ↓</a>
+      </div>
+    </section>
+
+    <!-- Layered Sliding Card Deck (#faces) -->
+    <section class="deck-section" id="faces" aria-label="Watch face collection">
+      <div class="deck-runway" id="deckRunway">
+        <div class="deck-sticky">
+          <!-- Left Stage: Live Watch + Interactive Controls (Desktop) -->
+          <div class="deck-stage-left">
+            <div class="stage-top-bar">
+              <span class="stage-counter" id="stageCounter">01 / 06 — DIVER</span>
+              <button type="button" class="stage-sweep-toggle" id="sweepToggleBtn" aria-pressed="false" title="Toggle between 1Hz launcher tick and 6Hz automatic sweep">
+                <span id="sweepToggleLabel">1Hz Tick</span>
+              </button>
+            </div>
+
+            <div class="stage-center">
+              <div class="stage-watch-tilt" id="stageWatchTilt">
+                <div class="watch-frame" id="stageWatchFrame" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="stage-bottom-bar">
+              <div class="stage-dots" id="stageDots" role="tablist" aria-label="Jump to watch face">
+                <button type="button" class="stage-dot is-active" data-index="0" data-color="blue" aria-label="Diver"></button>
+                <button type="button" class="stage-dot" data-index="1" data-color="red" aria-label="World Time"></button>
+                <button type="button" class="stage-dot" data-index="2" data-color="yellow" aria-label="Octagon"></button>
+                <button type="button" class="stage-dot" data-index="3" data-color="ice" aria-label="5Sports"></button>
+                <button type="button" class="stage-dot" data-index="4" data-color="blue" aria-label="Data Bank"></button>
+                <button type="button" class="stage-dot" data-index="5" data-color="red" aria-label="Roman"></button>
+              </div>
+              <div class="stage-nav-arrows">
+                <button type="button" class="stage-arrow-btn" id="prevFaceBtn" aria-label="Previous watch face">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+                </button>
+                <button type="button" class="stage-arrow-btn" id="nextFaceBtn" aria-label="Next watch face">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Stage: Stacked Modular Colored Cards -->
+          <div class="deck-stage-right" id="deckCards">
+            <!-- Card 0: Diver -->
+            <article class="cards-item theme-light" data-index="0" data-face="diver" data-color="blue" id="card-diver">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="0" aria-label="Show Diver face">
+                  <span class="card-tab-num">01</span>
+                  <span class="card-tab-label">Diver</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">01 · Analog Dive</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="diver" aria-label="Customize Diver colours and dial text" title="Customize Diver">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Diver</h3>
+                  <p class="cards-item-subtitle">60-minute dive bezel</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="diver"></div></div>
+                  <p class="cards-item-desc">
+                    Measured from a reference dive watch: black 60-minute bezel with Rajdhani numerals, framed lume dots and batons, date window at 3, arrow hour hand, sword minute hand, and red seconds hand with a lume triangle.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>9 colour sections</span>
+                    <span>4 editable dial lines</span>
+                    <span>Native AnalogClock</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="diver">
+                      <span>Customize Diver</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 1: World Time -->
+            <article class="cards-item theme-light" data-index="1" data-face="world" data-color="red" id="card-world">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="1" aria-label="Show World Time face">
+                  <span class="card-tab-num">02</span>
+                  <span class="card-tab-label">World Time</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">02 · Digital World Time</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="world" aria-label="Edit World Time printed text" title="Edit World Time text">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">World Time</h3>
+                  <p class="cards-item-subtitle">LCD time, dial &amp; map</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="world"></div></div>
+                  <p class="cards-item-desc">
+                    Steel case, large custom LCD digits with rolling seconds wheel, small LCD analog dial, month-first date, and a world map that highlights your time zone band and marks your city locally via <code>zones.tsv</code>—zero location permission.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>Zero GPS permission</span>
+                    <span>6 editable case &amp; dial lines</span>
+                    <span>60-number seconds wheel</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="world">
+                      <span>Edit Printed Text</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Octagon -->
+            <article class="cards-item theme-dark" data-index="2" data-face="octagon" data-color="yellow" id="card-octagon">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="2" aria-label="Show Octagon face">
+                  <span class="card-tab-num">03</span>
+                  <span class="card-tab-label">Octagon</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">03 · Analog Integrated</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="octagon" aria-label="Customize Octagon colours and dial text" title="Customize Octagon">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Octagon</h3>
+                  <p class="cards-item-subtitle">Brushed steel geometry</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="octagon"></div></div>
+                  <p class="cards-item-desc">
+                    An octagonal steel bezel with polished bevel and brushed top, vertically brushed dial with a deeper minute track, faceted batons, applied square-cut 12 and 6, date at 3, and skeleton hands with broad faceted tails.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>7 colour sections</span>
+                    <span>5 editable dial lines</span>
+                    <span>Applied numerals</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="octagon">
+                      <span>Customize Octagon</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3: 5Sports -->
+            <article class="cards-item theme-dark" data-index="3" data-face="sports" data-color="ice" id="card-sports">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="3" aria-label="Show 5Sports face">
+                  <span class="card-tab-num">04</span>
+                  <span class="card-tab-label">5Sports</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">04 · Automatic GMT</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="sports" aria-label="Customize 5Sports colours and dial text" title="Customize 5Sports">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">5Sports</h3>
+                  <p class="cards-item-subtitle">Two-tone 24-hour GMT</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="sports"></div></div>
+                  <p class="cards-item-desc">
+                    Coin-edge bezel with split day/night 24-hour insert, sunburst dial, framed lume dots, cushion date window at 3, Pinyon Script <em>Automatic</em> signature, and a 24-hour gold GMT hand configurable to UTC or any time zone.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>11 colour sections</span>
+                    <span>Independent 24h GMT hand</span>
+                    <span>3 editable dial lines</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="sports">
+                      <span>Customize 5Sports</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 4: Data Bank -->
+            <article class="cards-item theme-light" data-index="4" data-face="databank" data-color="blue" id="card-databank">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="4" aria-label="Show Data Bank face">
+                  <span class="card-tab-num">05</span>
+                  <span class="card-tab-label">Data Bank</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">05 · Digital Databank</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="databank" aria-label="Edit Data Bank printed text" title="Edit Data Bank text">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Data Bank</h3>
+                  <p class="cards-item-subtitle">Dot-matrix steel digital</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="databank"></div></div>
+                  <p class="cards-item-desc">
+                    Square-on brushed steel databank with engraved top bezel, side pushers, and dual front pushers under a crisp upright LCD. Features a 5×5 dot-matrix day of week (with DST indicator), cut-corner digits, live seconds wheel, and full year &amp; date.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>5×5 dot-matrix day</span>
+                    <span>6 editable text plates</span>
+                    <span>Automatic DST flag</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="databank">
+                      <span>Edit Printed Text</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 5: Roman -->
+            <article class="cards-item theme-light" data-index="5" data-face="roman" data-color="red" id="card-roman">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="5" aria-label="Show Roman face">
+                  <span class="card-tab-num">06</span>
+                  <span class="card-tab-label">Roman</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">06 · Rectangular Dress</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="roman" aria-label="Customize Roman colours and dial text" title="Customize Roman">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Roman</h3>
+                  <p class="cards-item-subtitle">Champagne sunburst dress</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="roman"></div></div>
+                  <p class="cards-item-desc">
+                    Gold rectangular case with stepped bevel and crown at 3, warm champagne sunburst dial, radially sheared Roman numerals, classic railway minute track with boxed 6 signature, and faceted gold lance hands.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>5 colour sections</span>
+                    <span>4 editable dial lines</span>
+                    <span>Custom polygon numerals</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="roman">
+                      <span>Customize Roman</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Color-Bar Navigation -->
+      <nav class="cards-mobile-nav" id="mobileDeckNav" aria-label="Jump to watch face">
+        <button type="button" class="cards-mobile-nav__item is-active" data-target="card-diver" data-color="blue" aria-label="Diver"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-world" data-color="red" aria-label="World Time"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-octagon" data-color="yellow" aria-label="Octagon"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-sports" data-color="ice" aria-label="5Sports"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-databank" data-color="blue" aria-label="Data Bank"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-roman" data-color="red" aria-label="Roman"></button>
+      </nav>
+    </section>
+
+    <!-- Architecture & Craft Section -->
+    <section class="section-arch" id="architecture">
+      <div class="container">
+        <div class="arch-header">
+          <div>
+            <p class="cards-item-badge" style="color: var(--color-yellow); margin-bottom: 0.75rem;">How It Works</p>
+            <h2 class="heading-1">Modular vector craft,<br>zero background drain.</h2>
+          </div>
+          <p class="arch-lead">
+            Every dial and hand is generated in Python into precision vector layers, tinted in multiply mode, and driven directly by Android's launcher.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-card arch-card--accent-blue has-grain">
+            <div>
+              <span class="arch-card__tag">01 · Launcher Animation</span>
+              <h3 class="heading-2" style="margin-top: 0.75rem;">Native AnalogClock</h3>
+            </div>
+            <p class="arch-card__body">
+              On Android 12+, the home-screen launcher animates each hand—including the seconds hand and digital rolling seconds wheels—with no continuous background service running.
+            </p>
+          </div>
+
+          <div class="arch-card">
+            <div>
+              <span class="arch-card__tag" style="color: var(--color-red);">02 · Colour Engine</span>
+              <h3 class="heading-2" style="margin-top: 0.75rem;">Multiplied Shading</h3>
+            </div>
+            <p class="arch-card__body">
+              Dials are split into greyscale layers per watch component (case, bezel, dial, indices, lume, hands, accent). Choosing any hex code multiplies each layer so brushed highlights and bevel shading survive intact.
+            </p>
+          </div>
+
+          <div class="arch-card">
+            <div>
+              <span class="arch-card__tag" style="color: var(--color-blue);">03 · Privacy First</span>
+              <h3 class="heading-2" style="margin-top: 0.75rem;">No Network, No GPS</h3>
+            </div>
+            <p class="arch-card__body">
+              Wristless requests zero <code>INTERNET</code> permission, uses no analytics or ads, and looks up your World Time city locally against a bundled <code>zones.tsv</code> table. All settings stay in local <code>SharedPreferences</code>.
+            </p>
+          </div>
+
+          <div class="arch-card arch-card--accent-yellow has-grain">
+            <div>
+              <span class="arch-card__tag">04 · Automatic Beat</span>
+              <h3 class="heading-2" style="margin-top: 0.75rem;">6Hz Smooth Seconds</h3>
+            </div>
+            <p class="arch-card__body">
+              Android's launcher ticks widget seconds once per second by default. On Android 14+ Pixel launchers, a single device flag raises it to 6 steps per second—and you can preview it right here on this page.
+            </p>
+            <div class="adb-box">
+              <code id="adbCommand">adb shell device_config put widget AnalogClockFeature__analog_clock_seconds_hand_fps 6</code>
+              <button type="button" class="adb-copy-btn" id="copyAdbBtn">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Viewport Der Baukasten Footer -->
+  <footer class="the-footer" id="footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <div class="footer-col-main">
+          <p class="cards-item-badge" style="color: var(--color-blue);">Community &amp; Source</p>
+          <h2 class="heading-2">Pin a face.<br>Make it yours.</h2>
+          <p class="arch-lead">
+            Own or covet a watch that should be in the collection? Request a face with photos or share your home-screen setup.
+          </p>
+        </div>
+
+        <div class="footer-col-links">
+          <a href="https://github.com/rijumone/wristless/discussions" target="_blank" rel="noopener noreferrer" class="buttons-main --type-text footer-link-row">
+            <span class="buttons-main__text">Share Your Home Screen</span>
+            <span class="buttons-main__icon" aria-hidden="true">
+              <span class="buttons-main__icon__mover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+              </span>
+            </span>
+          </a>
+          <a href="https://github.com/rijumone/wristless/issues/new?template=face_request.yml" target="_blank" rel="noopener noreferrer" class="buttons-main --type-text footer-link-row">
+            <span class="buttons-main__text">Request a Watch Face</span>
+            <span class="buttons-main__icon" aria-hidden="true">
+              <span class="buttons-main__icon__mover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+              </span>
+            </span>
+          </a>
+          <a href="https://github.com/rijumone/wristless/issues/new?template=bug_report.yml" target="_blank" rel="noopener noreferrer" class="buttons-main --type-text footer-link-row">
+            <span class="buttons-main__text">Report a Bug</span>
+            <span class="buttons-main__icon" aria-hidden="true">
+              <span class="buttons-main__icon__mover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+              </span>
+            </span>
+          </a>
+          <a href="./privacy.html" class="buttons-main --type-text footer-link-row" style="color: var(--color-yellow);">
+            <span class="buttons-main__text">Privacy Policy</span>
+            <span class="buttons-main__icon" aria-hidden="true">
+              <span class="buttons-main__icon__mover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+              </span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="heading-ticker footer-wordmark">Wristless</div>
+        <div class="footer-colophon">
+          <span>Wristless (<code>io.github.rijumone.wristless</code>) · Built for Android 12+</span>
+          <span>
+            <a href="./privacy.html">Privacy Policy</a> ·
+            Fonts under SIL OFL 1.1
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Dial & Colour Customizer Drawer -->
+  <div class="customizer-drawer" id="customizerDrawer" role="dialog" aria-modal="true" aria-labelledby="custDialogTitle" aria-hidden="true">
+    <div class="customizer-backdrop" id="customizerBackdrop"></div>
+    <div class="customizer-panel">
+      <div class="customizer-preview-col">
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+          <span class="stage-counter" id="custPreviewBadge">LIVE PREVIEW</span>
+          <button type="button" class="stage-sweep-toggle" id="custResetBtn">Reset defaults</button>
+        </div>
+        <div class="customizer-preview-box">
+          <div class="watch-frame" id="custWatchFrame"></div>
+        </div>
+        <p style="font-size: 0.85rem; color: rgba(239,252,252,0.58); text-align: center;">
+          Changes sync live with the showcase stage.
+        </p>
+      </div>
+
+      <div class="customizer-controls-col">
+        <div class="customizer-header">
+          <div>
+            <p class="cust-group-title" style="margin-bottom: 0.25rem;">Face Customizer</p>
+            <h2 class="heading-3" id="custDialogTitle">Diver</h2>
+          </div>
+          <button type="button" class="customizer-close" id="customizerCloseBtn" aria-label="Close customizer">✕</button>
+        </div>
+
+        <div id="custPresetsWrap">
+          <p class="cust-group-title">Palette Presets</p>
+          <div class="cust-presets" id="custPresets"></div>
+        </div>
+
+        <div id="custTextWrap">
+          <p class="cust-group-title">Dial Text</p>
+          <div class="cust-field-grid" id="custTextFields"></div>
+        </div>
+
+        <div id="custColorsWrap">
+          <p class="cust-group-title">Colours</p>
+          <div class="cust-colors-list" id="custColorFields"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./watches-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

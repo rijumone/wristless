@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Wristless</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23effcfc' stroke-width='3'/%3E%3Cpath d='M32 18v14l10 6' fill='none' stroke='%230581fe' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Privacy Policy for Wristless (io.github.rijumone.wristless).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="the-header" id="siteHeader">
+    <div class="container">
+      <div class="the-header__content">
+        <div class="the-header__left">
+          <a href="./index.html" class="the-header__desc" style="display:inline-block;">Wristless — Privacy Policy</a>
+          <a href="./index.html" class="the-header__logo" aria-label="Back to Wristless home">
+            <span class="the-logo">Wristless</span>
+          </a>
+        </div>
+
+        <nav class="the-header__nav" aria-label="Privacy navigation">
+          <a href="./index.html" class="buttons-main --type-text">
+            <span class="buttons-main__text">Back to Home</span>
+            <span class="buttons-main__icon" aria-hidden="true">
+              <span class="buttons-main__icon__mover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+              </span>
+            </span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="privacy-hero has-grain">
+      <div class="container">
+        <p class="privacy-hero__meta"><em>Last updated: December 13, 2026</em></p>
+        <h1 class="heading-1">Privacy Policy — Wristless</h1>
+      </div>
+    </section>
+
+    <section class="privacy-main">
+      <div class="container">
+        <article class="privacy-doc">
+          <p>
+            <strong>Wristless</strong> (<code>io.github.rijumone.wristless</code>) does not collect, transmit, sell, or share any personal or usage data.
+          </p>
+
+          <div>
+            <h2>Data stored on your device</h2>
+            <p>
+              All widget customizations—dial text, colours, and your selected 5Sports GMT time zone—are stored locally on your device using Android <code>SharedPreferences</code>. This data never leaves your device unless you have Android system backup enabled in your device settings.
+            </p>
+          </div>
+
+          <div>
+            <h2>Permissions and device data</h2>
+            <ul>
+              <li>
+                <strong>No network access:</strong> Wristless does not request the <code>INTERNET</code> permission and contains no analytics, tracking, or advertising SDKs.
+              </li>
+              <li>
+                <strong>No location permission:</strong> The World Time face uses your device's system time zone name locally against a bundled time-zone table (<code>zones.tsv</code>); it never accesses GPS or device location.
+              </li>
+              <li>
+                <strong>Alarms &amp; reminders (optional):</strong> If you grant <code>SCHEDULE_EXACT_ALARM</code>, it is used solely on-device to schedule clock widget updates.
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2>External links</h2>
+            <p>
+              The app includes optional links to GitHub Issues and GitHub Discussions so you can report bugs, request faces, or share screenshots. Opening those links leaves the app and is governed by GitHub's privacy policy.
+            </p>
+          </div>
+
+          <div>
+            <h2>Contact</h2>
+            <p>
+              If you have any questions about this privacy policy, please open an issue at:<br>
+              <a href="https://github.com/rijumone/wristless/issues" target="_blank" rel="noopener noreferrer">https://github.com/rijumone/wristless/issues</a>
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="the-footer" style="min-height: 55vh;">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 2rem;">
+        <div class="heading-ticker footer-wordmark">Wristless</div>
+        <div class="footer-colophon">
+          <span>Wristless (<code>io.github.rijumone.wristless</code>)</span>
+          <span><a href="./index.html">Back to Showcase</a></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      document.getElementById('siteHeader')?.classList.toggle('is-collapsed', window.scrollY > 120);
+    }, { passive: true });
+  </script>
+</body>
+</html>
