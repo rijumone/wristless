@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Lets the World Time and Data Bank widgets redraw their LCD time each minute; optional, asked for in the app. -->
+    <!-- Lets the World Time, Data Bank and Retro widgets redraw their LCD time each minute; optional, asked for in the app. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
@@ -23,6 +23,19 @@
             android:name=".FaceActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+
+        <!-- World Time, Data Bank and Retro widgets' configuration activity: offers the exact-alarm
+             permission when one is added from the launcher's widget list. -->
+        <activity
+            android:name=".ExactAlarmActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Wristless.Transparent">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <receiver
             android:name=".DiverWidgetProvider"
@@ -114,6 +127,67 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/databank_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".RetroWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_retro">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/retro_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".SolarWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_solar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/solar_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".DuoWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_duo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/duo_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".MoonWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_moon">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/moon_widget_info" />
         </receiver>
     </application>
 </manifest>

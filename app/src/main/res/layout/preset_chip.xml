@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One palette. Selected while the face has exactly its colours. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/preset_chip"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp"
+    android:textColor="@color/preset_chip_text"
+    android:textSize="14sp" />

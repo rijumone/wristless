@@ -56,6 +56,13 @@
     <!-- One AnalogClock per hand part (generated), tinted by SportsFace. -->
     <include layout="@layout/sports_hands" />
 
+    <!-- With "Smooth seconds" on, SportsFace puts the sweeping hand here and hides the ticking one. -->
+    <FrameLayout
+        android:id="@+id/sweep"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="noHideDescendants" />
+
     <ImageView
         android:id="@+id/cap"
         android:layout_width="1dp"

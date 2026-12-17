@@ -83,11 +83,16 @@ final class AnalogFace {
 
     /** The dial layers, tinted and drawn into one square bitmap. */
     static Bitmap renderDial(Context context, Layer[] layers, FaceColors colors, int sizePx) {
-        Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+        return renderDial(context, layers, colors, sizePx, sizePx);
+    }
+
+    /** The same for a dial that isn't square. */
+    static Bitmap renderDial(Context context, Layer[] layers, FaceColors colors, int widthPx, int heightPx) {
+        Bitmap bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         for (Layer layer : layers) {
             Drawable d = context.getDrawable(layer.drawable).mutate();
-            d.setBounds(0, 0, sizePx, sizePx);
+            d.setBounds(0, 0, widthPx, heightPx);
             if (!"fixed".equals(layer.section)) {
                 d.setColorFilter(new BlendModeColorFilter(resolve(colors, layer.section), BlendMode.MODULATE));
             }

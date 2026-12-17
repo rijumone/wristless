@@ -4,11 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wristless — Watch Faces for Your Android Home Screen</title>
+  <meta name="description" content="Watch faces inspired by real watches as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta name="keywords" content="Wristless, Android watch widgets, home screen clock widget, analog clock widget, digital watch widget, Android 12 clock widget, diver watch, world time, GMT">
+  <meta name="author" content="Wristless">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://wristless.riju.tech/">
+
+  <!-- Icons -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23effcfc' stroke-width='3'/%3E%3Cpath d='M32 18v14l10 6' fill='none' stroke='%230581fe' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <meta name="description" content="Unbranded watch faces inspired by real watches as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
-  <meta property="og:title" content="Wristless — Watch Faces for Your Android Home Screen">
-  <meta property="og:description" content="Six analog and digital watch faces as live Android 12+ home-screen widgets.">
+  <link rel="icon" type="image/png" sizes="180x180" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+
+  <!-- Open Graph / Facebook / WhatsApp / Discord / Telegram -->
+  <meta property="og:site_name" content="Wristless">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://wristless.riju.tech/">
+  <meta property="og:title" content="Wristless — Watch Faces for Your Android Home Screen">
+  <meta property="og:description" content="Nine analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta property="og:image" content="https://wristless.riju.tech/assets/og.png">
+  <meta property="og:image:secure_url" content="https://wristless.riju.tech/assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wristless — Diver, World Time, and 5Sports live Android home-screen watch widgets">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wristless — Watch Faces for Your Android Home Screen">
+  <meta name="twitter:description" content="Nine analog and digital watch faces as live Android 12+ home-screen widgets. Zero ads, zero tracking.">
+  <meta name="twitter:image" content="https://wristless.riju.tech/assets/og.png">
+  <meta name="twitter:image:alt" content="Wristless — Diver, World Time, and 5Sports live Android home-screen watch widgets">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Wristless",
+    "operatingSystem": "Android 12+",
+    "applicationCategory": "PersonalizationApplication",
+    "description": "Analog and digital watch faces as native Android 12+ home-screen widgets with editable dial text and per-component colours.",
+    "url": "https://wristless.riju.tech/",
+    "image": "https://wristless.riju.tech/assets/og.png"
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -59,6 +100,9 @@
             <button type="button" class="hero-pill" data-face="sports" role="tab" aria-selected="false">5Sports</button>
             <button type="button" class="hero-pill" data-face="databank" role="tab" aria-selected="false">Data Bank</button>
             <button type="button" class="hero-pill" data-face="roman" role="tab" aria-selected="false">Roman</button>
+            <button type="button" class="hero-pill" data-face="solar" role="tab" aria-selected="false">Solar</button>
+            <button type="button" class="hero-pill" data-face="duo" role="tab" aria-selected="false">Duo</button>
+            <button type="button" class="hero-pill" data-face="moon" role="tab" aria-selected="false">Moon</button>
           </div>
         </div>
 
@@ -67,13 +111,13 @@
             <span class="hero-kicker-dot" aria-hidden="true"></span>
             <span>Android 12+ Home-Screen Widgets</span>
           </div>
-          <h2 class="heading-1">Real watch craft.<br>Zero brand clutter.</h2>
+          <h2 class="heading-1">Real watch craft.<br>On your phone.</h2>
           <p class="hero-lead">
-            Six unbranded analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
+            Nine analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
           </p>
           <div class="hero-actions">
             <a href="#faces" class="cta-outline cta-outline--accent">
-              <span>Explore 6 Faces</span>
+              <span>Explore 9 Faces</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4v12l-5.5-5.5-1.42 1.42L12 19.84l7.92-7.92-1.42-1.42L13 16V4z"/></svg>
             </a>
             <button type="button" class="cta-outline" id="heroCustomizeBtn">
@@ -96,8 +140,8 @@
           <!-- Left Stage: Live Watch + Interactive Controls (Desktop) -->
           <div class="deck-stage-left">
             <div class="stage-top-bar">
-              <span class="stage-counter" id="stageCounter">01 / 06 — DIVER</span>
-              <button type="button" class="stage-sweep-toggle" id="sweepToggleBtn" aria-pressed="false" title="Toggle between 1Hz launcher tick and 6Hz automatic sweep">
+              <span class="stage-counter" id="stageCounter">01 / 09 — DIVER</span>
+              <button type="button" class="stage-sweep-toggle" id="sweepToggleBtn" aria-pressed="false" title="Toggle between a 1Hz tick and a 6Hz automatic sweep" hidden>
                 <span id="sweepToggleLabel">1Hz Tick</span>
               </button>
             </div>
@@ -116,6 +160,9 @@
                 <button type="button" class="stage-dot" data-index="3" data-color="ice" aria-label="5Sports"></button>
                 <button type="button" class="stage-dot" data-index="4" data-color="blue" aria-label="Data Bank"></button>
                 <button type="button" class="stage-dot" data-index="5" data-color="red" aria-label="Roman"></button>
+                <button type="button" class="stage-dot" data-index="6" data-color="yellow" aria-label="Solar"></button>
+                <button type="button" class="stage-dot" data-index="7" data-color="ice" aria-label="Duo"></button>
+                <button type="button" class="stage-dot" data-index="8" data-color="blue" aria-label="Moon"></button>
               </div>
               <div class="stage-nav-arrows">
                 <button type="button" class="stage-arrow-btn" id="prevFaceBtn" aria-label="Previous watch face">
@@ -345,6 +392,114 @@
                 </div>
               </div>
             </article>
+
+            <!-- Card 6: Solar -->
+            <article class="cards-item theme-dark" data-index="6" data-face="solar" data-color="yellow" id="card-solar">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="6" aria-label="Show Solar face">
+                  <span class="card-tab-num">07</span>
+                  <span class="card-tab-label">Solar</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">07 · Analog-Digital</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="solar" aria-label="Customize Solar colours and dial text" title="Customize Solar">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Solar</h3>
+                  <p class="cards-item-subtitle">Charcoal sunray with an LCD</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="solar"></div></div>
+                  <p class="cards-item-desc">
+                    Steel tonneau case with side guards and three pushers, charcoal sunray dial with applied batons and a double 12, lumed hands, and a small dot-matrix LCD with the day and date. Quartz-inspired, so its seconds hand ticks.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>10 colour sections</span>
+                    <span>7 editable dial lines</span>
+                    <span>Dot-matrix day and date</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="solar">
+                      <span>Customize Solar</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 7: Duo -->
+            <article class="cards-item theme-dark" data-index="7" data-face="duo" data-color="ice" id="card-duo">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="7" aria-label="Show Duo face">
+                  <span class="card-tab-num">08</span>
+                  <span class="card-tab-label">Duo</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">08 · Analog + Date LCD</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="duo" aria-label="Customize Duo colours and dial text" title="Customize Duo">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Duo</h3>
+                  <p class="cards-item-subtitle">Hands above, LCD below</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="duo"></div></div>
+                  <p class="cards-item-desc">
+                    Gunmetal rectangular case with cut corners and short lugs, teal sunray dial, gold hour lines and a minute track that follow the dial’s shape, and slim tapered hands. The amber LCD below shows the month, day and weekday.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>7 colour sections</span>
+                    <span>3 editable dial lines</span>
+                    <span>No alarm permission</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="duo">
+                      <span>Customize Duo</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 8: Moon -->
+            <article class="cards-item theme-light" data-index="8" data-face="moon" data-color="blue" id="card-moon">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="8" aria-label="Show Moon face">
+                  <span class="card-tab-num">09</span>
+                  <span class="card-tab-label">Moon</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">09 · Moonphase</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="moon" aria-label="Customize Moon colours and dial text" title="Customize Moon">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Moon</h3>
+                  <p class="cards-item-subtitle">Weekday, date and tonight’s moon</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="moon"></div></div>
+                  <p class="cards-item-desc">
+                    Polished steel case with large rounded corners, white brushed dial with round-ended blue batons and hands, weekday and date subdials, and a moonphase window worked out from today’s date, right on your device.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>9 colour sections</span>
+                    <span>5 editable dial lines</span>
+                    <span>Real moon phase</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="moon">
+                      <span>Customize Moon</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -357,6 +512,9 @@
         <button type="button" class="cards-mobile-nav__item" data-target="card-sports" data-color="ice" aria-label="5Sports"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-databank" data-color="blue" aria-label="Data Bank"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-roman" data-color="red" aria-label="Roman"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-solar" data-color="yellow" aria-label="Solar"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-duo" data-color="ice" aria-label="Duo"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-moon" data-color="blue" aria-label="Moon"></button>
       </nav>
     </section>
 
@@ -410,12 +568,8 @@
               <h3 class="heading-2" style="margin-top: 0.75rem;">6Hz Smooth Seconds</h3>
             </div>
             <p class="arch-card__body">
-              Android's launcher ticks widget seconds once per second by default. On Android 14+ Pixel launchers, a single device flag raises it to 6 steps per second—and you can preview it right here on this page.
+              5Sports is inspired by an automatic, so it can move like one: on Android 16 and later, its <strong>Smooth seconds</strong> switch sweeps the hand in 6 small steps a second. The other analog faces are inspired by quartz watches, so they tick once a second. Try the sweep on 5Sports, right here on this page.
             </p>
-            <div class="adb-box">
-              <code id="adbCommand">adb shell device_config put widget AnalogClockFeature__analog_clock_seconds_hand_fps 6</code>
-              <button type="button" class="adb-copy-btn" id="copyAdbBtn">Copy</button>
-            </div>
           </div>
         </div>
       </div>

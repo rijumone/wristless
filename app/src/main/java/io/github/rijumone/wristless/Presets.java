@@ -1,0 +1,222 @@
+package io.github.rijumone.wristless;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Ready-made colour palettes for the analog faces. The website's customiser offers the same ones
+ * (docs/app.js), so change both together.
+ */
+final class Presets {
+
+    /** A named palette: the colours that differ from the face's defaults. */
+    static final class Preset {
+        final int nameRes;
+        private final Map<String, Integer> colors = new HashMap<>();
+
+        /** The colours are pairs of a section's key and its colour. */
+        Preset(int nameRes, Object... colors) {
+            this.nameRes = nameRes;
+            for (int i = 0; i < colors.length; i += 2) {
+                this.colors.put((String) colors[i], (Integer) colors[i + 1]);
+            }
+        }
+
+        int color(AnalogFace.Section section) {
+            return colors.getOrDefault(section.key, section.defaultColor);
+        }
+    }
+
+    private static final Preset[] DIVER = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_baukasten_blue,
+                    "bezel", 0xFF0581FE,
+                    "dial", 0xFF08172E,
+                    "accent", 0xFFEFC11B,
+                    "lume", 0xFFEFFCFC),
+            new Preset(R.string.preset_vermilion,
+                    "bezel", 0xFF141517,
+                    "dial", 0xFF161618,
+                    "accent", 0xFFF54D25,
+                    "bezel_print", 0xFFF54D25),
+            new Preset(R.string.preset_gilt_vintage,
+                    "bezel", 0xFF1E1B18,
+                    "bezel_print", 0xFFE6C373,
+                    "dial", 0xFF141312,
+                    "dial_print", 0xFFE6C373,
+                    "indices", 0xFFD9B563,
+                    "hands", 0xFFE2BD6B,
+                    "lume", 0xFFECE4CB,
+                    "accent", 0xFFD9283A),
+    };
+    private static final Preset[] OCTAGON = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_baukasten_yellow,
+                    "dial", 0xFFEFC11B,
+                    "dial_print", 0xFF000000,
+                    "indices", 0xFF222222,
+                    "hands", 0xFF181818,
+                    "seconds", 0xFFF54D25),
+            new Preset(R.string.preset_ice_slate,
+                    "case", 0xFFEFFCFC,
+                    "dial", 0xFF1C2430,
+                    "seconds", 0xFF0581FE),
+            new Preset(R.string.preset_midnight_rose,
+                    "case", 0xFFD7A58D,
+                    "dial", 0xFF181A22,
+                    "indices", 0xFFE3B39A,
+                    "hands", 0xFFE3B39A,
+                    "seconds", 0xFFE3B39A),
+    };
+    private static final Preset[] SPORTS = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_pepsi,
+                    "bezel", 0xFF14387D,
+                    "bezel_lower", 0xFFB8252A,
+                    "dial", 0xFF101C33,
+                    "gmt", 0xFFF54D25,
+                    "seconds", 0xFFF54D25),
+            new Preset(R.string.preset_baukasten_pop,
+                    "bezel", 0xFF0581FE,
+                    "bezel_lower", 0xFFF54D25,
+                    "dial", 0xFF121316,
+                    "gmt", 0xFFEFC11B),
+            new Preset(R.string.preset_batman,
+                    "bezel", 0xFF141517,
+                    "bezel_lower", 0xFF0581FE,
+                    "dial", 0xFF111317,
+                    "gmt", 0xFF0581FE),
+            new Preset(R.string.preset_cola,
+                    "bezel", 0xFF141517,
+                    "bezel_lower", 0xFFA8232B,
+                    "dial", 0xFF121214,
+                    "gmt", 0xFFD93A36),
+            new Preset(R.string.preset_midnight,
+                    "bezel", 0xFF0D1220,
+                    "bezel_lower", 0xFF22365F,
+                    "dial", 0xFF0E1526,
+                    "gmt", 0xFF9FB4D8),
+    };
+    private static final Preset[] ROMAN = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_steel_ice,
+                    "case", 0xFFCDD0D3,
+                    "dial", 0xFFEFFCFC,
+                    "dial_print", 0xFF101418,
+                    "hands", 0xFF0581FE,
+                    "seconds", 0xFFF54D25),
+            new Preset(R.string.preset_noir_gold,
+                    "case", 0xFFEFC11B,
+                    "dial", 0xFF151517,
+                    "dial_print", 0xFFF4E0AC,
+                    "hands", 0xFFEFC11B,
+                    "seconds", 0xFFF54D25),
+            new Preset(R.string.preset_salmon_dial,
+                    "case", 0xFFC8C8C9,
+                    "dial", 0xFFE8A88E,
+                    "dial_print", 0xFF1C1816,
+                    "hands", 0xFF2A2C32,
+                    "seconds", 0xFF0581FE),
+    };
+    private static final Preset[] SOLAR = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_deep_navy,
+                    "ring", 0xFF0E1526,
+                    "dial", 0xFF2A4C8F,
+                    "small_print", 0xFF9CC3E6),
+            new Preset(R.string.preset_oxblood,
+                    "ring", 0xFF1C1013,
+                    "dial", 0xFF96293A,
+                    "small_print", 0xFFE3BBAE),
+            new Preset(R.string.preset_black_gold,
+                    "case", 0xFFD9B768,
+                    "dial", 0xFF34322E,
+                    "dial_print", 0xFFEAD6A0,
+                    "small_print", 0xFFC4A75E,
+                    "indices", 0xFFE2BD6B,
+                    "hands", 0xFFE2BD6B,
+                    "seconds", 0xFFD9B563),
+    };
+    private static final Preset[] DUO = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_steel_navy,
+                    "case", 0xFFD3D5D9,
+                    "dial", 0xFF1F3F86,
+                    "indices", 0xFFDCE0E6,
+                    "dial_print", 0xFFDCE0E6,
+                    "hands", 0xFFE4E7EB,
+                    "lcd", 0xFFB9C0B0),
+            new Preset(R.string.preset_all_gold,
+                    "case", 0xFFE0B65A,
+                    "dial", 0xFFE3C27A,
+                    "indices", 0xFF3A2A10,
+                    "dial_print", 0xFF3A2A10,
+                    "hands", 0xFF4A3614,
+                    "lcd", 0xFFC9BC94),
+            new Preset(R.string.preset_night_display,
+                    "case", 0xFF55575C,
+                    "dial", 0xFF24262B,
+                    "indices", 0xFFF54D25,
+                    "dial_print", 0xFFC9CDD3,
+                    "hands", 0xFFE4E7EB,
+                    "lcd", 0xFF1B1D1A,
+                    "lcd_ink", 0xFFF2A23A),
+    };
+    private static final Preset[] MOON = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_midnight,
+                    "dial", 0xFF1B2547,
+                    "subdial", 0xFF141C38,
+                    "indices", 0xFFE4E7EB,
+                    "dial_print", 0xFFDCE0E6,
+                    "hands", 0xFFE4E7EB,
+                    "seconds", 0xFFE4E7EB,
+                    "moon", 0xFFE9D9A8,
+                    "sky", 0xFF0B1230),
+            new Preset(R.string.preset_rose_gold,
+                    "case", 0xFFE9BBA4,
+                    "dial", 0xFFF6ECE2,
+                    "subdial", 0xFFF6ECE2,
+                    "indices", 0xFFA9624A,
+                    "dial_print", 0xFF4A352C,
+                    "hands", 0xFFA9624A,
+                    "seconds", 0xFFA9624A,
+                    "moon", 0xFFE3B07A,
+                    "sky", 0xFF3A2A44),
+            new Preset(R.string.preset_black_gold,
+                    "case", 0xFFDDBA68,
+                    "dial", 0xFF23221F,
+                    "subdial", 0xFF2B2A26,
+                    "indices", 0xFFE2BD6B,
+                    "dial_print", 0xFFEAD6A0,
+                    "hands", 0xFFE2BD6B,
+                    "seconds", 0xFFE2BD6B,
+                    "moon", 0xFFE2BD6B,
+                    "sky", 0xFF22346B),
+    };
+
+    private Presets() {
+    }
+
+    /** The face's palettes, its defaults first; none for a digital face. */
+    static Preset[] of(Face face) {
+        switch (face) {
+            case DIVER:
+                return DIVER;
+            case OCTAGON:
+                return OCTAGON;
+            case SPORTS:
+                return SPORTS;
+            case ROMAN:
+                return ROMAN;
+            case SOLAR:
+                return SOLAR;
+            case DUO:
+                return DUO;
+            case MOON:
+                return MOON;
+            default:
+                return new Preset[0];
+        }
+    }
+}

@@ -23,6 +23,11 @@
   font-display: swap;
 }
 @font-face {
+  font-family: 'DialLCDClassicSmall';
+  src: url('./assets/fonts/dial_lcd_classic_small.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
   font-family: 'ArchivoExpandedBold';
   src: url('./assets/fonts/archivo_expanded_bold.ttf') format('truetype');
   font-display: swap;
@@ -592,7 +597,7 @@ button {
 @media only screen and (min-width: 1025px) {
   .deck-runway {
     position: relative;
-    height: 600vh;
+    height: 900vh;
   }
 
   .deck-sticky {
@@ -905,6 +910,11 @@ button {
   font-size: 0.82rem;
   font-weight: 500;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.stage-sweep-toggle[hidden] {
+  visibility: hidden;
+  display: inline-flex;
 }
 
 .stage-sweep-toggle.is-sweep {
@@ -1227,7 +1237,8 @@ button {
     right: 0;
     height: 26px;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     z-index: 950;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
     transform: translateY(110%);
@@ -1326,35 +1337,6 @@ button {
   font-size: 1.08rem;
   line-height: 1.45;
   opacity: 0.9;
-}
-
-.adb-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  border-radius: 0.65rem;
-  padding: 0.75rem 1rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.82rem;
-  overflow-x: auto;
-}
-
-.adb-copy-btn {
-  flex-shrink: 0;
-  border: 1px solid currentColor;
-  background: none;
-  color: inherit;
-  border-radius: 0.45rem;
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.adb-copy-btn:hover {
-  background: var(--color-dark);
-  color: var(--color-light);
 }
 
 @media only screen and (max-width: 900px) {

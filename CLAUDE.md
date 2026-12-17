@@ -1,0 +1,112 @@
+# CLAUDE.md
+
+Wristless is an Android app (Java, Views, no library dependencies) of home-screen watch-face widgets.
+`README.md` explains each face, the widget architecture, the artwork generators and the fonts. Read
+the relevant section before changing a face. This file holds the rules and traps.
+
+This repository is public: keep secrets, credentials and personal or machine-specific details out of
+it, including this file.
+
+## Build
+
+Needs JDK 17 (set `JAVA_HOME` if `java` isn't on the path) and Android SDK platform 36, with
+`sdk.dir` in `local.properties`. minSdk is 31.
+
+```sh
+./gradlew :app:assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease    # R8 + resource shrinking; signed only if keystore.properties exists
+```
+
+`keystore.properties` and the keystore are git-ignored; never read, print or commit them. R8 renames
+resources in the release APK (fonts become e.g. `res/hN.ttf`), so a missing file name there isn't a
+missing resource.
+
+## Testing
+
+There are no automated tests. Check a change by adding the widget to a real launcher's home screen;
+the in-app preview doesn't go through the launcher, so it misses launcher-only failures.
+
+- Test the LCD faces both with and without the exact-alarm permission. Revoke it with
+  `adb shell appops set --uid io.github.rijumone.wristless SCHEDULE_EXACT_ALARM deny` (the Settings
+  toggle sets the uid mode, which overrides the package mode); restore with `allow`. Android 13 grants
+  it at install; Android 14+ denies it, so a fresh install there is the real first-run case.
+- The launcher's pin dialog shows the static `previewLayout`, so it shows LCD digits whatever the
+  permission state. Judge from the widget on the home screen.
+- Stock Launcher3 crashes ("Can't find space to add the item") and drops the widgets if several pin
+  requests queue up while the app is in front. Pin one widget, go home, then pin the next.
+- Don't `am force-stop` the app after adding widgets: it cancels their alarms until the next update.
+
+## Product rules
+
+- The app and website never talk about brands, branding or the lack of it ("unbranded", "no logos"), in
+  copy, labels or images. The text slot at the top of a dial is called "Upper text".
+- Faces are unbranded: no brand names or logos in the app, face names or artwork. Every piece of
+  printed text is editable, and the logo is empty by default.
+- Match the reference photo closely: measure proportions, positions and lettering from it.
+- No `INTERNET` permission, analytics or ads. The website and `PRIVACY.md` promise this.
+- The application id `io.github.rijumone.wristless` is final.
+
+## Code map
+
+In `app/src/main/java/io/github/rijumone/wristless/`:
+
+- `Face`: the enum of all faces; the app's list and `FaceActivity` (preview, text, colours) use it.
+- `*Face`: builds a face's `RemoteViews`, used by both the widget and the in-app preview.
+- `AnalogFace` / `AnalogWidgetProvider`: shared by Diver, Octagon, Roman, Solar, Duo, Moon and 5Sports
+  (`SportsWidgetProvider` adds the GMT hand).
+- `LcdWidgetProvider`: shared by World Time, Data Bank and Retro, with the minute alarm. It sizes
+  the face for the current orientation and redraws it when the size changes.
+- `ExactAlarmActivity`: the widget configure activity of the LCD faces. It asks for the exact-alarm
+  permission when such a widget is added, unless it's granted or was declined in the last 2 minutes.
+  It always returns `RESULT_OK`, so the widget is added either way. `FaceActivity`'s "Add to home
+  screen" asks the same question before pinning, and its own card links to the setting.
+- `DialTexts`, `FaceColors`: the user's text and colours. `Presets`: the analog faces' palettes, kept the
+  same as the website's in `docs/app.js`. Palette names are unbranded too, except
+  5Sports' Pepsi and Batman, which the owner chose to keep.
+- `*Art`, `*Geometry`: generated.
+
+**Generated files:** don't edit `*Art.java`, `*Geometry.java`, `layout/*_hands.xml`, the face
+drawables, `assets/zones.tsv` or the Dial LCD fonts by hand. Change the script in `tools/` and rerun it.
+
+The website's artwork is `docs/watches-data.js`; a generator writes its own face's line with
+`dialkit.write_web_face`. Run the generators with a Python that has fontTools.
+
+**A new face** needs a generator, a `*Face` and provider, a `Face` entry, `DialTexts` slots, widget
+and preview layouts, a `*_widget_info.xml`, a manifest receiver, strings and a README section, and
+belongs on the website (`docs/`).
+
+## Widget constraints
+
+- The launcher can't load the app's fonts. Render styled text to bitmaps (`FaceText`).
+- Only an `AnalogClock` seconds hand moves in discrete steps; minute and hour hands creep. Live seconds
+  digits are a wheel-shaped seconds hand in a clipping frame. Any other live digits need an app redraw.
+- Exact alarms need the user's permission, which Android 14+ denies to new installs. Every face must
+  still work without it: the LCD faces fall back to a `TextClock` in the phone's font for HH:MM.
+  Known issue: Data Bank's fallback clips the last minute digit.
+- Solar and Duo have a date-only LCD, redrawn at midnight like a date window, so they need no exact alarms
+  and no `ExactAlarmActivity`. Moon's weekday, date and moon phase work the same way.
+- A new LCD face that shows the time needs `android:configure` pointing at `ExactAlarmActivity` in its `*_widget_info.xml`.
+- aapt rejects `pathData` strings over 32K characters. Split them.
+- Use a static `previewLayout`, not live clocks.
+
+## Sweeping seconds
+
+5Sports has a "Smooth seconds" switch on Android 16+ (off by default). `SweepHand` writes a
+RemoteCompose document by hand, as Google's writer library is in alpha, and `SportsFace.showSweep` nests
+it over the clock as `RemoteViews(DrawInstructions)`. The README explains the idea. Traps:
+
+- Use only operations of document API level 6 (Android 16), with the tagged header (major `0x048C0001`,
+  minor 0). Only that header carries the frame rate; without it the clock redraws at the display's rate.
+- Ids and operators are NaN bit patterns. Keep them as ints; a float conversion can change them.
+- Draw the hand's picture at twice its shown size, or turning it blurs the needle.
+- A limit of 20 frames a second gave about 12 redraws on the test VM, also from the neighbouring home
+  page, and none behind another app. Keep it opt-in: the battery cost is unmeasured.
+- Below Android 16 the hand ticks. Don't bring back the adb command (`device_config put widget
+  AnalogClockFeature__analog_clock_seconds_hand_fps`): it makes every clock on the phone sweep, the quartz
+  faces too, and from Android 16 adb can't set it without root.
+- Tested on an Android 17 virtual machine with Launcher3; an earlier standalone version also worked on
+  a real Android 17 phone. Android 16 is checked only against its parser's source. Android 15 has the
+  same API but is untested, so the switch is hidden there.
+
+Only faces inspired by an automatic may sweep, so this is for 5Sports alone. Diver, Octagon, Roman,
+Solar and Moon are inspired by quartz watches and must tick (Duo has no seconds hand), on the website too (`SWEEP_FACE` in `docs/app.js`).

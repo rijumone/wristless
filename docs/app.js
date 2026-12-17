@@ -4,7 +4,10 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DATA = window.WRISTLESS_SVG_DATA || { analog: {}, digital: {} };
 
-  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'roman'];
+  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'roman', 'solar', 'duo', 'moon'];
+
+  // The only face with an automatic's sweep, as in the app
+  const SWEEP_FACE = 'sports';
 
   // Exact text placements & defaults matching DiverFace, OctagonFace, SportsFace, RomanFace, WorldFace, DataBankFace
   const ANALOG_META = {
@@ -12,7 +15,7 @@
       name: 'Diver',
       date: { cx: 290, cy: 200, size: 12.2, font: 'MichromaDial', color: '#1a1a1a' },
       texts: [
-        { key: 'brand', label: 'Top (logo)', defaultVal: '', x: 200, y: 138, size: 13.5, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 130 },
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 200, y: 138, size: 13.5, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 130 },
         { key: 'lower', label: 'Bottom', defaultVal: 'WR 200M', x: 200, y: 263, size: 11.5, font: 'TinosBold', anchor: 'middle', maxW: 120 },
         { key: 'left6', label: 'Beside 6, left', defaultVal: 'JAPAN', x: 187.8, y: 325.5, size: 5.5, font: 'ArchivoExpandedSemibold', anchor: 'end', maxW: 26 },
         { key: 'right6', label: 'Beside 6, right', defaultVal: "MOV'T", x: 212.2, y: 325.5, size: 5.5, font: 'ArchivoExpandedSemibold', anchor: 'start', maxW: 26 },
@@ -28,7 +31,7 @@
       name: 'Octagon',
       date: { cx: 294.5, cy: 200, size: 12.5, font: 'ArchivoSemibold', color: '#1c1c1e' },
       texts: [
-        { key: 'brand', label: 'Top (logo)', defaultVal: '', x: 200, y: 140, size: 11.8, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 90 },
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 200, y: 140, size: 11.8, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 90 },
         { key: 'upper', label: 'Above 6, upper', defaultVal: 'WATER RESIST', x: 200, y: 254.2, size: 9, font: 'ArchivoSemibold', anchor: 'middle', maxW: 84 },
         { key: 'lower', label: 'Above 6, lower', defaultVal: '50M', x: 200, y: 266.4, size: 9.8, font: 'ArchivoSemibold', anchor: 'middle', maxW: 60 },
         { key: 'left6', label: 'Beside 6, left', defaultVal: 'JAPAN', x: 182, y: 310.6, size: 4.5, font: 'ArchivoSemibold', anchor: 'end', maxW: 24 },
@@ -46,22 +49,24 @@
       hasGmt: true,
       date: { cx: 292, cy: 200, size: 14.5, font: 'ArchivoSemibold', color: '#1a1a1c' },
       texts: [
-        { key: 'brand', label: 'Top (logo)', defaultVal: '', x: 200, y: 153, size: 11.2, font: 'TinosBold', anchor: 'middle', maxW: 90 },
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 200, y: 153, size: 11.2, font: 'TinosBold', anchor: 'middle', maxW: 90 },
         { key: 'upper', label: 'Above 6, script', defaultVal: 'Automatic', x: 200, y: 238, size: 16.5, font: 'PinyonDial', anchor: 'middle', maxW: 80 },
         { key: 'lower', label: 'Above 6, lower', defaultVal: 'GMT', x: 200, y: 251.3, size: 10, font: 'TinosRegular', anchor: 'middle', maxW: 60, section: 'gmt' },
       ],
       presets: [
         { name: 'Default', colors: {} },
-        { name: 'Pepsi GMT', colors: { bezel: '#14387d', bezel_lower: '#b8252a', dial: '#101c33', gmt: '#f54d25', seconds: '#f54d25' } },
+        { name: 'Pepsi', colors: { bezel: '#14387d', bezel_lower: '#b8252a', dial: '#101c33', gmt: '#f54d25', seconds: '#f54d25' } },
         { name: 'Baukasten Pop', colors: { bezel: '#0581fe', bezel_lower: '#f54d25', dial: '#121316', gmt: '#efc11b' } },
         { name: 'Batman', colors: { bezel: '#141517', bezel_lower: '#0581fe', dial: '#111317', gmt: '#0581fe' } },
+        { name: 'Cola', colors: { bezel: '#141517', bezel_lower: '#a8232b', dial: '#121214', gmt: '#d93a36' } },
+        { name: 'Midnight', colors: { bezel: '#0d1220', bezel_lower: '#22365f', dial: '#0e1526', gmt: '#9fb4d8' } },
       ],
     },
     roman: {
       name: 'Roman',
       date: null,
       texts: [
-        { key: 'brand', label: 'Top (logo)', defaultVal: '', x: 200, y: 146.25, size: 12.6, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 90 },
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 200, y: 146.25, size: 12.6, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 90 },
         { key: 'upper', label: 'Above 6', defaultVal: 'WR 50M', x: 200, y: 245.9, size: 10.2, font: 'TinosBold', anchor: 'middle', maxW: 72 },
         { key: 'left6', label: 'At 6, left box', defaultVal: 'JAPAN', x: 187.85, y: 311.7, size: 4.5, font: 'ArchivoSemibold', anchor: 'middle', maxW: 23 },
         { key: 'right6', label: 'At 6, right box', defaultVal: "MOV'T", x: 212.15, y: 311.7, size: 4.5, font: 'ArchivoSemibold', anchor: 'middle', maxW: 23 },
@@ -73,6 +78,68 @@
         { name: 'Salmon Dial', colors: { case: '#c8c8c9', dial: '#e8a88e', dial_print: '#1c1816', hands: '#2a2c32', seconds: '#0581fe' } },
       ],
     },
+    solar: {
+      name: 'Solar',
+      date: null,
+      // The positions come from tools/gen_solar.py, with the artwork
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'sub', label: 'Below the upper text', defaultVal: '' },
+        { key: 'upper', label: 'Above display, upper', defaultVal: 'RADIO SYNC' },
+        { key: 'lower', label: 'Above display, lower', defaultVal: 'SOLAR POWERED' },
+        { key: 'wt', label: 'Display label, left', defaultVal: 'WT' },
+        { key: 'rcvd', label: 'Display label, right', defaultVal: 'RCVD' },
+        { key: 'ring', label: 'Letters on the minute ring', defaultVal: 'RIMW' },
+      ].map((t) => ({ ...t, anchor: 'middle', ...DATA.analog.solar?.texts.find((p) => p.key === t.key) })),
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Deep Navy', colors: { ring: '#0e1526', dial: '#2a4c8f', small_print: '#9cc3e6' } },
+        { name: 'Oxblood', colors: { ring: '#1c1013', dial: '#96293a', small_print: '#e3bbae' } },
+        { name: 'Black & Gold', colors: { case: '#d9b768', dial: '#34322e', dial_print: '#ead6a0', small_print: '#c4a75e', indices: '#e2bd6b', hands: '#e2bd6b', seconds: '#d9b563' } },
+      ],
+    },
+    duo: {
+      name: 'Duo',
+      date: null,
+      // Right edges, baseline and sizes as in DuoFace.java; x includes the font's blank side
+      lcd: {
+        font: 'DialLCDClassicSmall', squeeze: 0.85, y: 322.04,
+        fields: [
+          { role: 'lcd-month', x: 175.29, size: 23.04 },
+          { role: 'lcd-day', x: 220.65, size: 23.04 },
+          { role: 'lcd-weekday', x: 259.04, size: 20.52 },
+        ],
+      },
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 200, y: 144.2, size: 13.2, font: 'ArchivoExpandedBold', anchor: 'middle', maxW: 100 },
+        { key: 'movement', label: 'Below the upper text', defaultVal: 'QUARTZ', x: 200, y: 155.7, size: 9.3, font: 'ArchivoSemibold', anchor: 'middle', maxW: 100 },
+        { key: 'wr', label: 'Above 6', defaultVal: 'WATER RESIST', x: 200, y: 249, size: 8.6, font: 'ArchivoSemibold', anchor: 'middle', maxW: 120 },
+      ],
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Steel & Navy', colors: { case: '#d3d5d9', dial: '#1f3f86', indices: '#dce0e6', dial_print: '#dce0e6', hands: '#e4e7eb', lcd: '#b9c0b0' } },
+        { name: 'All Gold', colors: { case: '#e0b65a', dial: '#e3c27a', indices: '#3a2a10', dial_print: '#3a2a10', hands: '#4a3614', lcd: '#c9bc94' } },
+        { name: 'Night Display', colors: { case: '#55575c', dial: '#24262b', indices: '#f54d25', dial_print: '#c9cdd3', hands: '#e4e7eb', lcd: '#1b1d1a', lcd_ink: '#f2a23a' } },
+      ],
+    },
+    moon: {
+      name: 'Moon',
+      date: null,
+      // The positions come from tools/gen_moon.py, with the artwork
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'upper', label: 'Above 6, upper', defaultVal: 'WATER RESIST' },
+        { key: 'lower', label: 'Above 6, lower', defaultVal: '50M' },
+        { key: 'left6', label: 'Beside 6, left', defaultVal: 'JAPAN' },
+        { key: 'right6', label: 'Beside 6, right', defaultVal: "MOV'T" },
+      ].map((t) => ({ ...t, ...DATA.analog.moon?.texts.find((p) => p.key === t.key) })),
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Midnight', colors: { dial: '#1b2547', subdial: '#141c38', indices: '#e4e7eb', dial_print: '#dce0e6', hands: '#e4e7eb', seconds: '#e4e7eb', moon: '#e9d9a8', sky: '#0b1230' } },
+        { name: 'Rose Gold', colors: { case: '#e9bba4', dial: '#f6ece2', subdial: '#f6ece2', indices: '#a9624a', dial_print: '#4a352c', hands: '#a9624a', seconds: '#a9624a', moon: '#e3b07a', sky: '#3a2a44' } },
+        { name: 'Black & Gold', colors: { case: '#ddba68', dial: '#23221f', subdial: '#2b2a26', indices: '#e2bd6b', dial_print: '#ead6a0', hands: '#e2bd6b', seconds: '#e2bd6b', moon: '#e2bd6b', sky: '#22346b' } },
+      ],
+    },
   };
 
   const DIGITAL_META = {
@@ -80,7 +147,7 @@
       name: 'World Time',
       texts: [
         { key: 'top', label: 'Top of case', defaultVal: 'WORLD TIME', x: 289, y: 173.5, size: 17.5, font: 'ArchivoExpandedBold', fill: '#17181a', sx: 1, spacing: 1.4 },
-        { key: 'brand', label: 'Logo', defaultVal: '', x: 368.5, y: 265, size: 22, font: 'ArchivoExpandedBold', fill: '#e8e9ea', sx: 0.84, spacing: 0 },
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 368.5, y: 265, size: 22, font: 'ArchivoExpandedBold', fill: '#e8e9ea', sx: 0.84, spacing: 0 },
         { key: 'alarms', label: 'Above the dial', defaultVal: '5ALARMS', x: 217.5, y: 261, size: 15, font: 'ArchivoExpandedSemibold', fill: '#e8e9ea', sx: 0.96, spacing: 0 },
         { key: 'wr', label: 'Below the dial', defaultVal: 'WR100M', x: 198, y: 459, size: 14.5, font: 'ArchivoExpandedSemibold', fill: '#e8e9ea', sx: 1, spacing: 0 },
         { key: 'battery', label: 'Below the display', defaultVal: '10YEAR BATTERY', x: 285, y: 592, size: 17.5, font: 'ArchivoExpandedSemibold', fill: '#e8e9ea', sx: 0.76, spacing: 0 },
@@ -91,7 +158,7 @@
       name: 'Data Bank',
       texts: [
         { key: 'top', label: 'Top of case', defaultVal: 'ILLUMINATOR', x: 485, y: 210, size: 30, font: 'ArchivoExpandedBold', fill: '#f3f5f6', stroke: '#353b41', strokeW: 1.4, sx: 1, spacing: 4, skew: -12 },
-        { key: 'brand', label: 'Logo', defaultVal: '', x: 315, y: 298.5, size: 30, font: 'ArchivoExpandedBold', fill: '#e2e6e6', sx: 1, spacing: 0, skew: 0 },
+        { key: 'brand', label: 'Upper text', defaultVal: '', x: 315, y: 298.5, size: 30, font: 'ArchivoExpandedBold', fill: '#e2e6e6', sx: 1, spacing: 0, skew: 0 },
         { key: 'wr', label: 'Above display, right', defaultVal: 'WATER RESIST', x: 606, y: 297.5, size: 19, font: 'ArchivoExpandedSemibold', fill: '#e2e6e6', sx: 0.97, spacing: 0.6, skew: 0 },
         { key: 'left', label: 'Above display, left', defaultVal: 'MULTI LINGUAL', x: 357, y: 340, size: 16.5, font: 'ArchivoExpandedSemibold', fill: '#111315', sx: 1, spacing: 0.5, skew: -11 },
         { key: 'right', label: 'Above display, large', defaultVal: 'DATA BANK', x: 590, y: 338, size: 24, font: 'ArchivoExpandedBold', fill: '#111315', sx: 0.92, spacing: 0, skew: -11 },
@@ -138,7 +205,7 @@
   const state = {
     heroFace: 'diver',
     activeDeckIndex: 0,
-    sweepMode: false, // 1Hz vs 6Hz
+    sweepMode: false, // 5Sports' Smooth seconds: 6Hz vs 1Hz
     customizerFace: null,
     colors: {}, // faceKey -> { sectionKey: '#rrggbb' }
     texts: {},  // faceKey -> { textKey: 'value' }
@@ -230,6 +297,16 @@
     return el;
   }
 
+  // Degrees the moon disc is turned from full moon: half a turn per lunar month (MoonFace.moonAngle)
+  function moonAngle(moon, date) {
+    const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTime() / 86400000;
+    const months = (noon - moon.newMoon) / moon.month;
+    return (months - Math.floor(months) - 0.5) * 180;
+  }
+
+  // Each copy of the Moon face needs its own clip path id
+  let moonWindows = 0;
+
   // Render an analog watch into a container
   function renderAnalogWatch(container, faceKey) {
     const faceData = DATA.analog[faceKey];
@@ -237,7 +314,7 @@
     if (!faceData || !meta) return;
 
     const svg = createSvgEl('svg', {
-      viewBox: '0 0 400 400',
+      viewBox: faceData.viewBox || '0 0 400 400',
       'data-watch-face': faceKey,
       role: 'img',
       'aria-label': `${meta.name} live watch face`,
@@ -264,8 +341,47 @@
       svg.appendChild(dateText);
     }
 
+    // Dot-matrix day and date, and the letters on the minute ring (Solar)
+    if (faceData.lcd) svg.appendChild(createSvgEl('path', { fill: faceData.lcd.ink, 'data-role': 'dot-lcd' }));
+    if (faceData.ring) {
+      svg.appendChild(createSvgEl('g', { 'data-role': 'ring-text', 'data-text-sec': 'dial_print' }));
+      drawRingText(svg, faceKey);
+    }
+
+    // Date LCD (Duo): right-aligned fields
+    for (const field of meta.lcd?.fields || []) {
+      svg.appendChild(createSvgEl('text', {
+        'text-anchor': 'end',
+        'font-family': meta.lcd.font,
+        'font-size': field.size,
+        transform: `translate(${field.x},${meta.lcd.y}) scale(${meta.lcd.squeeze},1)`,
+        'data-text-sec': 'lcd_ink',
+        'data-role': field.role,
+      }));
+    }
+
+    // Moon disc in its window, and the weekday and date hands (Moon)
+    if (faceData.moon) {
+      const clipId = `moon-window-${++moonWindows}`;
+      const clip = createSvgEl('clipPath', { id: clipId });
+      clip.appendChild(createSvgEl('path', { d: faceData.moon.window }));
+      const windowG = createSvgEl('g', { 'clip-path': `url(#${clipId})` });
+      const disc = createSvgEl('g', { 'data-role': 'moon-disc' });
+      disc.innerHTML = faceData.moon.disc;
+      windowG.appendChild(disc);
+      svg.append(clip, windowG);
+      for (const role of ['day', 'date']) {
+        const g = createSvgEl('g', { transform: `translate(${faceData.subdials[role]} 0)` });
+        const hand = createSvgEl('g', { 'data-role': `sub-${role}` });
+        hand.innerHTML = faceData.subdials.hand;
+        g.appendChild(hand);
+        svg.appendChild(g);
+      }
+    }
+
     // Editable dial printed text lines
     for (const t of meta.texts) {
+      if (t.x === undefined) continue; // drawn on the ring
       const sec = t.section || 'dial_print';
       const el = createSvgEl('text', {
         x: t.x,
@@ -309,6 +425,56 @@
     container.appendChild(svg);
   }
 
+  // The ring's letters, one per minute mark; a mark without a letter stays a mark (SolarFace.drawRing)
+  function drawRingText(svg, faceKey) {
+    const ring = DATA.analog[faceKey]?.ring;
+    const g = svg.querySelector('[data-role="ring-text"]');
+    if (!ring || !g) return;
+    const text = (state.texts[faceKey].ring || '').trim();
+    const marks = ring.last - ring.first + 1;
+    const count = Math.max(marks, text.length);
+    const squeeze = marks / count;
+    const [tickIn, tickOut, tickW] = ring.tick;
+    g.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const deg = (ring.first + ((ring.last - ring.first) * i) / (count - 1)) * 6;
+      const attrs = { transform: `rotate(${deg.toFixed(2)} 200 200)` };
+      if (text[i] && text[i] !== ' ') {
+        const el = createSvgEl('text', {
+          ...attrs,
+          x: 200,
+          y: 200 - ring.r + (ring.cap * squeeze) / 2,
+          'text-anchor': 'middle',
+          'font-family': 'ArchivoSemibold',
+          'font-size': (ring.cap / ring.capRatio) * squeeze,
+        });
+        el.textContent = text[i];
+        g.appendChild(el);
+      } else if (count === marks) {
+        g.appendChild(createSvgEl('rect', { ...attrs, x: 200 - tickW / 2, y: 200 - tickOut, width: tickW, height: tickOut - tickIn }));
+      }
+    }
+  }
+
+  // The day in two letters and the day of the month, in dots (SolarFace.showDate)
+  function drawDotLcd(path, lcd, text) {
+    if (path.dataset.text === text) return;
+    path.dataset.text = text;
+    let d = '';
+    [...text].forEach((ch, i) => {
+      (lcd.chars[ch] || []).forEach((row, r) => {
+        for (let c = 0; c < 5; c++) {
+          if (row & (1 << (4 - c))) {
+            const x = (200 + lcd.x[i] + c * lcd.pitch[0]).toFixed(2);
+            const y = (200 + lcd.y + r * lcd.pitch[1]).toFixed(2);
+            d += `M${x},${y}h${lcd.dot[0]}v${lcd.dot[1]}h${-lcd.dot[0]}z`;
+          }
+        }
+      });
+    });
+    path.setAttribute('d', d);
+  }
+
   function getZoneInfo() {
     let tz = 'UTC';
     try {
@@ -329,6 +495,19 @@
     const jul = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
     const isDst = now.getTimezoneOffset() < Math.max(jan, jul);
     return { tz, cityDisplay, coords, offsetHours: offsetMin / 60, utcLabel, isDst };
+  }
+
+  // Several copies of a watch can be on the page, and a gradient or clip found by id comes from the first
+  // one, which fails if that copy is hidden. So each copy gets its own ids.
+  let idCopies = 0;
+  function ownIds(svg) {
+    const suffix = `-c${++idCopies}`;
+    for (const el of svg.querySelectorAll('[id]')) el.id += suffix;
+    for (const el of svg.querySelectorAll('*')) {
+      for (const attr of el.attributes) {
+        if (attr.value.includes('url(#')) attr.value = attr.value.replace(/url\(#([^)]+)\)/g, `url(#$1${suffix})`);
+      }
+    }
   }
 
   function renderWorldWatch(container) {
@@ -525,6 +704,7 @@
     }
 
     svg.appendChild(overlayG);
+    ownIds(svg);
     container.innerHTML = '';
     container.appendChild(svg);
   }
@@ -654,6 +834,7 @@
     }
 
     svg.appendChild(overlayG);
+    ownIds(svg);
     container.innerHTML = '';
     container.appendChild(svg);
   }
@@ -704,8 +885,9 @@
     const now = new Date();
     const ms = now.getMilliseconds();
     const rawSec = now.getSeconds();
-    // 6Hz automatic beat vs 1Hz tick
-    const sec = state.sweepMode
+    const faceKey = svg.getAttribute('data-watch-face');
+    // 5Sports, the automatic, can sweep at 6Hz; the quartz-inspired faces tick at 1Hz
+    const sec = state.sweepMode && faceKey === SWEEP_FACE
       ? rawSec + Math.floor((ms / 1000) * 6) / 6
       : rawSec;
     const min = now.getMinutes() + rawSec / 60;
@@ -715,7 +897,6 @@
     const minDeg = min * 6;
     const hrDeg = hr * 30;
 
-    const faceKey = svg.getAttribute('data-watch-face');
     if (faceKey === 'world') {
       const hEl = svg.querySelector('[data-world-hand="hour"]');
       const mEl = svg.querySelector('[data-world-hand="minute"]');
@@ -786,6 +967,25 @@
     const dayNumEl = svg.querySelector('[data-role="date-day"]');
     const dStr = String(now.getDate());
     if (dayNumEl && dayNumEl.textContent !== dStr) dayNumEl.textContent = dStr;
+    const discEl = svg.querySelector('[data-role="moon-disc"]');
+    const today = now.toDateString();
+    if (discEl && discEl.dataset.date !== today) {
+      discEl.dataset.date = today;
+      const { moon } = DATA.analog[faceKey];
+      discEl.setAttribute('transform', `rotate(${moonAngle(moon, now).toFixed(2)} ${moon.pivot.join(' ')})`);
+      svg.querySelector('[data-role="sub-day"]').setAttribute('transform', `rotate(${((now.getDay() * 360) / 7).toFixed(2)} 200 200)`);
+      svg.querySelector('[data-role="sub-date"]').setAttribute('transform', `rotate(${((now.getDate() * 360) / 31).toFixed(2)} 200 200)`);
+    }
+    const dotEl = svg.querySelector('[data-role="dot-lcd"]');
+    if (dotEl) drawDotLcd(dotEl, DATA.analog[faceKey].lcd, DAYS_2[now.getDay()] + dStr.padStart(2, ' '));
+    const lcdEl = svg.querySelector('[data-role="lcd-day"]');
+    const lcdDate = `${now.getMonth() + 1}/${dStr}`;
+    if (lcdEl && lcdEl.dataset.date !== lcdDate) {
+      lcdEl.dataset.date = lcdDate;
+      lcdEl.textContent = dStr;
+      svg.querySelector('[data-role="lcd-month"]').textContent = String(now.getMonth() + 1);
+      svg.querySelector('[data-role="lcd-weekday"]').textContent = DAYS_2[now.getDay()];
+    }
   }
 
   function updateAllMountedWatches() {
@@ -814,6 +1014,7 @@
           const k = el.getAttribute('data-text-key');
           el.textContent = state.texts[faceKey][k] || '';
         }
+        drawRingText(custSvg, faceKey);
       }
     }
   }
@@ -866,9 +1067,12 @@
     const faceKey = FACE_ORDER[clamped];
     const displayName = (ANALOG_META[faceKey] || DIGITAL_META[faceKey]).name.toUpperCase();
 
+    const sweepBtn = document.getElementById('sweepToggleBtn');
+    if (sweepBtn) sweepBtn.hidden = faceKey !== SWEEP_FACE;
+
     const counter = document.getElementById('stageCounter');
     if (counter) {
-      counter.textContent = `0${clamped + 1} / 06 — ${displayName}`;
+      counter.textContent = `0${clamped + 1} / 0${FACE_ORDER.length} — ${displayName}`;
     }
 
     for (const dot of document.querySelectorAll('.stage-dot')) {
@@ -1013,7 +1217,7 @@
       inp.id = id;
       inp.type = 'text';
       inp.className = 'cust-input';
-      inp.placeholder = t.key === 'brand' ? 'Empty by default' : t.defaultVal;
+      inp.placeholder = t.defaultVal || 'Empty by default';
       inp.value = state.texts[faceKey][t.key] || '';
       inp.maxLength = 22;
       inp.addEventListener('input', () => {
@@ -1123,7 +1327,7 @@
       openCustomizer(state.heroFace);
     });
 
-    // Sweep toggle (1Hz vs 6Hz)
+    // Sweep toggle (1Hz vs 6Hz), shown with 5Sports
     const sweepBtn = document.getElementById('sweepToggleBtn');
     const sweepLbl = document.getElementById('sweepToggleLabel');
     sweepBtn?.addEventListener('click', () => {
@@ -1196,19 +1400,6 @@
       }, { threshold: 0.45 });
       for (const c of document.querySelectorAll('.cards-item')) obs.observe(c);
     }
-
-    // Copy ADB command button
-    const copyAdbBtn = document.getElementById('copyAdbBtn');
-    copyAdbBtn?.addEventListener('click', async () => {
-      const cmd = document.getElementById('adbCommand')?.textContent || '';
-      try {
-        await navigator.clipboard.writeText(cmd);
-        copyAdbBtn.textContent = 'Copied!';
-        setTimeout(() => { copyAdbBtn.textContent = 'Copy'; }, 1800);
-      } catch (_) {
-        copyAdbBtn.textContent = 'Select & Copy';
-      }
-    });
 
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {

@@ -8,7 +8,7 @@
     <string name="community_request_url" translatable="false">https://github.com/rijumone/wristless/issues/new?template=face_request.yml</string>
     <string name="community_share_url" translatable="false">https://github.com/rijumone/wristless/discussions</string>
     <string name="face_diver_description">Classic dive watch: 60-minute bezel, lume indices and date at 3.</string>
-    <string name="app_tagline">Unbranded watch faces for your home screen, inspired by real watches.</string>
+    <string name="app_tagline">Classic watch faces for your home screen, inspired by real watches.</string>
     <string name="face_world">World Time</string>
     <string name="face_world_description">Digital world-time watch: LCD time with seconds, small analog dial, and your time zone\'s city on a world map.</string>
     <string name="face_octagon">Octagon</string>
@@ -18,14 +18,51 @@
     <string name="face_databank_description">Steel databank digital watch: big LCD with a dot-matrix day, time with seconds, and the year and date.</string>
     <string name="face_roman">Roman</string>
     <string name="face_roman_description">Gold rectangular dress watch: champagne sunburst dial, black Roman numerals, railway minute track and lance hands.</string>
+    <string name="face_retro">Retro</string>
+    <string name="face_retro_description">Classic steel digital watch: chamfered octagonal case, black dial with coloured print, and an LCD with the day, date and time with seconds.</string>
     <string name="face_sports_description">Automatic GMT sports watch: two-tone 24-hour bezel, sunburst dial, lume dots, date at 3 and a gold GMT hand.</string>
+    <string name="face_duo">Duo</string>
+    <string name="face_duo_description">Slim rectangular watch with hands and a small LCD: gunmetal case, teal sunray dial with gold lines, and the month, day and weekday below.</string>
+    <string name="face_moon">Moon</string>
+    <string name="face_moon_description">Steel rounded-square watch: white brushed dial with blue hands and indices, weekday and date subdials, and tonight\'s moon phase.</string>
     <string name="world_map_description">World map showing %1$s</string>
     <string name="exact_title">LCD-style time</string>
     <string name="exact_body">To draw the time in LCD digits, the app redraws it each minute, which needs permission to set alarms. Without it, the time shows in your phone\'s font. Seconds and the date work either way.</string>
     <string name="exact_allow">Allow</string>
+    <string name="exact_add_title">Show the time in LCD digits?</string>
+    <string name="exact_add_body">This face redraws its time every minute, which needs permission to set alarms. Without it, the time shows in your phone\'s font. Seconds and the date work either way, and you can allow it later on this face\'s screen.</string>
+    <string name="exact_add_anyway">Add anyway</string>
+    <string name="exact_not_now">Not now</string>
     <string name="add_to_home">Add to home screen</string>
     <string name="pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen, tap Widgets and find Wristless.</string>
 
+    <string name="presets">Palettes</string>
+    <string name="reset_defaults">Reset defaults</string>
+    <string name="reset_defaults_colors_text">Put this face\'s colours and dial text back to their defaults? Your widgets change too.</string>
+    <string name="reset_defaults_text">Put this face\'s dial text back to its defaults? Your widgets change too.</string>
+    <string name="reset_done">Defaults restored. Widgets updated.</string>
+    <string name="preset_default">Default</string>
+    <string name="preset_baukasten_blue">Baukasten Blue</string>
+    <string name="preset_vermilion">Vermilion</string>
+    <string name="preset_gilt_vintage">Gilt Vintage</string>
+    <string name="preset_baukasten_yellow">Baukasten Yellow</string>
+    <string name="preset_ice_slate">Ice Slate</string>
+    <string name="preset_midnight_rose">Midnight Rose</string>
+    <string name="preset_pepsi">Pepsi</string>
+    <string name="preset_baukasten_pop">Baukasten Pop</string>
+    <string name="preset_batman">Batman</string>
+    <string name="preset_cola">Cola</string>
+    <string name="preset_midnight">Midnight</string>
+    <string name="preset_steel_ice">Steel &amp; Ice</string>
+    <string name="preset_noir_gold">Noir Gold</string>
+    <string name="preset_salmon_dial">Salmon Dial</string>
+    <string name="preset_deep_navy">Deep Navy</string>
+    <string name="preset_oxblood">Oxblood</string>
+    <string name="preset_black_gold">Black &amp; Gold</string>
+    <string name="preset_steel_navy">Steel &amp; Navy</string>
+    <string name="preset_all_gold">All Gold</string>
+    <string name="preset_night_display">Night Display</string>
+    <string name="preset_rose_gold">Rose Gold</string>
     <string name="dial_text">Dial text</string>
     <string name="colors">Colours</string>
     <string name="color_use">Use</string>
@@ -45,7 +82,13 @@
     <string name="color_bezel_upper">Bezel, upper half</string>
     <string name="color_bezel_lower">Bezel, lower half</string>
     <string name="color_gmt">GMT hand and text</string>
-    <string name="label_brand">Top (logo)</string>
+    <string name="color_hour_lines">Hour lines</string>
+    <string name="color_lcd">Display</string>
+    <string name="color_lcd_ink">Display digits</string>
+    <string name="color_subdials">Subdials</string>
+    <string name="color_moon">Moon</string>
+    <string name="color_sky">Night sky</string>
+    <string name="label_brand">Upper text</string>
     <string name="label_lower">Bottom</string>
     <string name="label_left6">Beside 6, left</string>
     <string name="label_right6">Beside 6, right</string>
@@ -55,7 +98,7 @@
     <string name="saved">Saved. Widgets updated.</string>
 
     <string name="label_world_top">Top of case</string>
-    <string name="label_world_brand">Logo</string>
+    <string name="label_world_brand">Upper text</string>
     <string name="label_world_alarms">Above the dial</string>
     <string name="label_world_wr">Below the dial</string>
     <string name="label_world_battery">Below the display</string>
@@ -70,14 +113,21 @@
     <string name="label_databank_wr">Above the display, right</string>
     <string name="label_databank_left">Above the display, left</string>
     <string name="label_databank_right">Above the display, large</string>
+    <string name="label_retro_alarm">Beside the upper text</string>
+    <string name="label_retro_band">Blue band</string>
+    <string name="label_retro_illum">Below the display, red</string>
+    <string name="label_retro_wr">Bottom of the dial</string>
+    <string name="label_retro_light">Left side, upper</string>
+    <string name="label_retro_mode">Left side, lower</string>
+    <string name="label_retro_start">Right side</string>
+    <string name="label_duo_movement">Below the upper text</string>
+    <string name="label_duo_wr">Above 6</string>
     <string name="gmt_zone_title">GMT hand</string>
     <string name="gmt_zone_body">The gold hand goes round once a day and reads against the 24-hour bezel. Choose the time zone it shows.</string>
     <string name="gmt_zone_local">This phone\'s time zone</string>
     <string name="gmt_zone_choose">Change</string>
     <string name="sweep_title">Smooth seconds</string>
-    <string name="sweep_body">Android moves the seconds hand of every home-screen clock once a second, and apps can\'t change that. To make it sweep in six small steps a second, as an automatic does, run this once from a computer with adb. It applies to all clock widgets, only while the home screen is showing, and Android may reset it after a system update. It also makes the seconds of World Time and Data Bank roll from one number to the next instead of changing at once.</string>
-    <string name="sweep_copy">Copy command</string>
-    <string name="sweep_copied">Command copied.</string>
+    <string name="sweep_body">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. This applies to all your 5Sports widgets and uses more battery while your home screen is showing.</string>
 
     <string name="default_brand" translatable="false"></string>
     <string name="world_default_top" translatable="false">WORLD TIME</string>
@@ -95,8 +145,33 @@
     <string name="databank_default_left" translatable="false">MULTI LINGUAL</string>
     <string name="databank_default_right" translatable="false">DATA BANK</string>
     <string name="databank_default_battery" translatable="false">10 YEAR BATTERY</string>
-    <string name="sweep_command" translatable="false">adb shell device_config put widget AnalogClockFeature__analog_clock_seconds_hand_fps 6</string>
+    <string name="retro_default_alarm" translatable="false">ALARM CHRONO</string>
+    <string name="retro_default_band" translatable="false">ELECTRO LUMINESCENCE</string>
+    <string name="retro_default_illum" translatable="false">ILLUMINATOR</string>
+    <string name="retro_default_wr" translatable="false">WATER RESIST</string>
+    <string name="retro_default_light" translatable="false">LIGHT</string>
+    <string name="retro_default_mode" translatable="false">MODE</string>
+    <string name="retro_default_start" translatable="false">START/STOP</string>
+    <string name="duo_default_movement" translatable="false">QUARTZ</string>
+    <string name="duo_default_wr" translatable="false">WATER RESIST</string>
     <string name="default_lower" translatable="false">WR 200M</string>
     <string name="default_left6" translatable="false">JAPAN</string>
     <string name="default_right6" translatable="false">MOV\'T</string>
+
+    <string name="face_solar">Solar</string>
+    <string name="face_solar_description">Steel analog-digital watch: charcoal sunray dial, applied batons with a double 12, lumed hands, and a small dot-matrix LCD with the day and date.</string>
+    <string name="color_ring">Minute ring</string>
+    <string name="color_small_print">Small print</string>
+    <string name="color_indices_batons">Indices</string>
+    <string name="label_solar_sub">Below the upper text</string>
+    <string name="label_solar_upper">Above the display, upper</string>
+    <string name="label_solar_lower">Above the display, lower</string>
+    <string name="label_solar_wt">Display label, left</string>
+    <string name="label_solar_rcvd">Display label, right</string>
+    <string name="label_solar_ring">Letters on the minute ring, from 44 to 47 minutes</string>
+    <string name="solar_default_upper" translatable="false">RADIO SYNC</string>
+    <string name="solar_default_lower" translatable="false">SOLAR POWERED</string>
+    <string name="solar_default_wt" translatable="false">WT</string>
+    <string name="solar_default_rcvd" translatable="false">RCVD</string>
+    <string name="solar_default_ring" translatable="false">RIMW</string>
 </resources>

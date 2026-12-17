@@ -6,6 +6,14 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+    <!-- An invisible activity that only shows a dialog. -->
+    <style name="Theme.Wristless.Transparent" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
     <color name="background">#FF121316</color>
     <color name="accent">#FFC9CDD2</color>
     <color name="date_ink">#FF1A1A1A</color>

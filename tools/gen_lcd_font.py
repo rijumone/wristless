@@ -8,14 +8,19 @@ em, baseline at 0, digits 1000 tall, a full "8" inked from x 62 to 754 of an 816
     dial_lcd.ttf       lighter digits for the date, and fourteen-segment letters for the day
     dial_lcd_upright_bold.ttf, dial_lcd_upright.ttf
                        upright versions with cut corners, for the Data Bank face
+    dial_lcd_classic.ttf, dial_lcd_classic_small.ttf
+                       upright, plain mitred corners and tapered segment ends, for the Retro face
+                       (time and seconds; day and date)
 
 Segments are mitred at the corners, the middle bar is pointed at both ends, and the gaps between
 segments are hairlines, as on the watch. Letters use fourteen segments, but S is drawn like a 5
-(no diagonal), again as on the watch. Requires fontTools. Run from the repo root:
+(no diagonal), again as on the watch. Requires fontTools. Run from the repo root; name fonts
+(bold, regular, upright_bold, upright, classic, classic_small) to build only those:
 
-    python3 tools/gen_lcd_font.py
+    python3 tools/gen_lcd_font.py [classic ...]
 """
 import os
+import sys
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -28,7 +33,8 @@ INK_LEFT, INK_RIGHT = 62.0, 754.0
 
 
 class Style:
-    def __init__(self, slant, t_v, t_h, t_mid, gap, t_c, t_diag, chamfer=0.0):
+    def __init__(self, slant, t_v, t_h, t_mid, gap, t_c, t_diag, chamfer=0.0, letters=None):
+        self.letters = letters or {}   # letters drawn differently from LETTERS in this style
         self.slant = slant      # x shift per unit of height
         self.chamfer = chamfer  # the digit's outer corners cut off this far
         self.w = INK_RIGHT - INK_LEFT - slant * H   # upright cell width
@@ -42,6 +48,16 @@ REGULAR = Style(slant=0.15, t_v=142, t_h=116, t_mid=110, gap=24, t_c=88, t_diag=
 # width, so the verticals here are thicker than they end up.
 UPRIGHT_BOLD = Style(slant=0.0, t_v=150, t_h=100, t_mid=100, gap=22, t_c=90, t_diag=90, chamfer=110)
 UPRIGHT = Style(slant=0.0, t_v=123, t_h=110, t_mid=110, gap=26, t_c=96, t_diag=96, chamfer=80)
+# Upright with plain mitred corners, for the Retro face. Measured on its photo, the drawn segments
+# are about 0.125-0.13 of the digit height thick (verticals about 180-186 units at the squeeze of
+# about 0.7 the time and seconds are drawn at); these are a touch bolder, as the LCD looks. The
+# small ones, for the day and date, are drawn at a squeeze of about 0.93, so their verticals are
+# thinner in font units to come out as on the photo (about 0.15 of the height). Both have an M and
+# a W that are a split n and a split U, without diagonals, as on that kind of watch.
+CLASSIC_LETTERS = {"M": "a b c e f i", "W": "b c d e f l"}
+CLASSIC = Style(slant=0.0, t_v=222, t_h=164, t_mid=160, gap=26, t_c=180, t_diag=130, letters=CLASSIC_LETTERS)
+CLASSIC_SMALL = Style(slant=0.0, t_v=172, t_h=156, t_mid=152, gap=26, t_c=150, t_diag=120,
+                      letters=CLASSIC_LETTERS)
 
 
 def inset(poly, d):
@@ -155,7 +171,7 @@ def build(st, path, family, style_name, letters):
         glyphs["digit" + ch] = [seg[n] for n in names]
         cmap[ord(ch)] = "digit" + ch
     if letters:
-        for ch, names in LETTERS.items():
+        for ch, names in dict(LETTERS, **st.letters).items():
             glyphs[ch] = [seg[n] for n in names.split()]
             cmap[ord(ch)] = ch
     # Dash: the middle bar, centred on x 407.5 like the layout expects.
@@ -206,12 +222,22 @@ def build(st, path, family, style_name, letters):
     fb.save(path)
 
 
+FONTS = {
+    "bold": (BOLD, "dial_lcd_bold.ttf", "Dial LCD", "Bold Italic", False),
+    "regular": (REGULAR, "dial_lcd.ttf", "Dial LCD", "Italic", True),
+    "upright_bold": (UPRIGHT_BOLD, "dial_lcd_upright_bold.ttf", "Dial LCD Upright", "Bold", True),
+    "upright": (UPRIGHT, "dial_lcd_upright.ttf", "Dial LCD Upright", "Regular", True),
+    "classic": (CLASSIC, "dial_lcd_classic.ttf", "Dial LCD Classic", "Regular", True),
+    "classic_small": (CLASSIC_SMALL, "dial_lcd_classic_small.ttf", "Dial LCD Classic Small", "Regular", True),
+}
+
+
 def main():
-    build(BOLD, os.path.join(OUT, "dial_lcd_bold.ttf"), "Dial LCD", "Bold Italic", letters=False)
-    build(REGULAR, os.path.join(OUT, "dial_lcd.ttf"), "Dial LCD", "Italic", letters=True)
-    build(UPRIGHT_BOLD, os.path.join(OUT, "dial_lcd_upright_bold.ttf"), "Dial LCD Upright", "Bold", letters=True)
-    build(UPRIGHT, os.path.join(OUT, "dial_lcd_upright.ttf"), "Dial LCD Upright", "Regular", letters=True)
-    print("wrote dial_lcd_bold.ttf, dial_lcd.ttf, dial_lcd_upright_bold.ttf and dial_lcd_upright.ttf")
+    names = sys.argv[1:] or list(FONTS)
+    for name in names:
+        st, file, family, style_name, letters = FONTS[name]
+        build(st, os.path.join(OUT, file), family, style_name, letters=letters)
+        print("wrote", file)
 
 
 if __name__ == "__main__":

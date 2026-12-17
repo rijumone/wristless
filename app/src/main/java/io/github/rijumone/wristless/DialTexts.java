@@ -27,6 +27,10 @@ public final class DialTexts {
     private static final String SPORTS = "sports_dial_text";
     private static final String DATABANK = "databank_dial_text";
     private static final String ROMAN = "roman_dial_text";
+    private static final String RETRO = "retro_dial_text";
+    private static final String SOLAR = "solar_dial_text";
+    private static final String DUO = "duo_dial_text";
+    private static final String MOON = "moon_dial_text";
 
     public static final Slot DIVER_BRAND = new Slot(DIVER, "brand", R.string.default_brand, R.string.label_brand);
     public static final Slot DIVER_LOWER = new Slot(DIVER, "lower", R.string.default_lower, R.string.label_lower);
@@ -68,6 +72,38 @@ public final class DialTexts {
     public static final Slot ROMAN_LEFT6 = new Slot(ROMAN, "left6", R.string.default_left6, R.string.label_roman_left6);
     public static final Slot ROMAN_RIGHT6 = new Slot(ROMAN, "right6", R.string.default_right6, R.string.label_roman_right6);
     static final Slot[] ROMAN_SLOTS = {ROMAN_BRAND, ROMAN_WR, ROMAN_LEFT6, ROMAN_RIGHT6};
+
+    public static final Slot RETRO_BRAND = new Slot(RETRO, "brand", R.string.default_brand, R.string.label_world_brand);
+    public static final Slot RETRO_ALARM = new Slot(RETRO, "alarm", R.string.retro_default_alarm, R.string.label_retro_alarm);
+    public static final Slot RETRO_BAND = new Slot(RETRO, "band", R.string.retro_default_band, R.string.label_retro_band);
+    public static final Slot RETRO_ILLUM = new Slot(RETRO, "illum", R.string.retro_default_illum, R.string.label_retro_illum);
+    public static final Slot RETRO_WR = new Slot(RETRO, "wr", R.string.retro_default_wr, R.string.label_retro_wr);
+    public static final Slot RETRO_LIGHT = new Slot(RETRO, "light", R.string.retro_default_light, R.string.label_retro_light);
+    public static final Slot RETRO_MODE = new Slot(RETRO, "mode", R.string.retro_default_mode, R.string.label_retro_mode);
+    public static final Slot RETRO_START = new Slot(RETRO, "start", R.string.retro_default_start, R.string.label_retro_start);
+    static final Slot[] RETRO_SLOTS = {RETRO_BRAND, RETRO_ALARM, RETRO_BAND, RETRO_ILLUM, RETRO_WR, RETRO_LIGHT,
+            RETRO_MODE, RETRO_START};
+
+    public static final Slot SOLAR_BRAND = new Slot(SOLAR, "brand", R.string.default_brand, R.string.label_world_brand);
+    public static final Slot SOLAR_SUB = new Slot(SOLAR, "sub", R.string.default_brand, R.string.label_solar_sub);
+    public static final Slot SOLAR_UPPER = new Slot(SOLAR, "upper", R.string.solar_default_upper, R.string.label_solar_upper);
+    public static final Slot SOLAR_LOWER = new Slot(SOLAR, "lower", R.string.solar_default_lower, R.string.label_solar_lower);
+    public static final Slot SOLAR_WT = new Slot(SOLAR, "wt", R.string.solar_default_wt, R.string.label_solar_wt);
+    public static final Slot SOLAR_RCVD = new Slot(SOLAR, "rcvd", R.string.solar_default_rcvd, R.string.label_solar_rcvd);
+    public static final Slot SOLAR_RING = new Slot(SOLAR, "ring", R.string.solar_default_ring, R.string.label_solar_ring);
+    static final Slot[] SOLAR_SLOTS = {SOLAR_BRAND, SOLAR_SUB, SOLAR_UPPER, SOLAR_LOWER, SOLAR_WT, SOLAR_RCVD, SOLAR_RING};
+
+    public static final Slot DUO_BRAND = new Slot(DUO, "brand", R.string.default_brand, R.string.label_world_brand);
+    public static final Slot DUO_MOVEMENT = new Slot(DUO, "movement", R.string.duo_default_movement, R.string.label_duo_movement);
+    public static final Slot DUO_WR = new Slot(DUO, "wr", R.string.duo_default_wr, R.string.label_duo_wr);
+    static final Slot[] DUO_SLOTS = {DUO_BRAND, DUO_MOVEMENT, DUO_WR};
+
+    public static final Slot MOON_BRAND = new Slot(MOON, "brand", R.string.default_brand, R.string.label_brand);
+    public static final Slot MOON_WR = new Slot(MOON, "wr", R.string.octagon_default_wr, R.string.label_octagon_wr);
+    public static final Slot MOON_DEPTH = new Slot(MOON, "depth", R.string.octagon_default_depth, R.string.label_octagon_depth);
+    public static final Slot MOON_LEFT6 = new Slot(MOON, "left6", R.string.default_left6, R.string.label_left6);
+    public static final Slot MOON_RIGHT6 = new Slot(MOON, "right6", R.string.default_right6, R.string.label_right6);
+    static final Slot[] MOON_SLOTS = {MOON_BRAND, MOON_WR, MOON_DEPTH, MOON_LEFT6, MOON_RIGHT6};
 
     private DialTexts() {
     }

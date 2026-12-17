@@ -14,6 +14,8 @@ import android.widget.RemoteViews;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * A home-screen widget for an analog face. The system animates the AnalogClock hands by itself;
@@ -25,6 +27,8 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
     private static final String ACTION_NEW_DAY = "io.github.rijumone.wristless.action.NEW_DAY";
     /** How late the midnight redraw may run; an inexact window needs no exact-alarm permission. */
     private static final long MIDNIGHT_WINDOW_MS = 60_000;
+    /** More sizes than a launcher should report; each costs a set of bitmaps. */
+    private static final int MAX_SIZES = 4;
 
     abstract Face face();
 
@@ -95,21 +99,45 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
     }
 
     private static void update(Context context, AppWidgetManager manager, int id, Face face) {
-        RemoteViews views = face.build(context, dialSizeDp(manager.getAppWidgetOptions(id)));
-        views.setOnClickPendingIntent(R.id.widget_root, FaceActivity.openIntent(context, face));
-        manager.updateAppWidget(id, views);
+        Bundle options = manager.getAppWidgetOptions(id);
+        ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
+        if (face.aspect > 1f && sizes != null && sizes.size() > 1 && sizes.size() <= MAX_SIZES) {
+            // A tall face that fits one orientation would be cut off in the other: send one for each
+            // size, and the launcher shows the one that fits.
+            Map<SizeF, RemoteViews> bySize = new HashMap<>();
+            for (SizeF size : sizes) {
+                bySize.put(size, build(context, face, Math.min(size.getWidth(), size.getHeight() / face.aspect)));
+            }
+            manager.updateAppWidget(id, new RemoteViews(bySize));
+        } else {
+            manager.updateAppWidget(id, build(context, face, dialWidthDp(options, face.aspect)));
+        }
     }
 
-    /** The dial fills the smaller side of the widget. Uses the portrait size the launcher reports. */
+    private static RemoteViews build(Context context, Face face, float widthDp) {
+        RemoteViews views = face.build(context, widthDp);
+        views.setOnClickPendingIntent(R.id.widget_root, FaceActivity.openIntent(context, face));
+        return views;
+    }
+
+    /** The size of a round or square dial, which fills the smaller side of the widget. */
     static float dialSizeDp(Bundle options) {
+        return dialWidthDp(options, 1f);
+    }
+
+    /**
+     * The widest dial of this aspect (height over width) that fits the widget. Uses the portrait size
+     * the launcher reports.
+     */
+    static float dialWidthDp(Bundle options, float aspect) {
         ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
         if (sizes != null && !sizes.isEmpty()) {
             SizeF size = sizes.get(0);
-            return Math.min(size.getWidth(), size.getHeight());
+            return Math.min(size.getWidth(), size.getHeight() / aspect);
         }
         int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
         int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        float dial = Math.min(width, height);
+        float dial = Math.min(width, height / aspect);
         return dial > 0 ? dial : 150f;
     }
 }

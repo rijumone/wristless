@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dial, then dial text, then the hands and their hub. MoonFace renders the dial, with the subdials'
+     hands and the moon, in the chosen colours, and the text with the bundled fonts, into bitmaps, and
+     sizes and places these views. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/dial"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_brand"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_upper"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_lower"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_left6"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_right6"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <!-- A square around the hands' pivot, a little wider than the face. Holds one AnalogClock per hand
+         part (generated), tinted by MoonFace. -->
+    <FrameLayout
+        android:id="@+id/hands"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center">
+
+        <include layout="@layout/moon_hands" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/cap"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
+</FrameLayout>

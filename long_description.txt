@@ -1,0 +1,21 @@
+Wristless brings classic watch faces to your Android 12+ home screen as live widgets (for your phone/tablet home screen, not Wear OS).
+
+Make every face yours—customise the printed dial text, pick colours for each part of the watch, and pin as many faces as you like straight from the app.
+
+INCLUDED WATCH FACES
+• Diver — Classic 60-minute dive bezel, framed lume dots and batons, date at 3, arrow hour hand, sword minute hand, and red seconds hand.
+• World Time — Digital world-time watch with live LCD seconds, small analog dial, date, and a world map showing your time zone's city and UTC offset (no location permission needed).
+• Octagon — Steel octagonal case, vertically brushed dial with minute track, applied 12 and 6, date at 3, and faceted skeleton hands.
+• 5Sports — Automatic-style GMT watch with a two-tone 24-hour bezel, sunburst dial, date window, and a 24-hour GMT hand configurable to any time zone.
+• Data Bank — Steel digital databank watch with dot-matrix day of week (plus DST indicator), live LCD seconds, year, and date.
+• Roman — Gold rectangular dress watch with champagne sunburst dial, angled Roman numerals, railway minute track, and lance hands.
+
+MAKE EACH DIAL YOURS
+• Edit every line of printed text on the dial (logo line starts empty by default).
+• Customise colours per component—case, bezel, dial, markings, indices, lume, hands, seconds hand, and GMT hand—using the palette or any hex code.
+• Live preview in the app updates alongside your home-screen widgets.
+
+BUILT FOR ANDROID 12+
+• Uses Android's native AnalogClock widget animation—no background service running continuously.
+• Optional Alarms & reminders permission lets World Time, Data Bank, and the 5Sports GMT hand redraw precisely at minute/step boundaries (with an automatic fallback if not granted).
+• No ads, no analytics, no internet permission—all preferences stay on your device.

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dial, then dial text and the LCD's characters, then the hands and their hub. DuoFace renders the
+     dial in the chosen colours, and the text and LCD with the bundled fonts, into bitmaps, and sizes
+     and places these views. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/dial"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_brand"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_upper"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/text_lower"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <ImageView
+        android:id="@+id/lcd"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:scaleType="fitXY" />
+
+    <!-- A square centred on the hands' pivot, which sits above the face's middle. Holds one AnalogClock
+         per hand part (generated), tinted by DuoFace. -->
+    <FrameLayout
+        android:id="@+id/hands"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center">
+
+        <include layout="@layout/duo_hands" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/cap"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
+</FrameLayout>

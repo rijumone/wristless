@@ -5,8 +5,10 @@
     android:fitsSystemWindows="true">
 
     <LinearLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:padding="24dp">
@@ -41,6 +43,37 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/add_to_home" />
+
+        <!-- Near the preview, so it shows what each palette does. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/presets_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/presets"
+                android:textColor="#FFEDEDED"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/reset_defaults"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/reset_defaults" />
+        </LinearLayout>
+
+        <GridLayout
+            android:id="@+id/presets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2" />
 
         <LinearLayout
             android:id="@+id/exact_card"
@@ -130,9 +163,12 @@
             android:padding="16dp"
             android:visibility="gone">
 
-            <TextView
+            <Switch
+                android:id="@+id/sweep_switch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:saveEnabled="false"
                 android:text="@string/sweep_title"
                 android:textColor="#FFEDEDED"
                 android:textSize="16sp" />
@@ -144,24 +180,6 @@
                 android:text="@string/sweep_body"
                 android:textColor="#FF9EA2A8"
                 android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/sweep_command"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:fontFamily="monospace"
-                android:textColor="#FFEDEDED"
-                android:textIsSelectable="true"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/sweep_copy"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginTop="8dp"
-                android:text="@string/sweep_copy" />
         </LinearLayout>
 
         <LinearLayout

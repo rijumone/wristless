@@ -31,6 +31,25 @@ final class FaceColors {
         prefs.edit().putInt(key, color | 0xFF000000).apply();
     }
 
+    /** Replaces every colour with the preset's. */
+    void apply(Presets.Preset preset) {
+        SharedPreferences.Editor editor = prefs.edit();
+        for (AnalogFace.Section s : sections) {
+            editor.putInt(s.key, preset.color(s));
+        }
+        editor.apply();
+    }
+
+    /** Whether every colour is the preset's. */
+    boolean matches(Presets.Preset preset) {
+        for (AnalogFace.Section s : sections) {
+            if (get(s.key) != preset.color(s)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     void reset() {
         prefs.edit().clear().apply();
     }

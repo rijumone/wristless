@@ -3,17 +3,13 @@ package io.github.rijumone.wristless;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,6 +17,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +37,8 @@ public class FaceActivity extends Activity {
     private FrameLayout preview;
     private EditText[] fields;
     private FaceColors colors;
+    /** Set while the alarms setting is open from "Add to home screen". */
+    private boolean pinAfterSettings;
 
     /** Colours offered in the chooser; any other can be typed as hex. */
     private static final int[] PALETTE = {
@@ -106,11 +105,20 @@ public class FaceActivity extends Activity {
             }
         });
         findViewById(R.id.add_widget).setOnClickListener(v -> {
-            AppWidgetManager manager = getSystemService(AppWidgetManager.class);
-            if (manager != null && manager.isRequestPinAppWidgetSupported()) {
-                manager.requestPinAppWidget(new ComponentName(this, face.provider), null, null);
+            if (face.isDigital() && !LcdWidgetProvider.lcdTime(this)) {
+                // Ask before adding, so the widget starts out in LCD digits.
+                ExactAlarmActivity.dialog(this)
+                        .setPositiveButton(R.string.exact_allow, (d, w) -> {
+                            pinAfterSettings = true;
+                            startActivity(ExactAlarmActivity.settingsIntent(this));
+                        })
+                        .setNegativeButton(R.string.exact_add_anyway, (d, w) -> {
+                            ExactAlarmActivity.markDeclined(this);
+                            pin();
+                        })
+                        .show();
             } else {
-                Toast.makeText(this, R.string.pin_unsupported, Toast.LENGTH_LONG).show();
+                pin();
             }
         });
         colors = face.colors(this);
@@ -122,35 +130,62 @@ public class FaceActivity extends Activity {
             });
             showColorRows();
         }
+        findViewById(R.id.presets_title).setVisibility(colors == null ? View.INVISIBLE : View.VISIBLE);
+        showPresets();
+        findViewById(R.id.reset_defaults).setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_defaults)
+                .setMessage(colors == null ? R.string.reset_defaults_text : R.string.reset_defaults_colors_text)
+                .setPositiveButton(R.string.reset, (d, w) -> resetDefaults())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
         if (face == Face.SPORTS) {
             setUpSportsCards();
         }
-        findViewById(R.id.allow_exact).setOnClickListener(v -> startActivity(
-                new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))));
+        findViewById(R.id.allow_exact).setOnClickListener(v -> startActivity(ExactAlarmActivity.settingsIntent(this)));
+    }
+
+    private void pin() {
+        AppWidgetManager manager = getSystemService(AppWidgetManager.class);
+        if (manager != null && manager.isRequestPinAppWidgetSupported()) {
+            manager.requestPinAppWidget(new ComponentName(this, face.provider), null, null);
+        } else {
+            Toast.makeText(this, R.string.pin_unsupported, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (pinAfterSettings) {
+            // Back from the alarms setting: add the widget either way.
+            pinAfterSettings = false;
+            if (!LcdWidgetProvider.lcdTime(this)) {
+                ExactAlarmActivity.markDeclined(this);
+            }
+            pin();
+        }
         // The permission may have changed in Settings.
         boolean askExact = face.isDigital() && !LcdWidgetProvider.lcdTime(this);
         findViewById(R.id.exact_card).setVisibility(askExact ? View.VISIBLE : View.GONE);
         showPreview();
     }
 
-    /** 5Sports: the GMT hand's time zone, and how to make the seconds hand sweep. */
+    /** 5Sports: the GMT hand's time zone, and the sweeping seconds hand where Android can show it. */
     private void setUpSportsCards() {
         findViewById(R.id.gmt_card).setVisibility(View.VISIBLE);
         showGmtZone();
         findViewById(R.id.gmt_zone_change).setOnClickListener(v -> chooseGmtZone());
 
-        findViewById(R.id.sweep_card).setVisibility(View.VISIBLE);
-        String command = getString(R.string.sweep_command);
-        ((TextView) findViewById(R.id.sweep_command)).setText(command);
-        findViewById(R.id.sweep_copy).setOnClickListener(v -> {
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(command, command));
-            Toast.makeText(this, R.string.sweep_copied, Toast.LENGTH_SHORT).show();
-        });
+        if (SweepHand.isSupported()) {
+            findViewById(R.id.sweep_card).setVisibility(View.VISIBLE);
+            Switch sweep = findViewById(R.id.sweep_switch);
+            sweep.setChecked(SportsFace.sweepSetting(this));
+            sweep.setOnCheckedChangeListener((v, on) -> {
+                SportsFace.setSweep(this, on);
+                face.updateAll(this);
+                showPreview();
+            });
+        }
     }
 
     private void showGmtZone() {
@@ -187,6 +222,47 @@ public class FaceActivity extends Activity {
         String offset = Zones.offsetLabel(zone.getRules().getOffset(Instant.now()));
         String id = zone.getId();
         return "UTC".equals(id) ? id : id.replace('_', ' ') + "  (" + offset + ")";
+    }
+
+    /** The palettes, two to a row, with the one in use highlighted. */
+    private void showPresets() {
+        GridLayout grid = findViewById(R.id.presets);
+        grid.removeAllViews();
+        int margin = Math.round(4 * getResources().getDisplayMetrics().density);
+        for (Presets.Preset preset : Presets.of(face)) {
+            TextView chip = (TextView) getLayoutInflater().inflate(R.layout.preset_chip, grid, false);
+            chip.setText(preset.nameRes);
+            chip.setSelected(colors.matches(preset));
+            chip.setOnClickListener(v -> {
+                colors.apply(preset);
+                colorsChanged();
+            });
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL),
+                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f));
+            lp.width = 0;
+            lp.setMargins(margin, margin, margin, margin);
+            grid.addView(chip, lp);
+        }
+    }
+
+    /** Puts the face's colours and printed text back to their defaults, here and on its widgets. */
+    private void resetDefaults() {
+        // Changing a focused field scrolls to it, away from the preview.
+        findViewById(R.id.content).requestFocus();
+        for (int i = 0; i < face.slots.length; i++) {
+            String text = DialTexts.getDefault(this, face.slots[i]);
+            DialTexts.set(this, face.slots[i], text);
+            fields[i].setText(text);
+        }
+        if (colors == null) {
+            face.updateAll(this);
+            showPreview();
+        } else {
+            colors.reset();
+            colorsChanged();
+        }
+        Toast.makeText(this, R.string.reset_done, Toast.LENGTH_SHORT).show();
     }
 
     private void showColorRows() {
@@ -251,6 +327,7 @@ public class FaceActivity extends Activity {
 
     private void colorsChanged() {
         face.updateAll(this);
+        showPresets();
         showColorRows();
         showPreview();
     }

@@ -8,11 +8,14 @@ import android.graphics.BlendModeColorFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Builds the 5Sports face for a given dial size. The widget and the in-app preview both use it.
@@ -33,9 +36,12 @@ public final class SportsFace {
     private static final float DATE_APERTURE_W = 37f;
     private static final float DATE_APERTURE_H = 27f;
     private static final float DATE_CAP_SHARE = 0.62f;
-    /** Spans of the GMT hand and the seconds cap images (gen_sports.py: their extents x 2). */
+    /** Spans of the GMT hand, seconds hand and seconds cap images (gen_sports.py: their extents x 2). */
     private static final float GMT_UNITS = 236f;
+    private static final float SECOND_UNITS = 232f;
     private static final float CAP_UNITS = 14f;
+    /** The sweeping hand's picture is this much larger than shown, so turning it doesn't blur the needle. */
+    private static final float SWEEP_DETAIL = 2f;
 
     /** The GMT hand and the cap as grey drawables (gen_sports.py), bottom to top, with their sections. */
     private static final int[] GMT_DRAWABLES = {R.drawable.sports_gmt_gmt, R.drawable.sports_gmt_lume};
@@ -45,6 +51,7 @@ public final class SportsFace {
 
     private static final String PREFS = "sports_settings";
     private static final String KEY_GMT_ZONE = "gmt_zone";
+    private static final String KEY_SWEEP = "sweep";
     /** The GMT hand's default zone; an empty setting means the phone's own time zone. */
     static final String DEFAULT_GMT_ZONE = "UTC";
 
@@ -75,6 +82,7 @@ public final class SportsFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, SportsArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, SportsArt.HANDS, colors);
+        showSweep(context, views, colors, FaceText.px(SWEEP_DETAIL * SECOND_UNITS * u, density));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, render(context, colors, FaceText.px(capDp, density), 0f,
                 CAP_DRAWABLES, CAP_SECTIONS), capDp);
@@ -85,6 +93,25 @@ public final class SportsFace {
         FaceText.drawDate(context, views, R.id.date, R.font.archivo_semibold, DATE_INK, DATE_CX,
                 DATE_APERTURE_W, DATE_APERTURE_H, DATE_CAP_SHARE, u, density);
         return views;
+    }
+
+    /** Swaps the ticking seconds hand for the sweeping one, or back, as the user chose. */
+    private static void showSweep(Context context, RemoteViews views, FaceColors colors, int sizePx) {
+        boolean sweep = sweepSetting(context);
+        List<AnalogFace.HandPart> parts = new ArrayList<>();
+        for (AnalogFace.HandPart part : SportsArt.HANDS) {
+            if (part.hand == AnalogFace.SECOND) {
+                parts.add(part);
+                views.setViewVisibility(part.viewId, sweep ? View.GONE : View.VISIBLE);
+            }
+        }
+        views.removeAllViews(R.id.sweep);
+        if (sweep) {
+            int[] drawables = parts.stream().mapToInt(part -> part.drawable).toArray();
+            String[] sections = parts.stream().map(part -> part.section).toArray(String[]::new);
+            views.addView(R.id.sweep, SweepHand.build(
+                    render(context, colors, sizePx, 0f, drawables, sections), SECOND_UNITS / VIEWPORT));
+        }
     }
 
     /** Draws the GMT hand at the current time in its zone: on its own, for the regular redraws. */
@@ -121,6 +148,15 @@ public final class SportsFace {
 
     static void setGmtZone(Context context, String id) {
         prefs(context).edit().putString(KEY_GMT_ZONE, id).apply();
+    }
+
+    /** Whether the seconds hand sweeps; off by default, as it costs some battery. */
+    static boolean sweepSetting(Context context) {
+        return SweepHand.isSupported() && prefs(context).getBoolean(KEY_SWEEP, false);
+    }
+
+    static void setSweep(Context context, boolean sweep) {
+        prefs(context).edit().putBoolean(KEY_SWEEP, sweep).apply();
     }
 
     private static SharedPreferences prefs(Context context) {
