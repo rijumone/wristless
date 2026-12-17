@@ -205,7 +205,7 @@
   const state = {
     heroFace: 'diver',
     activeDeckIndex: 0,
-    sweepMode: false, // 5Sports' Smooth seconds: 6Hz vs 1Hz
+    sweepMode: true, // 5Sports' Smooth seconds: 6Hz vs 1Hz
     customizerFace: null,
     colors: {}, // faceKey -> { sectionKey: '#rrggbb' }
     texts: {},  // faceKey -> { textKey: 'value' }
@@ -1334,7 +1334,7 @@
       state.sweepMode = !state.sweepMode;
       sweepBtn.classList.toggle('is-sweep', state.sweepMode);
       sweepBtn.setAttribute('aria-pressed', String(state.sweepMode));
-      sweepLbl.textContent = state.sweepMode ? '6Hz Sweep' : '1Hz Tick';
+      sweepLbl.textContent = `Smooth seconds: ${state.sweepMode ? 'on' : 'off'}`;
     });
 
     // Stage dots & arrows
