@@ -162,14 +162,7 @@ def case(L):
         L.path("case", d, shade(CASE, k), **kw)
 
     for s in (-1, 1):   # above, below
-        # The bracelet's end link, cut where the lugs end, in horizontal bands, and the dark gap to the case.
-        steel(rect(-243, s * 440, 243, s * 544), 0.12)
-        steel(rounded(233, 24, 5, 0, s * 523), 0.3)
-        y = s * 523
-        for y0, y1, k in ((-23, -8, 0.88), (-8, 3, 0.78), (3, 9, 0.66), (9, 16, 0.97), (16, 23, 0.6)):
-            a, b = (y0, y1) if s < 0 else (-y1, -y0)
-            steel(rect(-231.5, y + a, 231.5, y + b), k if s < 0 else k * 0.94)
-        # Lugs: tapering out from the link into the case's corners.
+        # Lugs: tapering out from the case's corners; nothing between them, as the bracelet isn't drawn.
         for m in (-1, 1):
             def lug(d):
                 return [(m * x, s * y) for x, y in ((242 - d, 400), (242 - d, 547 - d), (262, 547 - d), (274 - d, 543 - d),

@@ -227,7 +227,8 @@ CASE_RIGHT = [(262, -CUT), (292, -385), (340, -290), (371, -200), (388, -120), (
               (371, 200), (340, 290), (292, 385), (262, CUT)]
 GUARD = [(386, -150), (419, -126), (430, -60), (433, 0), (430, 60), (419, 126), (386, 150)]
 GUARD_FACE = [(388, -128), (411, -110), (421, -52), (423, 0), (421, 52), (411, 110), (388, 128)]
-END_LINK = 196             # half the width of the bracelet's end link, between the lugs
+END_LINK = 196             # half the width of the gap between the lugs, where the bracelet would be
+R_GAP = 404                # the case's edge between the lugs, just outside the bezel
 
 
 def pusher(L, deg, lights):
@@ -255,8 +256,19 @@ def case(L, rnd):
         pusher(L, deg, lights)
     flush(L, lights)
 
-    right = px(CASE_RIGHT)
-    outline = right + mirror(right)[::-1]
+    def shape(inset):
+        """The case's outline, inset by that many photo pixels: the right side, the gap between the lower
+        lugs, the left side and the gap between the upper lugs."""
+        wall, r = END_LINK + 4 + inset, R_GAP + inset
+        arc = [(r * math.sin(math.radians(a)), r * math.cos(math.radians(a)))
+               for a in range(int(math.degrees(math.asin(wall / r))), -1, -2)]
+        arc = arc + [(-x, y) for x, y in arc[::-1]][1:]   # right to left, round the bottom of the bezel
+        bottom = [(wall, CUT)] + arc + [(-wall, CUT)]
+        top = [(-x, -y) for x, y in bottom]
+        right = [(x - inset, y) for x, y in CASE_RIGHT]
+        return px(right + bottom + [(-x, y) for x, y in right[::-1]] + top)
+
+    outline = shape(0)
     for side in (1, -1):
         g = [(side * x, y) for x, y in px(GUARD)]
         L.path("case", rounded(g, 5), shade(STEEL, 0.34))
@@ -272,7 +284,7 @@ def case(L, rnd):
         L.path("case", rounded([(side * x, y) for x, y in px(GUARD_FACE)], 4), shade(STEEL, 0.8))
 
     # The body, then a polished chamfer along its outer edge and the satin top of each lug.
-    body = [(x - math.copysign(1.0, x), y) for x, y in outline]
+    body = shape(1 / PX)
     L.path("case", poly(body), shade(STEEL, 0.95))
     L.path("fixed", poly(body), white(0.28))
     for sx in (1, -1):
@@ -290,23 +302,6 @@ def case(L, rnd):
             # A crease where the lug turns down towards the bracelet.
             L.path("case", poly(q(px([(END_LINK + 4, -CUT), (247, -CUT), (253, -444), (END_LINK + 4, -436)]))),
                    shade(STEEL, 0.6 if sy > 0 else 0.97))
-    flush(L, lights)
-
-    # End links of the bracelet between the lugs, cut off with them.
-    for sy in (1, -1):
-        link = [(x, sy * y) for x, y in px([(-END_LINK, -CUT), (END_LINK, -CUT), (END_LINK, -300), (-END_LINK, -300)])]
-        L.path("case", poly(link), shade(STEEL, 0.28))
-        inner = [(x * 0.985, y) for x, y in link]
-        L.path("case", poly(inner), shade(STEEL, 0.7))
-        dark, light = brushing(inner, rnd)
-        L.path("case", dark, shade(STEEL, 0.62))
-        lights.append((light, 0.14))
-        # The raised middle link.
-        for x in (-88, 88):
-            L.path("case", poly([(a * PX, sy * b * PX) for a, b in
-                                 ((x - 4, -CUT), (x + 4, -CUT), (x + 4, -380), (x - 4, -380))]), shade(STEEL, 0.36))
-        lights.append((poly([(a * PX, sy * b * PX) for a, b in
-                             ((-82, -CUT), (82, -CUT), (82, -446), (-82, -446))]), 0.3))
     flush(L, lights)
 
 

@@ -91,8 +91,8 @@ Because the LCD shows only the date, Duo is redrawn at midnight like the analog 
 exact-alarm permission. It is taller than wide, so its widget carries one layout for each size the
 launcher reports (portrait and landscape) and the launcher shows the one that fits.
 
-The eleventh face is **Moon**: a polished steel watch with large rounded corners, a crown and a short
-piece of its bracelet, a white brushed dial with round-ended blue indices and hands, a big 12 and a
+The eleventh face is **Moon**: a polished steel watch with large rounded corners, a crown and short
+lugs, a white brushed dial with round-ended blue indices and hands, a big 12 and a
 ticking seconds hand. Small hands show the weekday on the left and the day of the month on the right,
 and a moon on a starry disc shows tonight's phase in the window below. Its printed text is editable:
 the upper text (empty by default), `WATER RESIST`, `50M`, `JAPAN` and `MOV'T`. The weekday letters, in
@@ -225,7 +225,7 @@ just the minute when that size has changed.
 
 Every watch is drawn from dead centre, level and the same on both sides, even where its reference
 photo was taken from slightly off centre. The watches are shown without
-bracelet or strap; only Solar and Moon keep the short piece between their lugs.
+bracelet or strap.
 
 The faces are drawn in code: for Diver, `tools/gen_diver.py` writes the vector drawables
 `res/drawable/diver_*.xml`. Edit the script and rerun it rather than editing the XML. It needs
