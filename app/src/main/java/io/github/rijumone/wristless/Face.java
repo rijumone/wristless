@@ -28,7 +28,9 @@ enum Face {
     MOON(R.string.face_moon, R.string.face_moon_description, MoonWidgetProvider.class,
             DialTexts.MOON_SLOTS, MoonGeometry.FACE_H / MoonGeometry.FACE_W),
     REEF(R.string.face_reef, R.string.face_reef_description, ReefWidgetProvider.class,
-            DialTexts.REEF_SLOTS, 1f);
+            DialTexts.REEF_SLOTS, 1f),
+    CHRONO(R.string.face_chrono, R.string.face_chrono_description, ChronoWidgetProvider.class,
+            DialTexts.CHRONO_SLOTS, 1f);
 
     final int nameRes;
     final int descriptionRes;
@@ -64,6 +66,8 @@ enum Face {
                 return MoonFace.build(context, widthDp);
             case REEF:
                 return ReefFace.build(context, widthDp);
+            case CHRONO:
+                return ChronoFace.build(context, widthDp);
             default:
                 return buildLcd(context, widthDp, widthDp * aspect, LcdWidgetProvider.lcdTime(context));
         }
@@ -121,6 +125,8 @@ enum Face {
                 return MoonFace.colors(context);
             case REEF:
                 return ReefFace.colors(context);
+            case CHRONO:
+                return ChronoFace.colors(context);
             default:
                 return null;
         }

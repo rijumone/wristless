@@ -220,5 +220,20 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/reef_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".ChronoWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_chrono">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/chrono_widget_info" />
+        </receiver>
     </application>
 </manifest>

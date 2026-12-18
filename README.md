@@ -110,13 +110,22 @@ and a red seconds hand that sweeps ([see below](#how-it-works)). Its printed tex
 text (empty by default), `AUTOMATIC`, `WATER RESIST` and `20 BAR`. The day is in English, and both are
 redrawn at midnight.
 
+The thirteenth face is **Chrono**: a quartz chronograph in rose gold, with a crown and two pushers, a
+dark 60-minute bezel, a cream sunray dial with a minute track of small boxes, striped baton indices,
+rose hands with white inlays and a slim seconds hand that ticks. Three subdials with concentric rings
+sit on the dial: a minute counter at 10, cut off on its right, a 24-hour subdial at 3 and a seconds
+subdial at 6. The 24-hour hand shows the time of day (see [the GMT hand](#how-it-works)); the counter's
+and the seconds subdial's hands rest at zero, as on a stopped chronograph. The date at 4:30 is turned
+with its disc, as on the watch, and redrawn at midnight. Its printed text is editable: the upper text
+(empty by default), `WR 100M`, `MINUTE` along the counter, `JAPAN` and `MOV'T`.
+
 ### Colours
 
-The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon and Reef) have a colour for each part of the watch: case, dial,
+The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon, Reef and Chrono) have a colour for each part of the watch: case, dial,
 markings and text, indices, hands, lume and seconds hand, the bezel and its markings (5 Sports: each
 half of the insert), the 5 Sports GMT hand and text, Roman's case, dial, markings, hands and
-seconds hand, Solar's small print, Duo's display, Moon's subdials, moon and night sky, and
-the first 20 minutes of Reef's bezel. Choose
+seconds hand, Solar's small print, Duo's display, Moon's subdials, moon and night sky,
+the first 20 minutes of Reef's bezel, and Chrono's subdials and their rings. Choose
 from a palette or enter a hex colour; *Default* restores one, *Reset* all of them.
 
 Each of these faces also has four ready-made palettes (5 Sports six, Roman seven), its defaults among them; the website's customiser
@@ -136,13 +145,14 @@ Each analog widget stacks three layers (`res/layout/widget_diver.xml`, `widget_o
 On Android 12+ the system animates `AnalogClock` widgets, seconds hand included, so no service
 runs. `AnalogWidgetProvider` redraws the date from an inexact alarm just after midnight (the system
 may run it up to about 10 minutes late) and when the time, time zone or app changes. The in-app
-preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`).
+preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`, `ChronoFace`).
 
 **The GMT hand** turns once a day, which an `AnalogClock` can't do, so `SportsFace` draws it into a
 bitmap at its angle, under the other hands. `SportsWidgetProvider` redraws just that image (a
 partial update) every 4 minutes, which is 1 degree, from a non-wakeup alarm: exact if the app has the
 *Alarms & reminders* permission, otherwise inexact with Android's shortest window (10 minutes). A
-non-wakeup alarm never wakes a sleeping phone; it runs when the phone next wakes.
+non-wakeup alarm never wakes a sleeping phone; it runs when the phone next wakes. Chrono's 24-hour
+hand at 3 works the same way (`ChronoFace`, `ChronoWidgetProvider`).
 
 **Sweeping seconds.** The launcher moves an `AnalogClock`'s seconds hand once a second, and apps can't
 change that. On Android 16 and later, 5 Sports and Reef have a *Smooth seconds* switch (off by default
@@ -261,6 +271,11 @@ cover more than the case (`HALF`), so that the crown fits while the dial stays i
 `tools/gen_reef.py` does the same for Reef (`res/drawable/reef_*.xml`, `layout/reef_hands.xml`, `ReefArt.java`
 and the still picture for the widget picker), and also writes the face's line in `docs/watches-data.js`,
 with the places of its text; `--svg FILE` writes a preview.
+`tools/gen_chrono.py` does the same for Chrono (`res/drawable/chrono_*.xml`, `layout/chrono_hands.xml`,
+`ChronoArt.java`, the 24-hour hand `chrono_sub24.xml`, the still picture for the widget picker, and
+`ChronoGeometry.java` with the places of its text, the date and the 24-hour hand), and also writes the
+face's line in `docs/watches-data.js`; `--svg FILE` writes a preview at 10:08:36. It is measured in the
+pixels of a reference photo, with the hands' pivot as the centre and the dial turned level.
 The analog generators share `tools/dialkit.py` (colour layers, hand parts, glyph outlines as paths,
 Java metadata).
 
@@ -365,6 +380,10 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Reef: `20 BAR` | Archivo, width 125, weight 700 | as above |
 | Reef: date | Michroma | as above |
 | Reef: bezel numerals | this project's own outlines (`tools/gen_reef.py`) | drawn in the dial |
+| Chrono: upper text | Archivo, width 125, weight 700 | as above |
+| Chrono: `WR 100M`, `MINUTE`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 600 | as above |
+| Chrono: date | Michroma | as above |
+| Chrono: bezel and subdial numerals | this project's own outlines (`tools/gen_chrono.py`) | drawn in the dial |
 
 The Archivo, Tinos and Michroma files are static instances of the variable fonts, cut down to Latin
 characters; Pinyon Script is cut down the same way. The Dial LCD fonts are this project's own.

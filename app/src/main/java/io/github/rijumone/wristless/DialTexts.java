@@ -33,6 +33,7 @@ public final class DialTexts {
     private static final String DUO = "duo_dial_text";
     private static final String MOON = "moon_dial_text";
     private static final String REEF = "reef_dial_text";
+    private static final String CHRONO = "chrono_dial_text";
 
     public static final Slot DIVER_BRAND = new Slot(DIVER, "brand", R.string.default_brand, R.string.label_brand);
     public static final Slot DIVER_LOWER = new Slot(DIVER, "lower", R.string.default_lower, R.string.label_lower);
@@ -123,6 +124,13 @@ public final class DialTexts {
     public static final Slot REEF_WR = new Slot(REEF, "wr", R.string.octagon_default_wr, R.string.label_reef_wr);
     public static final Slot REEF_DEPTH = new Slot(REEF, "depth", R.string.reef_default_depth, R.string.label_reef_depth);
     static final Slot[] REEF_SLOTS = {REEF_BRAND, REEF_AUTO, REEF_WR, REEF_DEPTH};
+
+    public static final Slot CHRONO_BRAND = new Slot(CHRONO, "brand", R.string.default_brand, R.string.label_brand);
+    public static final Slot CHRONO_WR = new Slot(CHRONO, "wr", R.string.chrono_default_wr, R.string.label_chrono_wr);
+    public static final Slot CHRONO_MINUTE = new Slot(CHRONO, "minute", R.string.chrono_default_minute, R.string.label_chrono_minute);
+    public static final Slot CHRONO_LEFT6 = new Slot(CHRONO, "left6", R.string.default_left6, R.string.label_left6);
+    public static final Slot CHRONO_RIGHT6 = new Slot(CHRONO, "right6", R.string.default_right6, R.string.label_right6);
+    static final Slot[] CHRONO_SLOTS = {CHRONO_BRAND, CHRONO_WR, CHRONO_MINUTE, CHRONO_LEFT6, CHRONO_RIGHT6};
 
     private DialTexts() {
     }

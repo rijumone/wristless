@@ -4,7 +4,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DATA = window.WRISTLESS_SVG_DATA || { analog: {}, digital: {} };
 
-  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef'];
+  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono'];
 
   // The faces with an automatic's sweep, as in the app
   const SWEEP_FACES = ['sports', 'reef'];
@@ -158,6 +158,24 @@
         { name: 'Lagoon', colors: { bezel: '#0c1830', bezel_quarter: '#2f8fd0', dial: '#3a6496', seconds: '#f2a21e' } },
         { name: 'Ember', colors: { bezel: '#141416', bezel_quarter: '#f2811d', dial: '#565a60', seconds: '#f2811d' } },
         { name: 'Kelp', colors: { bezel: '#0e2219', bezel_quarter: '#d9b45b', bezel_print: '#f0e6cc', dial: '#3e7355', dial_print: '#f3ecd8', lume: '#f1ead2', seconds: '#e3b549' } },
+      ],
+    },
+    chrono: {
+      name: 'Chrono',
+      date: null,
+      // The positions come from tools/gen_chrono.py, with the artwork; 'minute' runs along the left subdial
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'wr', label: 'Lower left', defaultVal: 'WR 100M' },
+        { key: 'minute', label: 'On the left subdial', defaultVal: 'MINUTE' },
+        { key: 'left6', label: 'Beside 6, left', defaultVal: 'JAPAN' },
+        { key: 'right6', label: 'Beside 6, right', defaultVal: "MOV'T" },
+      ].map((t) => ({ ...t, ...DATA.analog.chrono?.texts.find((p) => p.key === t.key) })),
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Steel & Black', colors: { case: '#d9dcdf', bezel: '#1c1c1e', bezel_print: '#e9ecef', dial: '#2b2d31', dial_print: '#e6e8ea', subdial: '#35383d', rings: '#c9cdd2', indices: '#dce0e4', hands: '#dce0e4', seconds: '#e4e7eb' } },
+        { name: 'Steel & Navy', colors: { case: '#d3d6d9', bezel: '#14213d', bezel_print: '#e4e8ee', dial: '#233b6e', dial_print: '#e8ecf2', subdial: '#2c467d', rings: '#c5cad1', indices: '#e2e5e9', hands: '#e2e5e9', seconds: '#e2e5e9' } },
+        { name: 'Black & Gold', colors: { case: '#3a3936', bezel: '#161616', bezel_print: '#e2bd6b', dial: '#22211f', dial_print: '#e2c27a', subdial: '#2a2926', rings: '#d9b468', indices: '#e2bd6b', lume: '#f0e7cf', hands: '#e2bd6b', seconds: '#e2bd6b' } },
       ],
     },
   };
@@ -320,8 +338,9 @@
     return (months - Math.floor(months) - 0.5) * 180;
   }
 
-  // Each copy of the Moon face needs its own clip path id
+  // Each copy of the Moon face needs its own clip path id, and each copy of Chrono its own arc for the text
   let moonWindows = 0;
+  let arcPaths = 0;
 
   // Render an analog watch into a container
   function renderAnalogWatch(container, faceKey) {
@@ -357,9 +376,10 @@
       svg.appendChild(dateText);
     }
 
-    // Day and date in one window (Reef)
+    // Day and date in one window (Reef), or the date in a turned window (Chrono)
     for (const w of faceData.window || []) {
       svg.appendChild(createSvgEl('text', {
+        y: w.dy || 0,
         'text-anchor': 'middle',
         'dominant-baseline': 'central',
         'font-family': w.font,
@@ -409,6 +429,23 @@
 
     // Editable dial printed text lines
     for (const t of meta.texts) {
+      if (t.arc) {
+        // Along an arc, centred on it and narrowed to fit (ChronoFace.drawRingText)
+        const id = `dial-arc-${++arcPaths}`;
+        svg.appendChild(createSvgEl('path', { id, d: t.arc, fill: 'none' }));
+        const el = createSvgEl('text', {
+          'font-family': t.font,
+          'font-size': t.size,
+          fill: resolveSectionColor(faceKey, 'dial_print'),
+          'data-text-sec': 'dial_print',
+          'data-arc-fit': t.maxW,
+        });
+        const path = createSvgEl('textPath', { href: `#${id}`, startOffset: '50%', 'text-anchor': 'middle', 'data-text-key': t.key });
+        path.textContent = state.texts[faceKey][t.key] || '';
+        el.appendChild(path);
+        svg.appendChild(el);
+        continue;
+      }
       if (t.x === undefined) continue; // drawn on the ring
       const sec = t.section || 'dial_print';
       const el = createSvgEl('text', {
@@ -440,6 +477,15 @@
         g.innerHTML = faceData.hands[hName];
         svg.appendChild(g);
       }
+    }
+
+    // The 24-hour hand in the subdial at 3 (Chrono)
+    if (faceData.sub24) {
+      const g = createSvgEl('g', { transform: `translate(${faceData.sub24.x} ${faceData.sub24.y})` });
+      const hand = createSvgEl('g', { 'data-role': 'sub24' });
+      hand.innerHTML = faceData.sub24.hand;
+      g.appendChild(hand);
+      svg.appendChild(g);
     }
 
     if (faceData.hands.cap) {
@@ -722,7 +768,22 @@
     el.textContent = text;
     const width = el.getComputedTextLength();
     const squeeze = width ? Math.min(w.squeeze, w.maxW / width) : w.squeeze;
-    el.setAttribute('transform', `translate(${w.x},${w.y}) scale(${squeeze.toFixed(3)},1)`);
+    el.setAttribute('transform', `translate(${w.x},${w.y})${w.rotate ? ` rotate(${w.rotate})` : ''} scale(${squeeze.toFixed(3)},1)`);
+    if (width) el.dataset.fitted = key;
+  }
+
+  // Text along an arc, squeezed when it is longer than the arc's room; measured again once the fonts are in
+  function fitArcText(el) {
+    const key = `${el.textContent} ${document.fonts?.status}`;
+    if (el.dataset.fitted === key) return;
+    el.removeAttribute('textLength');
+    el.removeAttribute('lengthAdjust');
+    const width = el.getComputedTextLength();
+    const room = Number(el.dataset.arcFit);
+    if (width > room) {
+      el.setAttribute('textLength', room);
+      el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
     if (width) el.dataset.fitted = key;
   }
 
@@ -800,6 +861,13 @@
     for (const w of DATA.analog[faceKey].window || []) {
       setWindowText(svg.querySelector(`[data-role="${w.role}"]`), w, w.role === 'window-day' ? DAYS_3[now.getDay()] : dStr);
     }
+    const sub24El = svg.querySelector('[data-role="sub24"]');
+    if (sub24El) {
+      // One turn a day, from 24 at the top (ChronoFace.sub24Angle)
+      const dayMin = now.getHours() * 60 + now.getMinutes() + rawSec / 60;
+      sub24El.setAttribute('transform', `rotate(${((dayMin / 1440) * 360).toFixed(2)} 200 200)`);
+    }
+    for (const el of svg.querySelectorAll('[data-arc-fit]')) fitArcText(el);
     const discEl = svg.querySelector('[data-role="moon-disc"]');
     const today = now.toDateString();
     if (discEl && discEl.dataset.date !== today) {
@@ -848,6 +916,7 @@
           el.textContent = state.texts[faceKey][k] || '';
         }
         drawRingText(custSvg, faceKey);
+        for (const el of custSvg.querySelectorAll('[data-arc-fit]')) fitArcText(el);
       }
     }
   }

@@ -10,6 +10,7 @@ INCLUDED WATCH FACES
 • Data Bank — Steel digital databank watch with dot-matrix day of week (plus DST indicator), live LCD seconds, year, and date.
 • Retro Black — Gunmetal digital watch with black glass and a negative LCD: light digits for the day, date, and time with live seconds.
 • Roman — Gold rectangular dress watch with champagne sunburst dial, angled Roman numerals, railway minute track, and lance hands.
+• Chrono — Rose-gold quartz chronograph with a dark 60-minute bezel, cream sunray dial, three subdials with a live 24-hour hand, date at 4:30, and a ticking seconds hand.
 
 MAKE EACH DIAL YOURS
 • Edit every line of printed text on the dial (logo line starts empty by default).
@@ -18,5 +19,5 @@ MAKE EACH DIAL YOURS
 
 BUILT FOR ANDROID 12+
 • Uses Android's native AnalogClock widget animation—no background service running continuously.
-• Optional Alarms & reminders permission lets World Time, Data Bank, Retro Black, and the 5 Sports GMT hand redraw precisely at minute/step boundaries (with an automatic fallback if not granted).
+• Optional Alarms & reminders permission lets World Time, Data Bank, Retro Black, the 5 Sports GMT hand, and Chrono's 24-hour hand redraw precisely at minute/step boundaries (with an automatic fallback if not granted).
 • No ads, no analytics, no internet permission—all preferences stay on your device.

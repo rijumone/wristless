@@ -229,6 +229,44 @@ final class Presets {
                     "seconds", 0xFFE3B549),
     };
 
+    private static final Preset[] CHRONO = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_steel_black,
+                    "case", 0xFFD9DCDF,
+                    "bezel", 0xFF1C1C1E,
+                    "bezel_print", 0xFFE9ECEF,
+                    "dial", 0xFF2B2D31,
+                    "dial_print", 0xFFE6E8EA,
+                    "subdial", 0xFF35383D,
+                    "rings", 0xFFC9CDD2,
+                    "indices", 0xFFDCE0E4,
+                    "hands", 0xFFDCE0E4,
+                    "seconds", 0xFFE4E7EB),
+            new Preset(R.string.preset_steel_navy,
+                    "case", 0xFFD3D6D9,
+                    "bezel", 0xFF14213D,
+                    "bezel_print", 0xFFE4E8EE,
+                    "dial", 0xFF233B6E,
+                    "dial_print", 0xFFE8ECF2,
+                    "subdial", 0xFF2C467D,
+                    "rings", 0xFFC5CAD1,
+                    "indices", 0xFFE2E5E9,
+                    "hands", 0xFFE2E5E9,
+                    "seconds", 0xFFE2E5E9),
+            new Preset(R.string.preset_black_gold,
+                    "case", 0xFF3A3936,
+                    "bezel", 0xFF161616,
+                    "bezel_print", 0xFFE2BD6B,
+                    "dial", 0xFF22211F,
+                    "dial_print", 0xFFE2C27A,
+                    "subdial", 0xFF2A2926,
+                    "rings", 0xFFD9B468,
+                    "indices", 0xFFE2BD6B,
+                    "lume", 0xFFF0E7CF,
+                    "hands", 0xFFE2BD6B,
+                    "seconds", 0xFFE2BD6B),
+    };
+
     private Presets() {
     }
 
@@ -251,6 +289,8 @@ final class Presets {
                 return MOON;
             case REEF:
                 return REEF;
+            case CHRONO:
+                return CHRONO;
             default:
                 return new Preset[0];
         }
