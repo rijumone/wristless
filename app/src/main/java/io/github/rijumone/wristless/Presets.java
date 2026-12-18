@@ -99,6 +99,18 @@ final class Presets {
     };
     private static final Preset[] ROMAN = {
             new Preset(R.string.preset_default),
+            new Preset(R.string.preset_silver,
+                    "case", 0xFFCFD0D2,
+                    "dial", 0xFFDEDEDF,
+                    "dial_print", 0xFF16171A,
+                    "hands", 0xFF2A2B2E,
+                    "seconds", 0xFF3C3D41),
+            new Preset(R.string.preset_rose_gold,
+                    "case", 0xFFEFB398,
+                    "hands", 0xFFD08A6C,
+                    "seconds", 0xFFD08A6C),
+            new Preset(R.string.preset_steel_gold,
+                    "case", 0xFFCFD0D2),
             new Preset(R.string.preset_steel_ice,
                     "case", 0xFFCDD0D3,
                     "dial", 0xFFEFFCFC,
@@ -195,6 +207,28 @@ final class Presets {
                     "sky", 0xFF22346B),
     };
 
+    private static final Preset[] REEF = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_lagoon,
+                    "bezel", 0xFF0C1830,
+                    "bezel_quarter", 0xFF2F8FD0,
+                    "dial", 0xFF3A6496,
+                    "seconds", 0xFFF2A21E),
+            new Preset(R.string.preset_ember,
+                    "bezel", 0xFF141416,
+                    "bezel_quarter", 0xFFF2811D,
+                    "dial", 0xFF565A60,
+                    "seconds", 0xFFF2811D),
+            new Preset(R.string.preset_kelp,
+                    "bezel", 0xFF0E2219,
+                    "bezel_quarter", 0xFFD9B45B,
+                    "bezel_print", 0xFFF0E6CC,
+                    "dial", 0xFF3E7355,
+                    "dial_print", 0xFFF3ECD8,
+                    "lume", 0xFFF1EAD2,
+                    "seconds", 0xFFE3B549),
+    };
+
     private Presets() {
     }
 
@@ -215,6 +249,8 @@ final class Presets {
                 return DUO;
             case MOON:
                 return MOON;
+            case REEF:
+                return REEF;
             default:
                 return new Preset[0];
         }

@@ -3,5 +3,5 @@
 <!-- Transparent AnalogClock dial: fixes the size the hands are scaled from. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@android:color/transparent" />
-    <size android:width="240dp" android:height="240dp" />
+    <size android:width="230dp" android:height="230dp" />
 </shape>

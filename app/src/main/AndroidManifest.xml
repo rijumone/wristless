@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Lets the World Time, Data Bank and Retro widgets redraw their LCD time each minute; optional, asked for in the app. -->
+    <!-- Lets the World Time, Data Bank, Retro and Retro Black widgets redraw their LCD time each minute; optional, asked for in the app. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
@@ -24,7 +24,7 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
-        <!-- World Time, Data Bank and Retro widgets' configuration activity: offers the exact-alarm
+        <!-- World Time, Data Bank, Retro and Retro Black widgets' configuration activity: offers the exact-alarm
              permission when one is added from the launcher's widget list. -->
         <activity
             android:name=".ExactAlarmActivity"
@@ -146,6 +146,22 @@
         </receiver>
 
         <receiver
+            android:name=".RetroBlackWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_retroblack">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/retroblack_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".SolarWidgetProvider"
             android:exported="true"
             android:label="@string/face_solar">
@@ -188,6 +204,21 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/moon_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ReefWidgetProvider"
+            android:exported="true"
+            android:label="@string/face_reef">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/reef_widget_info" />
         </receiver>
     </application>
 </manifest>

@@ -12,7 +12,7 @@
         android:layout_gravity="center"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
-        android:src="@drawable/world_face" />
+        android:src="@drawable/world_face_smooth" />
 
     <ImageView android:id="@+id/text_top" style="@style/WorldImage" />
     <ImageView android:id="@+id/text_brand" style="@style/WorldImage" />
@@ -37,7 +37,8 @@
         android:gravity="end|center_vertical"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="#FF1F2124"
+        android:textColor="#FF0A0F0E"
+        android:textScaleX="0.8"
         android:textStyle="bold|italic"
         android:visibility="gone" />
 

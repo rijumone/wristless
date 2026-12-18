@@ -4,9 +4,9 @@ package io.github.rijumone.wristless;
 final class RetroGeometry {
 
     static final float FACE_X = 184f;
-    static final float FACE_Y = 133f;
+    static final float FACE_Y = 167f;
     static final float FACE_W = 304f;
-    static final float FACE_H = 380f;
+    static final float FACE_H = 312f;
     static final float SEC_WIN_L = 373.2f;
     static final float SEC_WIN_T = 321.7f;
     static final float SEC_WIN_R = 407.3f;

@@ -43,6 +43,8 @@ the in-app preview doesn't go through the launcher, so it misses launcher-only f
 - Faces are unbranded: no brand names or logos in the app, face names or artwork. Every piece of
   printed text is editable, and the logo is empty by default.
 - Match the reference photo closely: measure proportions, positions and lettering from it.
+- Draw the watch dead centre: level and the same on both sides (bar crowns and pushers), even if the photo was
+  taken from off centre. Don't draw the bracelet or strap.
 - No `INTERNET` permission, analytics or ads. The website and `PRIVACY.md` promise this.
 - The application id `io.github.rijumone.wristless` is final.
 
@@ -52,9 +54,12 @@ In `app/src/main/java/io/github/rijumone/wristless/`:
 
 - `Face`: the enum of all faces; the app's list and `FaceActivity` (preview, text, colours) use it.
 - `*Face`: builds a face's `RemoteViews`, used by both the widget and the in-app preview.
-- `AnalogFace` / `AnalogWidgetProvider`: shared by Diver, Octagon, Roman, Solar, Duo, Moon and 5Sports
+- `AnalogFace` / `AnalogWidgetProvider`: shared by Diver, Octagon, Roman, Solar, Duo, Moon, Reef and 5 Sports
   (`SportsWidgetProvider` adds the GMT hand).
-- `LcdWidgetProvider`: shared by World Time, Data Bank and Retro, with the minute alarm. It sizes
+- `LcdFace`: shared by World Time, Data Bank and Retro Black, whose watches are painted bitmaps: places the views and
+  draws print and LCD segments. `tools/world_art.py`, `databank_art.py` and `retroblack_art.py` paint the watches,
+  with `tools/paint.py`.
+- `LcdWidgetProvider`: shared by World Time, Data Bank, Retro and Retro Black, with the minute alarm. It sizes
   the face for the current orientation and redraws it when the size changes.
 - `ExactAlarmActivity`: the widget configure activity of the LCD faces. It asks for the exact-alarm
   permission when such a widget is added, unless it's granted or was declined in the last 2 minutes.
@@ -62,14 +67,15 @@ In `app/src/main/java/io/github/rijumone/wristless/`:
   screen" asks the same question before pinning, and its own card links to the setting.
 - `DialTexts`, `FaceColors`: the user's text and colours. `Presets`: the analog faces' palettes, kept the
   same as the website's in `docs/app.js`. Palette names are unbranded too, except
-  5Sports' Pepsi and Batman, which the owner chose to keep.
+  5 Sports' Pepsi, Batman, Cola and Midnight, which the owner chose to keep.
 - `*Art`, `*Geometry`: generated.
 
 **Generated files:** don't edit `*Art.java`, `*Geometry.java`, `layout/*_hands.xml`, the face
-drawables, `assets/zones.tsv` or the Dial LCD fonts by hand. Change the script in `tools/` and rerun it.
+drawables and `.webp` pictures, `assets/zones.tsv` or the Dial LCD fonts by hand. Change the script in `tools/` and rerun it.
 
 The website's artwork is `docs/watches-data.js`; a generator writes its own face's line with
-`dialkit.write_web_face`. Run the generators with a Python that has fontTools.
+`dialkit.write_web_face`. Run the generators with a Python that has fontTools; World Time,
+Data Bank and Retro Black also need numpy, scipy, Pillow and cairocffi. Copy changed fonts to `docs/assets/fonts/`.
 
 **A new face** needs a generator, a `*Face` and provider, a `Face` entry, `DialTexts` slots, widget
 and preview layouts, a `*_widget_info.xml`, a manifest receiver, strings and a README section, and
@@ -82,17 +88,18 @@ belongs on the website (`docs/`).
   digits are a wheel-shaped seconds hand in a clipping frame. Any other live digits need an app redraw.
 - Exact alarms need the user's permission, which Android 14+ denies to new installs. Every face must
   still work without it: the LCD faces fall back to a `TextClock` in the phone's font for HH:MM.
-  Known issue: Data Bank's fallback clips the last minute digit.
+  Phones' condensed fonts differ in width, so leave room for `12:34` (`textScaleX` in the layout).
 - Solar and Duo have a date-only LCD, redrawn at midnight like a date window, so they need no exact alarms
-  and no `ExactAlarmActivity`. Moon's weekday, date and moon phase work the same way.
+  and no `ExactAlarmActivity`. Moon's weekday, date and moon phase, and Reef's day and date, work the same way.
 - A new LCD face that shows the time needs `android:configure` pointing at `ExactAlarmActivity` in its `*_widget_info.xml`.
 - aapt rejects `pathData` strings over 32K characters. Split them.
 - Use a static `previewLayout`, not live clocks.
 
 ## Sweeping seconds
 
-5Sports has a "Smooth seconds" switch on Android 16+ (off by default). `SweepHand` writes a
-RemoteCompose document by hand, as Google's writer library is in alpha, and `SportsFace.showSweep` nests
+5 Sports and Reef have a "Smooth seconds" switch on Android 16+ (off by default on 5 Sports, on by default
+on Reef, as the owner asked). `SweepHand` writes a
+RemoteCompose document by hand, as Google's writer library is in alpha, and `AnalogFace.showSweep` nests
 it over the clock as `RemoteViews(DrawInstructions)`. The README explains the idea. Traps:
 
 - Use only operations of document API level 6 (Android 16), with the tagged header (major `0x048C0001`,
@@ -100,7 +107,7 @@ it over the clock as `RemoteViews(DrawInstructions)`. The README explains the id
 - Ids and operators are NaN bit patterns. Keep them as ints; a float conversion can change them.
 - Draw the hand's picture at twice its shown size, or turning it blurs the needle.
 - A limit of 20 frames a second gave about 12 redraws on the test VM, also from the neighbouring home
-  page, and none behind another app. Keep it opt-in: the battery cost is unmeasured.
+  page, and none behind another app. The battery cost is unmeasured, so keep 5 Sports opt-in.
 - Below Android 16 the hand ticks. Don't bring back the adb command (`device_config put widget
   AnalogClockFeature__analog_clock_seconds_hand_fps`): it makes every clock on the phone sweep, the quartz
   faces too, and from Android 16 adb can't set it without root.
@@ -108,5 +115,5 @@ it over the clock as `RemoteViews(DrawInstructions)`. The README explains the id
   a real Android 17 phone. Android 16 is checked only against its parser's source. Android 15 has the
   same API but is untested, so the switch is hidden there.
 
-Only faces inspired by an automatic may sweep, so this is for 5Sports alone. Diver, Octagon, Roman,
-Solar and Moon are inspired by quartz watches and must tick (Duo has no seconds hand), on the website too (`SWEEP_FACE` in `docs/app.js`).
+Only faces inspired by an automatic may sweep, so this is for 5 Sports and Reef alone. Diver, Octagon, Roman,
+Solar and Moon are inspired by quartz watches and must tick (Duo has no seconds hand), on the website too (`SWEEP_FACES` in `docs/app.js`).

@@ -6,31 +6,24 @@
     android:viewportWidth="400"
     android:viewportHeight="400">
     <path
-        android:pathData="M73.57,45.36 L326.43,45.36 L320.71,62.14 L79.29,62.14 Z"
-        android:fillColor="#FFDADADA" />
+        android:pathData="M339,194.77 L362.6,194.77 L362.6,199.5 L339,199.5 Z"
+        android:fillColor="#FFEBEBEB" />
     <path
-        android:pathData="M326.43,45.36 L326.43,358.93 L320.71,337.86 L320.71,62.14 Z"
-        android:fillColor="#FFF4F4F4" />
+        android:pathData="M339,200.5 L362.6,200.5 L362.6,205.23 L339,205.23 Z"
+        android:fillColor="#FFCCCCCC" />
     <path
-        android:pathData="M326.43,358.93 L73.57,358.93 L79.29,337.86 L320.71,337.86 Z"
-        android:fillColor="#FFE4E4E4" />
-    <path
-        android:pathData="M73.57,358.93 L73.57,45.36 L79.29,62.14 L79.29,337.86 Z"
-        android:fillColor="#FFFFFFFF" />
-    <path
-        android:pathData="M79.29,62.14 L320.71,62.14 L312.86,80 L87.14,80 Z"
+        android:pathData="M339,206.23 L362.6,206.23 L362.6,210.5 L339,210.5 Z"
         android:fillColor="#FFBDBDBD" />
     <path
-        android:pathData="M320.71,62.14 L320.71,337.86 L312.86,320 L312.86,80 Z"
+        android:pathData="M339,211.5 L362.6,211.5 L362.6,214.87 L339,214.87 Z"
+        android:fillColor="#FFCCCCCC" />
+    <path
+        android:pathData="M339,215.87 L362.6,215.87 L362.6,217.98 L339,217.98 Z"
+        android:fillColor="#FFB8B8B8" />
+    <path
+        android:pathData="M339,218.98 L362.6,218.98 L362.6,219.6 L339,219.6 Z"
+        android:fillColor="#FF8C8C8C" />
+    <path
+        android:pathData="M363.9,181.6 L366.4,182 L367.6,184.2 L367.6,215.8 L366.4,218 L363.9,218.4 Z"
         android:fillColor="#FFDBDBDB" />
-    <path
-        android:pathData="M320.71,337.86 L79.29,337.86 L87.14,320 L312.86,320 Z"
-        android:fillColor="#FFB1B1B1" />
-    <path
-        android:pathData="M79.29,337.86 L79.29,62.14 L87.14,80 L87.14,320 Z"
-        android:fillColor="#FFECECEC" />
-    <path
-        android:pathData="M79.29,62.14 L320.71,62.14 L320.71,337.86 L79.29,337.86 Z M79.99,62.84 L320.01,62.84 L320.01,337.16 L79.99,337.16 Z"
-        android:fillColor="#FF686868"
-        android:fillType="evenOdd" />
 </vector>

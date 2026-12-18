@@ -2,10 +2,10 @@
 """Generate the artwork and data for the "Retro" face.
 
 A classic, unbranded steel digital watch seen square on: a chamfered octagonal case with polished
-end faces, a short stub of bracelet at each end, three pushers, a dark grey inner bevel, and a
-black dial with a blue border line and a thin white line inside it. The dial carries a blue band
-with an arrow end, coloured print, red dots by the pusher labels, and an LCD with the day and date
-on top and a big time with smaller seconds below.
+end faces, three pushers, a dark grey inner bevel, and a black dial with a blue border line and a thin
+white line inside it. It has no bracelet. The dial carries a blue band with an arrow end, coloured
+print, red dots by the pusher labels, and an LCD with the day and date on top and a big time with
+smaller seconds below.
 
 Measured from a reference photo (679 px square; the watch is about 300 px wide), in its pixels
 ("ref px"). The photo is slightly turned, so the case is made symmetric about CX. RetroFace.java
@@ -13,7 +13,7 @@ places the live parts (bitmaps and the seconds wheel) over the static face using
 written to RetroGeometry.java.
 
 Outputs (paths relative to the repo root):
-  res/drawable/retro_face.xml        static face: bracelet stubs, case, dial, fixed print, LCD icons
+  res/drawable/retro_face.xml        static face: case, dial, fixed print, LCD icons
   res/drawable/retro_sec_*.xml       seconds digits on a wheel turned by an AnalogClock (see
                                      gen_world.py for how the wheel works)
   res/drawable/retro_preview.xml     the widget picker's preview
@@ -50,7 +50,7 @@ SMALL_SEG_FONT = os.path.join(FONTS, "dial_lcd_classic_small.ttf")   # the day a
 TOOL = "tools/gen_retro.py"
 
 # The face, in ref px: x, y, width, height.
-FACE_BOX = (184.0, 133.0, 304.0, 380.0)
+FACE_BOX = (184.0, 167.0, 304.0, 312.0)
 CX = 336.0
 
 
@@ -93,11 +93,6 @@ BOTTOM_FACE = ((242.0, 451.5), (254.0, 477.0))
 GUARDS = [(248.0, 300.0), (348.0, 397.0)]        # side guards round the pushers, y
 GUARD_X = 194.5
 PUSHERS = [(-1, 266.0, 286.0), (-1, 357.0, 379.0), (1, 357.0, 379.0)]   # side, top, bottom
-
-# The bracelet stubs: the end link and one row of links, fading away from the case.
-LINK_X = (258.0, 262.0, 312.5, 359.5, 410.0, 414.0)   # end link left, outer link, centre link, ...
-TOP_STUB = (133.0, 150.0, 157.5, 169.0)    # fade end, centre link end, outer link end, case
-BOTTOM_STUB = (513.0, 496.0, 488.5, 477.0)
 
 LCD_BOX = (257.5, 281.5, 414.5, 360.5)
 LCD_R = 6.0
@@ -316,45 +311,9 @@ def illum_arrows(cx, cy, ink_w, cap):
 
 # --- The face ----------------------------------------------------------------------------------
 
-def bracelet(d, stub, down):
-    """End link and a row of links. stub: fade end, centre link end, outer link end, case edge."""
-    fade, centre_end, outer_end, case = stub
-    s = 1 if down else -1
-    l0, l1, l2, l3, l4, l5 = LINK_X
-
-    def grad(y0, y1, stops):
-        return Grad(0, y0, 0, y1, stops)
-
-    # The end link, under the case edge.
-    a, b = centre_end, case + s * 2
-    top, bot = min(a, b), max(a, b)
-    d.add(Shape(poly([(l0, top), (l5, top), (l5, bot), (l0, bot)]),
-                grad(case, centre_end, [(0, "#FF737B82"), (0.2, "#FFB4BBC1"), (0.55, "#FFDDE1E4"),
-                                        (1, "#FFAAB1B7")])))
-
-    def link(x0, x1, end):
-        y0, y1 = sorted((end, fade))
-        stops = [(0, "#FF4E565D"), (0.07, "#FF9AA2A9"), (0.3, "#FFD9DDE1"), (0.55, "#FFC3C9CE"),
-                 (0.75, "#88BCC3C8"), (1, "#00BCC3C8")]
-        d.add(Shape(poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), grad(end, fade, stops)))
-
-    link(l1, l2, outer_end)
-    link(l2 + 0.8, l3 - 0.8, centre_end)
-    link(l3, l4, outer_end)
-    # Dark gaps between the links, fading with them.
-    gap_stops = [(0, "#FF4A5157"), (0.6, "#884A5157"), (1, "#004A5157")]
-    for x in (l2, l3):
-        y0, y1 = sorted((outer_end, fade))
-        d.add(Shape(poly([(x - 0.8, y0), (x + 0.8, y0), (x + 0.8, y1), (x - 0.8, y1)]),
-                    grad(outer_end, fade, gap_stops)))
-
-
 def face():
     x0, y0, w, h = FACE_BOX
     d = Drawable(w, h, w, h, (-x0, -y0))
-
-    bracelet(d, TOP_STUB, False)
-    bracelet(d, BOTTOM_STUB, True)
 
     # Pushers: a stem and a knurled cap.
     for side, top, bottom in PUSHERS:

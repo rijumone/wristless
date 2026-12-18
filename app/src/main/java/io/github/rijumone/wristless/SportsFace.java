@@ -2,25 +2,17 @@ package io.github.rijumone.wristless;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BlendMode;
-import android.graphics.BlendModeColorFilter;
-import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.drawable.Drawable;
-import android.view.View;
 import android.widget.RemoteViews;
 
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Builds the 5Sports face for a given dial size. The widget and the in-app preview both use it.
+ * Builds the 5 Sports face for a given dial size. The widget and the in-app preview both use it.
  *
- * <p>Positions and sizes are in the 400-unit viewport of tools/gen_sports.py (centre at 0, y
+ * <p>Positions and sizes are in the units of tools/gen_sports.py (centre at 0, y
  * down), measured from the reference photo, and converted to dp for the dial size.
  *
  * <p>The GMT hand turns once a day. An AnalogClock's hands can't, so it is a still image drawn
@@ -28,7 +20,7 @@ import java.util.List;
  */
 public final class SportsFace {
 
-    private static final float VIEWPORT = 400f;
+    private static final float VIEWPORT = 440f;
     private static final int DATE_INK = 0xFF1A1A1C;
 
     /** Date aperture centre and size (gen_sports.py: DATE_CX, APERTURE_W/H). */
@@ -40,8 +32,6 @@ public final class SportsFace {
     private static final float GMT_UNITS = 236f;
     private static final float SECOND_UNITS = 232f;
     private static final float CAP_UNITS = 14f;
-    /** The sweeping hand's picture is this much larger than shown, so turning it doesn't blur the needle. */
-    private static final float SWEEP_DETAIL = 2f;
 
     /** The GMT hand and the cap as grey drawables (gen_sports.py), bottom to top, with their sections. */
     private static final int[] GMT_DRAWABLES = {R.drawable.sports_gmt_gmt, R.drawable.sports_gmt_lume};
@@ -82,9 +72,10 @@ public final class SportsFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, SportsArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, SportsArt.HANDS, colors);
-        showSweep(context, views, colors, FaceText.px(SWEEP_DETAIL * SECOND_UNITS * u, density));
+        AnalogFace.showSweep(context, views, SportsArt.HANDS, colors, sweepSetting(context),
+                FaceText.px(AnalogFace.SWEEP_DETAIL * SECOND_UNITS * u, density), SECOND_UNITS / VIEWPORT);
         float capDp = CAP_UNITS * u;
-        AnalogFace.showCentred(views, R.id.cap, render(context, colors, FaceText.px(capDp, density), 0f,
+        AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderStack(context, colors, FaceText.px(capDp, density), 0f,
                 CAP_DRAWABLES, CAP_SECTIONS), capDp);
         drawGmt(context, views, dialDp, colors);
 
@@ -95,30 +86,11 @@ public final class SportsFace {
         return views;
     }
 
-    /** Swaps the ticking seconds hand for the sweeping one, or back, as the user chose. */
-    private static void showSweep(Context context, RemoteViews views, FaceColors colors, int sizePx) {
-        boolean sweep = sweepSetting(context);
-        List<AnalogFace.HandPart> parts = new ArrayList<>();
-        for (AnalogFace.HandPart part : SportsArt.HANDS) {
-            if (part.hand == AnalogFace.SECOND) {
-                parts.add(part);
-                views.setViewVisibility(part.viewId, sweep ? View.GONE : View.VISIBLE);
-            }
-        }
-        views.removeAllViews(R.id.sweep);
-        if (sweep) {
-            int[] drawables = parts.stream().mapToInt(part -> part.drawable).toArray();
-            String[] sections = parts.stream().map(part -> part.section).toArray(String[]::new);
-            views.addView(R.id.sweep, SweepHand.build(
-                    render(context, colors, sizePx, 0f, drawables, sections), SECOND_UNITS / VIEWPORT));
-        }
-    }
-
     /** Draws the GMT hand at the current time in its zone: on its own, for the regular redraws. */
     static void drawGmt(Context context, RemoteViews views, float dialDp, FaceColors colors) {
         float sizeDp = GMT_UNITS * dialDp / VIEWPORT;
         int sizePx = FaceText.px(sizeDp, context.getResources().getDisplayMetrics().density);
-        AnalogFace.showCentred(views, R.id.gmt, render(context, colors, sizePx, gmtAngle(context),
+        AnalogFace.showCentred(views, R.id.gmt, AnalogFace.renderStack(context, colors, sizePx, gmtAngle(context),
                 GMT_DRAWABLES, GMT_SECTIONS), sizeDp);
     }
 
@@ -161,20 +133,5 @@ public final class SportsFace {
 
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    /** Grey drawables, each tinted with its section's colour, stacked and turned by degrees. */
-    private static Bitmap render(Context context, FaceColors colors, int sizePx, float degrees,
-                                 int[] drawables, String[] sections) {
-        Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        canvas.rotate(degrees, sizePx / 2f, sizePx / 2f);
-        for (int i = 0; i < drawables.length; i++) {
-            Drawable d = context.getDrawable(drawables[i]).mutate();
-            d.setBounds(0, 0, sizePx, sizePx);
-            d.setColorFilter(new BlendModeColorFilter(AnalogFace.resolve(colors, sections[i]), BlendMode.MODULATE));
-            d.draw(canvas);
-        }
-        return bitmap;
     }
 }

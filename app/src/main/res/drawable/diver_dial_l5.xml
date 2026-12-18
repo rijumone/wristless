@@ -3,11 +3,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="600dp"
     android:height="600dp"
-    android:viewportWidth="400"
-    android:viewportHeight="400">
+    android:viewportWidth="472"
+    android:viewportHeight="472">
+    <group android:translateX="36" android:translateY="36">
     <path
-        android:pathData="M190.8,25 A9.2,9.2 0 1,0 209.2,25 A9.2,9.2 0 1,0 190.8,25 Z"
-        android:strokeColor="#FFDADADA"
-        android:strokeWidth="1.2"
-        android:strokeLineJoin="round" />
+        android:pathData="M425.6,181.5 L427.6,182 L428.6,191.5 L428.8,200 L428.6,208.5 L427.6,218 L425.6,218.5 Z"
+        android:fillColor="#BFFFFFFF" />
+    </group>
 </vector>

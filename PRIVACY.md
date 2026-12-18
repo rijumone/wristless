@@ -6,7 +6,7 @@ _Last updated: December 13, 2026_
 
 ## Data stored on your device
 
-All widget customizations—dial text, colours, and your selected 5Sports GMT time zone—are stored locally on your device using Android `SharedPreferences`. This data never leaves your device unless you have Android system backup enabled in your device settings.
+All widget customizations—dial text, colours, and your selected 5 Sports GMT time zone—are stored locally on your device using Android `SharedPreferences`. This data never leaves your device unless you have Android system backup enabled in your device settings.
 
 ## Permissions and device data
 

@@ -11,6 +11,7 @@ AnalogClock per part with the hand tinted (see AnalogFace.java).
 import json
 import math
 import os
+import re
 
 from fontTools.misc.transform import Transform
 from fontTools.pens.boundsPen import BoundsPen
@@ -240,11 +241,58 @@ class Numerals:
         return pen.getCommands()
 
 
-def write_web_face(path, key, data):
+def write_web_face(path, key, data, kind="analog"):
     """Writes one face's line of docs/watches-data.js; every other line stays as it is."""
-    start = f"window.WRISTLESS_SVG_DATA.analog.{key} = "
+    start = f"window.WRISTLESS_SVG_DATA.{kind}.{key} = "
     with open(path) as fh:
         lines = [line for line in fh.read().splitlines() if not line.startswith(start)]
     lines.append(start + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";")
     with open(path, "w") as fh:
         fh.write("\n".join(lines) + "\n")
+
+
+def web_svg(body, section=None):
+    """VectorDrawable paths (and rotation groups) as SVG; with a section, marked for the page to tint."""
+    def path(m):
+        a = dict(re.findall(r'android:(\w+)="([^"]*)"', m.group(1)))
+        attrs = [f'd="{a["pathData"]}"']
+        for key, name in (("fillColor", "fill"), ("strokeColor", "stroke")):
+            if key in a:
+                c = a[key]
+                attrs.append(f'{name}="#{c[3:].lower()}"')
+                if c[1:3].upper() != "FF":
+                    attrs.append(f'{name}-opacity="{int(c[1:3], 16) / 255:.3f}"')
+                if section:
+                    attrs.append(f'data-orig-{name}="#{c[3:].lower()}"')
+            elif key == "fillColor":
+                attrs.append('fill="none"')
+        if "strokeWidth" in a:
+            attrs.append(f'stroke-width="{a["strokeWidth"]}" stroke-linejoin="round"')
+        if a.get("fillType") == "evenOdd":
+            attrs.append('fill-rule="evenodd"')
+        if section:
+            attrs.append(f'data-sec="{section}"')
+        return "<path " + " ".join(attrs) + "/>"
+    body = re.sub(r'<group android:rotation="([^"]*)" android:pivotX="([^"]*)" android:pivotY="([^"]*)">',
+                  r'<g transform="rotate(\1 \2 \3)">', body).replace("</group>", "</g>")
+    body = re.sub(r"<path\s+(.*?)\s*/>", path, body, flags=re.S)
+    return re.sub(r"\n\s*", "", body)
+
+
+def web_labels(strings_xml, labels):
+    """Section -> its label in the app's English strings, for the website."""
+    with open(strings_xml) as fh:
+        strings = dict(re.findall(r'<string name="(\w+)"[^>]*>(.*?)</string>', fh.read()))
+    return {k: strings[v].replace(" and ", " & ").replace("\\'", "'") for k, v in labels.items()}
+
+
+def write_web_analog(path, key, layers, hands, defaults, labels, view_box):
+    """Writes an analog face's artwork for the website. hands: name -> Hand, bottom to top."""
+    write_web_face(path, key, {
+        "sections": [{"key": s, "label": labels[s], "defaultColor": "#" + c[3:].lower()}
+                     for s, c in defaults.items() if not derived(s)],
+        "viewBox": " ".join(f(v) for v in view_box),
+        "dial": "".join(web_svg(grey, None if section == "fixed" else section) for section, grey, _ in layers.runs),
+        "hands": {name: "".join(web_svg(grey, section) for section, (grey, _) in hand.parts.items())
+                  for name, hand in hands.items()},
+    })

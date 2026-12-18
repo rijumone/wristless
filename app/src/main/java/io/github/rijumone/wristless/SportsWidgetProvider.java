@@ -9,7 +9,7 @@ import android.content.Intent;
 import android.widget.RemoteViews;
 
 /**
- * The "5Sports" home-screen widget. The launcher animates the hour, minute and seconds hands; the
+ * The "5 Sports" home-screen widget. The launcher animates the hour, minute and seconds hands; the
  * GMT hand, which turns once a day, is redrawn here every few minutes.
  *
  * <p>That redraw is kept cheap: the alarm is not a wakeup alarm, so it never wakes a sleeping

@@ -20,7 +20,7 @@ The upper text starts empty.
 
 The first face is **Diver**: black 60-minute bezel with numerals, a trapezium marker with a lume pip,
 framed lume dots and batons, date at 3, arrow hour hand, sword minute hand and a red seconds hand
-with a lume triangle. Its geometry is measured from a reference photo.
+with a lume triangle, and a fluted crown between its guards. Its geometry is measured from a reference photo.
 
 The dial text is editable in the app (top line, bottom line and the two words beside the 6).
 The top line is empty by default; the others default to `WR 200M`, `JAPAN` and `MOV'T`.
@@ -39,40 +39,48 @@ and 6, a date window at 3, and skeleton hands with lume plots and broad faceted 
 text is editable: the upper text (empty by default), `WATER RESIST`, `50M`, and `JAPAN` / `MOV'T` beside
 the 6.
 
-The fourth face is **5Sports**: an automatic GMT sports watch with a coin-edge bezel and a two-tone
+The fourth face is **5 Sports**: an automatic GMT sports watch with a coin-edge bezel and a two-tone
 24-hour insert, a 24-hour inner ring, a sunburst dial with framed lume dots, a triangle at 12 and
-batons at 6 and 9, a cushion date window at 3, lume hour and arrow minute hands, a black-tailed
+batons at 6 and 9, a big fluted crown at 4, a cushion date window at 3, lume hour and arrow minute hands, a black-tailed
 seconds hand and a gold GMT hand. Its printed text is editable: the upper text (empty by default),
 `Automatic` in script and `GMT`. The GMT hand shows UTC by default; the face screen lets you pick
 the phone's own zone or any other.
 
-The fifth face is **Data Bank**: a steel databank digital watch seen square on, with an engraved top
+The fifth face is **Data Bank**: a polished steel databank digital watch with raised lettering on a curved top
 band, side pushers and two large pushers below a big LCD. The LCD shows the day in dot-matrix
 letters (with `DST` while daylight saving time is on), the time with `P` for afternoon, the seconds,
 and the year and date. Its printed text is editable: the top band (`ILLUMINATOR`), the upper text (empty by
 default), `WATER RESIST`, `MULTI LINGUAL`, `DATA BANK` and `10 YEAR BATTERY`.
 
-The sixth face is **Roman**: a gold rectangular dress watch with a stepped bevel and a crown at 3, a
+The sixth face is **Roman**: a gold rectangular dress watch with a brushed frame on a polished case whose sides
+curve in towards the middle, four lugs, a dark bevel and a fluted crown at 3, a
 champagne sunburst dial, black Roman numerals that lean towards the centre, a railway minute track
 with a box at 6, gold lance hours and minutes, and a thin seconds hand. Its printed text is editable:
 the upper text (empty by default), `WR 50M`, and `JAPAN` and `MOV'T` in the box at 6.
 
 The seventh face is **Retro**: a classic steel digital watch with a chamfered octagonal case,
-polished end faces, short bracelet stubs and three pushers, a dark grey bevel, and a black dial with a
+polished end faces and three pushers, a dark grey bevel, and a black dial with a
 blue border line. The LCD shows the day in two segment letters, the date, `PM` in the afternoon (in
 12-hour mode; nothing in the morning), the time and smaller seconds; the time-signal and alarm marks
 are fixed print. Its printed text is editable: the upper text (empty by default), `ALARM CHRONO`, the blue
 band (`ELECTRO LUMINESCENCE`, the first letter of each word large), `ILLUMINATOR` between red
 arrowheads, `WATER RESIST`, and the pusher labels `LIGHT`, `MODE` and `START/STOP`.
 
-The eighth face is **Solar**: a steel analog-digital watch with a tonneau case, side guards and three
+The eighth face is **Retro Black**: a gunmetal digital watch with grey end faces, two pushers on the left and
+one on the right, and black glass with two pale border lines. Its LCD is a negative one, light segments on
+near-black: the day in two segment letters, the date, `PM` in the afternoon (in 12-hour mode), the time and smaller
+seconds; the time-signal and alarm marks are fixed. Its printed text is editable: the upper text (empty by default),
+`WR` in its frame, the grey band (`ALARM CHRONOGRAPH`), `ILLUMINATOR` between arrowheads, `WATER RESIST`, and the
+pusher labels `LIGHT`, `MODE` and `START/STOP`.
+
+The ninth face is **Solar**: a steel analog-digital watch with a tonneau case, side guards and three
 pushers, a black minute ring, a charcoal sunray dial with applied batons and a double 12, lumed hands,
 and a thin seconds hand with a broad counterweight. The small LCD shows the day in two letters and the
 day of the month, in dots; the reception mark on it is fixed. Its printed text is editable: the upper text and
 the line below it (both empty by default), `RADIO SYNC`, `SOLAR POWERED`, `WT` and `RCVD` above the LCD,
 and the letters on the minute ring (`RIMW`), each in place of a minute mark.
 
-The ninth face is **Duo**: a slim rectangular watch with hands over a small LCD: a gunmetal case with cut corners and
+The tenth face is **Duo**: a slim rectangular watch with hands over a small LCD: a gunmetal case with cut corners and
 short lugs, two pushers on the left and one on the right, a teal sunray dial with gold hour lines and a
 minute track that follow the dial's shape, a double index at 12 and plain tapered hands, with no
 seconds hand. The amber LCD shows the month, the day and the weekday in two English letters; the
@@ -83,7 +91,7 @@ Because the LCD shows only the date, Duo is redrawn at midnight like the analog 
 exact-alarm permission. It is taller than wide, so its widget carries one layout for each size the
 launcher reports (portrait and landscape) and the launcher shows the one that fits.
 
-The tenth face is **Moon**: a polished steel watch with large rounded corners, a crown and a short
+The eleventh face is **Moon**: a polished steel watch with large rounded corners, a crown and a short
 piece of its bracelet, a white brushed dial with round-ended blue indices and hands, a big 12 and a
 ticking seconds hand. Small hands show the weekday on the left and the day of the month on the right,
 and a moon on a starry disc shows tonight's phase in the window below. Its printed text is editable:
@@ -95,15 +103,23 @@ moon, so it can be about half a day from the true one. The disc turns half a tur
 rises from behind the left hump, is full in the middle and sets behind the right one. The weekday,
 date and moon are redrawn at midnight, without the exact-alarm permission.
 
+The twelfth face is **Reef**: an automatic diver with a twelve-sided steel bezel, whose black 60-minute
+insert is red for the first 20 minutes, a guarded crown, a ridged black dial with two faint circles, framed
+pointed lume indices (a double one at 12), the day and date in one white window at 3, broad lume hands
+and a red seconds hand that sweeps ([see below](#how-it-works)). Its printed text is editable: the upper
+text (empty by default), `AUTOMATIC`, `WATER RESIST` and `20 BAR`. The day is in English, and both are
+redrawn at midnight.
+
 ### Colours
 
-The faces with hands (Diver, Octagon, 5Sports, Roman, Solar, Duo and Moon) have a colour for each part of the watch: case, dial,
-markings and text, indices, hands, lume and seconds hand, the bezel and its markings (5Sports: each
-half of the insert), the 5Sports GMT hand and text, Roman's case, dial, markings, hands and
-seconds hand, Solar's small print, Duo's display, and Moon's subdials, moon and night sky. Choose
+The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon and Reef) have a colour for each part of the watch: case, dial,
+markings and text, indices, hands, lume and seconds hand, the bezel and its markings (5 Sports: each
+half of the insert), the 5 Sports GMT hand and text, Roman's case, dial, markings, hands and
+seconds hand, Solar's small print, Duo's display, Moon's subdials, moon and night sky, and
+the first 20 minutes of Reef's bezel. Choose
 from a palette or enter a hex colour; *Default* restores one, *Reset* all of them.
 
-Each of these faces also has four ready-made palettes (5Sports six), its defaults among them; the website's customiser
+Each of these faces also has four ready-made palettes (5 Sports six, Roman seven), its defaults among them; the website's customiser
 offers the same ones (`Presets.java` and `docs/app.js`). *Reset defaults*, on every face, restores both
 the colours and the printed text.
 
@@ -120,7 +136,7 @@ Each analog widget stacks three layers (`res/layout/widget_diver.xml`, `widget_o
 On Android 12+ the system animates `AnalogClock` widgets, seconds hand included, so no service
 runs. `AnalogWidgetProvider` redraws the date from an inexact alarm just after midnight (the system
 may run it up to about 10 minutes late) and when the time, time zone or app changes. The in-app
-preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`).
+preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`).
 
 **The GMT hand** turns once a day, which an `AnalogClock` can't do, so `SportsFace` draws it into a
 bitmap at its angle, under the other hands. `SportsWidgetProvider` redraws just that image (a
@@ -129,11 +145,11 @@ partial update) every 4 minutes, which is 1 degree, from a non-wakeup alarm: exa
 non-wakeup alarm never wakes a sleeping phone; it runs when the phone next wakes.
 
 **Sweeping seconds.** The launcher moves an `AnalogClock`'s seconds hand once a second, and apps can't
-change that. On Android 16 and later, 5Sports has a *Smooth seconds* switch, off by default, that
-makes its hand take 6 steps a second, the beat of a typical automatic. `SweepHand` then replaces the
+change that. On Android 16 and later, 5 Sports and Reef have a *Smooth seconds* switch (off by default
+on 5 Sports, on by default on Reef) that makes the hand take 6 steps a second, the beat of a typical automatic. `SweepHand` then replaces the
 ticking hand with draw instructions (`RemoteViews.DrawInstructions`): a tiny RemoteCompose document
 that the launcher runs itself, turning a picture of the hand in the chosen colours by the real time.
-Only 5Sports has it, as the other analog faces are inspired by quartz watches, which tick.
+Only these two have it, as the other analog faces are inspired by quartz watches, which tick.
 No service or permission is needed. The launcher redraws it at most 20 times a second, and not
 at all behind another app.
 
@@ -163,7 +179,10 @@ drawn into the dial's bitmap. The widget picker shows one static picture, `solar
 
 ### World Time
 
-`res/layout/widget_world.xml`, built by `WorldFace`:
+`res/layout/widget_world.xml`, built by `WorldFace`. The watch itself is a painted picture,
+`world_face.webp`, with the print and everything live laid over it. `LcdFace` has what this face shares with
+Data Bank and Retro Black: placing the views, and drawing print and LCD segments, which cast a soft shadow on the
+LCD's back plate as on a real one.
 
 - **Seconds** run in the launcher with no app work. A second `AnalogClock`, much larger than the
   face, has a second hand that is a wheel carrying all 60 two-digit numbers
@@ -192,13 +211,23 @@ of its own, so it still shows without the exact-alarm permission; the fallback t
 well as after midnight. The fallback `TextClock` is sized from the phone's condensed font so that
 `00:00` fits between the left of the LCD and the seconds.
 
+### Retro Black
+
+`res/layout/widget_retroblack.xml`, built by `RetroBlackFace`, works like Data Bank (`retroblack_sec_wheel.xml`), with
+`PM` and the noon redraw as on Retro. Each lit segment is drawn three times: a dark rim, a greyish middle and a pale
+line around it, as the negative display looks on the photo. The pusher labels are turned by a quarter.
+
 `LcdWidgetProvider` lays each digital widget out for the size the launcher reports for the current
 orientation (the widest in landscape, the tallest in portrait), and redraws the whole face rather than
 just the minute when that size has changed.
 
 ## Artwork
 
-The face is drawn in code: `tools/gen_diver.py` writes the vector drawables
+Every watch is drawn from dead centre, level and the same on both sides, even where its reference
+photo was taken from slightly off centre. The watches are shown without
+bracelet or strap; only Solar and Moon keep the short piece between their lugs.
+
+The faces are drawn in code: for Diver, `tools/gen_diver.py` writes the vector drawables
 `res/drawable/diver_*.xml`. Edit the script and rerun it rather than editing the XML. It needs
 fontTools (`pip install fonttools`), because it converts the bezel numerals from
 `tools/fonts/Rajdhani-Bold.ttf` into paths:
@@ -209,7 +238,7 @@ python3 tools/gen_diver.py
 
 `tools/gen_octagon.py` does the same for Octagon (`res/drawable/octagon_*.xml`, the hand layout
 `layout/octagon_hands.xml` and `OctagonArt.java`); `--svg FILE` writes a preview at 10:08:36.
-`tools/gen_sports.py` does the same for 5Sports (`res/drawable/sports_*.xml`, `layout/sports_hands.xml`,
+`tools/gen_sports.py` does the same for 5 Sports (`res/drawable/sports_*.xml`, `layout/sports_hands.xml`,
 `SportsArt.java`, and the widget picker's preview overlays); `--svg FILE` writes a preview. Its bezel
 and inner-ring digits are drawn as strokes (`StrokeDigits`) to match the photo's lettering.
 `tools/gen_roman.py` does the same for Roman (`res/drawable/roman_*.xml`, `layout/roman_hands.xml`,
@@ -226,30 +255,52 @@ the hands' pivot as the centre.
 and `MoonGeometry.java` with the subdials, the moon window and the lunar month), and also writes the
 face's line in `docs/watches-data.js`; `--svg FILE` writes a preview. The moon disc is a separate set of
 layers (`moon_disc_l*.xml`), which `MoonFace` turns and draws through the window.
+The Diver, 5 Sports and Roman generators write their face's line in `docs/watches-data.js` too. Diver's and 5 Sports' drawables
+cover more than the case (`HALF`), so that the crown fits while the dial stays in the middle; `VIEWPORT` in
+`DiverFace` and `SportsFace` must match.
+`tools/gen_reef.py` does the same for Reef (`res/drawable/reef_*.xml`, `layout/reef_hands.xml`, `ReefArt.java`
+and the still picture for the widget picker), and also writes the face's line in `docs/watches-data.js`,
+with the places of its text; `--svg FILE` writes a preview.
 The analog generators share `tools/dialkit.py` (colour layers, hand parts, glyph outlines as paths,
 Java metadata).
 
 `tools/gen_lcd_font.py` builds the LCD fonts from segment shapes matched to the reference photos:
-for World Time, the italic `res/font/dial_lcd_bold.ttf` (digits) and `dial_lcd.ttf` (digits and
-letters); for Data Bank, the upright `dial_lcd_upright_bold.ttf` and `dial_lcd_upright.ttf`, whose
-digits have cut corners; and for Retro, the upright `dial_lcd_classic.ttf` (time and seconds) and
+for World Time, the italic `res/font/dial_lcd_bold.ttf` (digits) and `dial_lcd.ttf` (the day's
+letters), and for Data Bank, the upright `dial_lcd_upright_bold.ttf` (time, seconds and `P`) and
+`dial_lcd_upright.ttf` (date), all traced segment by segment from enlarged photos; and for Retro, the upright `dial_lcd_classic.ttf` (time and seconds) and
 `dial_lcd_classic_small.ttf` (day and date, squeezed less, so their verticals are a little thinner), with
 plain mitred corners, tapered segment ends, and an M and W drawn as a split n and a split U. Name fonts
-to build only those: `python3 tools/gen_lcd_font.py classic classic_small`.
+to build only those: `python3 tools/gen_lcd_font.py classic classic_small`. Retro Black has
+`dial_lcd_negative.ttf` (time and seconds) and `dial_lcd_negative_small.ttf` (day and date), also traced segment by
+segment, and inset by the width of the line drawn around each one.
 
-`tools/gen_world.py` does the same for World Time (`res/drawable/world_*.xml`). It also writes
+World Time, Data Bank and Retro Black are painted rather than built from vector drawables, which can't blur, so they can't show soft
+shadows, blasted steel or the depth of an LCD. `tools/paint.py` is a small painter (gradients, blur, shadows, metal
+grain) that works in the pixels of the reference photo; `tools/world_art.py`, `tools/databank_art.py` and
+`tools/retroblack_art.py` paint the watches with it, each the same on both sides. They are redrawn from measurements and contain no
+pixels of the photos. This needs numpy,
+scipy, Pillow and cairocffi as well as fontTools.
+
+`tools/gen_world.py` writes World Time: the watch (`res/drawable-nodpi/world_face.webp`, the picker's
+`world_preview.webp` and the website's copy), and the small dial's hands, the seconds wheel and the map as vector
+drawables (`res/drawable/world_*.xml`). It also writes
 `assets/zones.tsv` from the tzdata in `/usr/share/zoneinfo`, the shared positions in
 `WorldGeometry.java`, and the map from `tools/ne_110m_land.geojson` (Natural Earth 1:110m land,
-public domain). The side labels and dial numerals are baked in from Archivo. Pass `--svg FILE` to also
-write a preview of the face.
+public domain), bent to the watch's own stylised one. Pass `--png FILE` to also write a preview of the face. It and
+`gen_databank.py` and `gen_retroblack.py` also write the face's line in `docs/watches-data.js`.
 
 ```sh
 python3 tools/gen_world.py
 ```
 
-`tools/gen_databank.py` does the same for Data Bank (`res/drawable/databank_*.xml` and
-`DataBankGeometry.java`, which also carries the 5x5 dot-matrix letters for the day). It reuses
-`gen_world.py`'s drawing helpers and accepts `--svg FILE`.
+`tools/gen_databank.py` does the same for Data Bank (`databank_face.webp`, `res/drawable/databank_sec_*.xml`,
+`DataBankGeometry.java`, which also carries the 5x5 dot-matrix letters for the day, and
+`res/font/dial_print.ttf`). It accepts `--png FILE`. The website keeps its own copies of the fonts in
+`docs/assets/fonts/`: copy any that change.
+
+`tools/gen_retroblack.py` does the same for Retro Black (`retroblack_face.webp`, `res/drawable/retroblack_sec_*.xml` and
+`RetroBlackGeometry.java`), measured in the pixels of a 605 px wide reference photo. The outlines are halves mirrored
+about the middle, so the watch is seen square-on although the photo isn't. It accepts `--png FILE`.
 
 `tools/gen_retro.py` does the same for Retro (`res/drawable/retro_*.xml` and `RetroGeometry.java`),
 measured in the pixels of a 679 px reference photo. The case, bevel, dial and border lines are
@@ -269,17 +320,21 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Bottom line | Tinos Bold | `res/font/tinos_bold.ttf` |
 | Beside the 6 | Archivo, width 125, weight 600 | `res/font/archivo_expanded_semibold.ttf` |
 | Octagon: printed text, date | Archivo, width 100, weight 600 | `res/font/archivo_semibold.ttf` |
-| World Time: time, seconds | Dial LCD Bold (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_bold.ttf` |
-| World Time: day, date | Dial LCD (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd.ttf` |
-| World Time: printed text | Archivo, width 125, weights 700 and 600 | as above |
-| World Time: city and offset | Michroma | as above |
-| 5Sports: `Automatic` | Pinyon Script | `res/font/pinyon_script.ttf` |
-| 5Sports: `GMT` | Tinos Regular | `res/font/tinos_regular.ttf` |
-| 5Sports: upper text | Tinos Bold | as above |
-| 5Sports: date | Archivo, width 100, weight 600 | as above |
+| World Time: time, seconds, date | Dial LCD Bold (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_bold.ttf` |
+| World Time: day | Dial LCD (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd.ttf` |
+| World Time: case and side lettering, upper text, seconds ring, `PM`, city and offset | Michroma, thickened | as above |
+| World Time: `5ALARMS`, `WR100M`, `10YEAR BATTERY` | Archivo, width 125, weight 700 | as above |
+| 5 Sports: `Automatic` | Pinyon Script | `res/font/pinyon_script.ttf` |
+| 5 Sports: `GMT` | Tinos Regular | `res/font/tinos_regular.ttf` |
+| 5 Sports: upper text | Tinos Bold | as above |
+| 5 Sports: date | Archivo, width 100, weight 600 | as above |
 | Data Bank: time, seconds, `P` | Dial LCD Upright Bold (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_upright_bold.ttf` |
 | Data Bank: year and date | Dial LCD Upright (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_upright.ttf` |
-| Data Bank: printed and engraved text, `DST` | Archivo, width 125, weights 700 and 600 | as above |
+| Data Bank: raised lettering, `MULTI LINGUAL` | Archivo, width 125, weight 700 | as above |
+| Data Bank: `DATA BANK` | the same, with an A without its crossbar (made by `tools/gen_databank.py`) | `res/font/dial_print.ttf` |
+| Data Bank: upper text, `10 YEAR BATTERY`, `DST` | Archivo, width 125, weight 600 | as above |
+| Data Bank: `WATER RESIST`, pusher names on the glass | Archivo, width 100, weight 600 | as above |
+| Data Bank: alarm numbers, `SNZ`, `SIG` | Michroma | Painted into `databank_face.webp` |
 | Roman: upper text | Archivo, width 125, weight 700 | as above |
 | Roman: `WR 50M` | Tinos Bold | as above |
 | Roman: `JAPAN`, `MOV'T` | Archivo, width 100, weight 600 | as above |
@@ -288,6 +343,10 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Retro: day, date | Dial LCD Classic Small (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_classic_small.ttf` |
 | Retro: upper text, `ALARM CHRONO`, blue band, `ILLUMINATOR`, `WATER RESIST` | Archivo, width 125, weight 700 | as above |
 | Retro: `LIGHT`, `MODE`, `START/STOP`, `PM` | Archivo, width 100, weight 600 | as above |
+| Retro Black: time, seconds | Dial LCD Negative (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_negative.ttf` |
+| Retro Black: day, date | Dial LCD Negative Small (made by `tools/gen_lcd_font.py`) | `res/font/dial_lcd_negative_small.ttf` |
+| Retro Black: upper text, `WR`, grey band, `ILLUMINATOR`, `WATER RESIST` | Archivo, width 125, weight 700 | as above |
+| Retro Black: `LIGHT`, `MODE`, `START/STOP`, `PM` | Archivo, width 100, weight 600 | as above |
 | Solar: upper text, `RADIO SYNC` | Archivo, width 125, weight 700 | as above |
 | Solar: `SOLAR POWERED` | Archivo, width 125, weight 600 | as above |
 | Solar: `WT`, `RCVD`, minute ring letters | Archivo, width 100, weight 600 | as above |
@@ -300,6 +359,12 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Moon: `WATER RESIST`, `50M`, weekday letters | Archivo, width 100, weight 600 | as above |
 | Moon: `JAPAN`, `MOV'T` | Archivo, width 125, weight 600 | as above |
 | Moon: 12 and date numerals | this project's own outlines (`tools/gen_moon.py`) | drawn in the dial |
+| Reef: upper text | Archivo, width 125, weight 600 | as above |
+| Reef: `AUTOMATIC` | Tinos Bold | as above |
+| Reef: `WATER RESIST`, day | Archivo, width 100, weight 600 | as above |
+| Reef: `20 BAR` | Archivo, width 125, weight 700 | as above |
+| Reef: date | Michroma | as above |
+| Reef: bezel numerals | this project's own outlines (`tools/gen_reef.py`) | drawn in the dial |
 
 The Archivo, Tinos and Michroma files are static instances of the variable fonts, cut down to Latin
 characters; Pinyon Script is cut down the same way. The Dial LCD fonts are this project's own.

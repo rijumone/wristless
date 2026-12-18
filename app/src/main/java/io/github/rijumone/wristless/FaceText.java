@@ -114,6 +114,26 @@ final class FaceText {
         showImage(views, viewId, bitmap, day, boxW, boxH, centreX * u, 0f);
     }
 
+    /**
+     * Text in a window, such as the day beside the date: squeeze narrows or widens the letters, which
+     * narrow further if they don't fit (box and centre in units).
+     */
+    static void drawWindow(Context context, RemoteViews views, int viewId, int fontRes, int ink, String text,
+                           float centreX, float w, float h, float capHeight, float squeeze, float u, float density) {
+        float boxW = w * u;
+        float boxH = h * u;
+        Paint paint = paint(context, fontRes, ink);
+        float capRatio = capRatio(paint);
+        paint.setTextSize(capHeight * u / capRatio);
+        paint.setTextScaleX(Math.min(squeeze, boxW * FIT / paint.measureText(text)));
+        Bitmap bitmap = Bitmap.createBitmap(px(boxW, density), px(boxH, density), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.scale(density, density);
+        paint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(text, boxW / 2f, (boxH + capHeight * u) / 2f, paint);
+        showImage(views, viewId, bitmap, text, boxW, boxH, centreX * u, 0f);
+    }
+
     static void showImage(RemoteViews views, int id, Bitmap bitmap, String description,
                           float wDp, float hDp, float centreX, float centreY) {
         views.setViewVisibility(id, View.VISIBLE);

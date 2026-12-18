@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Generate the vector drawables for the "5Sports" face.
+"""Generate the vector drawables for the "5 Sports" face.
 
 A classic, unbranded automatic GMT sports watch: coin-edge bezel with a two-colour 24-hour insert,
 a 24-hour inner ring, a sunburst dial with framed lume dots, triangle at 12 and batons at 6 and 9,
-a cushion date window at 3, lume hands, a black-tailed seconds hand and an arrow-tipped GMT hand.
+a cushion date window at 3, lume hands, a black-tailed seconds hand and an arrow-tipped GMT hand,
+and a big fluted crown at 4 between its guards.
 
-Geometry is measured from a reference photo in a 400x400 viewport centred on (200, 200); every
-drawable shares it. The dial is split into colour layers and the hands into colour parts (see
+Geometry is measured from a reference photo, in units that put the dial's centre at (200, 200) and
+the case's edge at 193. The crown sticks out further, so every drawable shows HALF units either side
+of the centre, which keeps the dial in the middle. The dial is split into colour layers and the hands into colour parts (see
 dialkit.py), so the app can recolour each section. The GMT hand turns once a day, which an
 AnalogClock can't do, so it is drawn by the app (SportsFace.java) at its angle, as are the dial
-text and the date. Run from the repo root:
+text and the date. It also writes the face's line of docs/watches-data.js. Run from the repo root:
 
     python3 tools/gen_sports.py [--svg preview.svg]
 """
@@ -30,6 +32,8 @@ TOOL = "tools/gen_sports.py"
 APP_FONTS = os.path.join(RES, "font")
 SIZE_DP = 600  # large intrinsic size: AnalogClock only scales down, never up
 C = 200.0
+HALF = 220.0   # what the drawables show either side of the centre (SportsFace.VIEWPORT is twice this)
+BOX = (C - HALF, C - HALF, 2 * HALF, 2 * HALF)
 f = dialkit.f
 
 # Default colours, sampled from the photo.
@@ -228,17 +232,52 @@ def lit(white, base):
     return f"#{round(alpha * 255):02X}FFFFFF"
 
 
+CROWN_DEG = 113.3
+
+
+def crown(L):
+    """The crown at 4, half sunk between two guards that flow out of the case."""
+    def at(*pts):
+        return poly(along(CROWN_DEG, pts))
+    # The guards: the upper one sweeps out from 3 o'clock to a rounded tip, the lower one is shorter.
+    upper = [(185, -62), (190.5, -32), (192.5, -10), (194, 4), (198, 17), (205, 29), (211.5, 39.5), (214.6, 45.5), (214.6, 49.5), (212, 53.5),
+             (209, 54.6), (180, 42)]
+    lower = [(158, 103), (183, 117), (182.4, 124), (178, 130), (170, 133.6), (158, 137), (146, 141.5), (133, 146), (118, 153.5), (112, 145), (140, 110)]
+    L.path("case", poly(upper), "#FF85898D")
+    L.path("case", poly([(184, -60), (189.2, -32), (191.2, -10), (192.6, 5), (196.6, 18), (203.6, 30), (210.2, 40.4), (213, 46), (213, 49),
+                         (211, 52), (209, 52.8), (180, 40)]), "#FFB0B3B6")
+    L.path("fixed", poly([(189.5, 8), (192.8, 6), (196.6, 18), (203.6, 30), (210.2, 40.4), (213, 46), (213, 49), (211, 52), (209, 52.8),
+                          (199, 48.5)]), "#59FFFFFF")
+    L.path("case", poly(lower), "#FF85898D")
+    L.path("case", poly([(158, 104.5), (181.2, 117.6), (180.8, 123.4), (177, 128.6), (169.6, 132), (157.4, 135.4), (145.2, 140), (132, 144.6), (117, 152),
+                         (112, 145), (140, 110)]), "#FFA3A6AA")
+    L.path("fixed", poly([(160, 105.7), (181.2, 117.6), (180.8, 123.4), (177, 128.6), (169.6, 132), (157.4, 135.4), (152, 137.3)]), "#40FFFFFF")
+    # The shade the crown sits in.
+    L.path("case", at((-31, 182), (-31, 205), (31, 203), (31, 182)), "#FF3A3D40")
+    # The smooth end, rounded at its rim, then the fluted grip.
+    L.path("case", at((-25.5, 210), (-25, 219), (-21.5, 224), (-10, 225.6), (10, 225.6), (21.5, 224), (25, 219), (25.5, 210)), "#FF4C5053")
+    L.path("case", at((-24.4, 210), (-23.8, 218.4), (-20.8, 222.8), (-10, 224.4), (10, 224.4), (20.8, 222.8), (23.8, 218.4), (24.4, 210)), "#FF9DA1A4")
+    L.path("fixed", at((-23, 214), (-22.6, 217.6), (-10, 219.4), (10, 219.4), (12, 214)), "#A6FFFFFF")
+    L.path("case", at((-29.8, 186), (-29.8, 211), (-27.6, 214.6), (27.6, 214.6), (29.8, 211), (29.8, 186)), "#FF35383B")
+    # Flutes round a cylinder: closer together towards its edges.
+    n = 11
+    edges = [28.9 * math.sin(math.radians(-84 + 168 * i / n)) / math.sin(math.radians(84)) for i in range(n + 1)]
+    light = [0.45, 0.72, 0.95, 1.0, 0.86, 0.74, 0.78, 0.9, 1.0, 0.7, 0.42]
+    for (a, b), k in zip(zip(edges, edges[1:]), light):
+        g = min(1.15, (b - a) * 0.24)
+        L.path("case", at((a + g, 187), (a + g, 211.4), ((a + b) / 2, 213.6), (b - g, 211.4), (b - g, 187)), darken(STEEL, 1 - k))
+        if k > 0.8:
+            L.path("fixed", at((a + g, 188), (a + g, 211), (a + g + (b - a) * 0.3, 212), (a + g + (b - a) * 0.3, 188)), "#80FFFFFF")
+
+
 def dial():
     L = dialkit.Layers(DEFAULTS)
     rnd = random.Random(5)
 
-    # Case: a ring of steel around the bezel, and the crown at 4 with its guards.
+    # Case: a ring of steel around the bezel, and the crown over its edge.
     L.path("case", circle(R_CASE + 1.5), STEEL_DARK)
     L.path("case", circle(R_CASE), STEEL)
-    L.path("case", poly(along(120, [(-27, 180), (-21, 196), (21, 196), (27, 180)])), "#FFA6A8AB")
-    L.path("case", poly(along(120, [(-14, 190), (-14, 199.5), (14, 199.5), (14, 190)])), "#FFC6C7CA")
-    L.path("case", " ".join(poly(along(120, [(t - 0.7, 191), (t - 0.7, 199.5), (t + 0.7, 199.5), (t + 0.7, 191)])) for t in range(-12, 13, 4)), STEEL_DARK)
-
+    crown(L)
     # Coin-edge bezel grip: scalloped teeth with a dark groove between each pair.
     L.path("case", circle(R_COIN_OUT + 0.6), "#FF5C5E61")
     L.path("case", circle(R_COIN_OUT), STEEL)
@@ -427,7 +466,7 @@ def svg_preview(path, layers, parts, gmt, cap_hand, angles=(300, 52.4, 254, 152)
         body += f'\n<g transform="rotate({angle} {C} {C})">' + conv(real(hand)) + "</g>"
     body += conv(real(cap_hand))
     with open(path, "w") as fh:
-        fh.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">\n'
+        fh.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(f, BOX))}">\n'
                  + body + "\n</svg>\n")
 
 
@@ -446,12 +485,12 @@ def preview_overlays(gmt, cap_hand, gmt_deg=150):
 
 def write(name, body, extent=None):
     with open(os.path.join(OUT, name + ".xml"), "w") as fh:
-        fh.write(dialkit.vector(body, SIZE_DP, extent=extent, tool=TOOL))
+        fh.write(dialkit.vector(body, SIZE_DP, viewport=2 * HALF, extent=extent, tool=TOOL, box=None if extent else BOX))
 
 
 def main():
     layers = dial()
-    names = layers.write(OUT, "sports_dial", SIZE_DP, TOOL)
+    names = layers.write(OUT, "sports_dial", SIZE_DP, TOOL, viewport=2 * HALF, box=BOX)
     dialkit.remove_stale(OUT, "sports_dial", {n for n, _ in names})
 
     parts = []
@@ -477,6 +516,10 @@ def main():
     with open(os.path.join(RES, "layout", "sports_hands.xml"), "w") as fh:
         fh.write(dialkit.hands_layout(parts, TOOL, "@drawable/clock_hands_only_dial"))
     dialkit.java_art(os.path.join(JAVA, "SportsArt.java"), "SportsArt", TOOL, names, parts, DEFAULTS, LABELS)
+    dialkit.write_web_analog(
+        os.path.join(HERE, "..", "docs", "watches-data.js"), "sports", layers,
+        {"gmt": gmt, "hour": hour_hand(), "minute": minute_hand(), "second": seconds_hand(), "cap": cap_hand}, DEFAULTS,
+        dialkit.web_labels(os.path.join(RES, "values", "strings.xml"), LABELS), BOX)
     if "--svg" in sys.argv:
         svg_preview(sys.argv[sys.argv.index("--svg") + 1], layers, hp, gmt, cap_hand)
     print("wrote", len(names), "dial layers and", len(parts), "hand parts")

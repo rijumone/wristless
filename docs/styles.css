@@ -28,6 +28,16 @@
   font-display: swap;
 }
 @font-face {
+  font-family: 'DialLCDNegative';
+  src: url('./assets/fonts/dial_lcd_negative.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DialLCDNegativeSmall';
+  src: url('./assets/fonts/dial_lcd_negative_small.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
   font-family: 'ArchivoExpandedBold';
   src: url('./assets/fonts/archivo_expanded_bold.ttf') format('truetype');
   font-display: swap;
@@ -40,6 +50,11 @@
 @font-face {
   font-family: 'ArchivoSemibold';
   src: url('./assets/fonts/archivo_semibold.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DialPrint';
+  src: url('./assets/fonts/dial_print.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
@@ -597,7 +612,7 @@ button {
 @media only screen and (min-width: 1025px) {
   .deck-runway {
     position: relative;
-    height: 900vh;
+    height: 1100vh;
   }
 
   .deck-sticky {

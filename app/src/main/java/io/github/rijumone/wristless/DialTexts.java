@@ -28,9 +28,11 @@ public final class DialTexts {
     private static final String DATABANK = "databank_dial_text";
     private static final String ROMAN = "roman_dial_text";
     private static final String RETRO = "retro_dial_text";
+    private static final String RETRO_BLACK = "retroblack_dial_text";
     private static final String SOLAR = "solar_dial_text";
     private static final String DUO = "duo_dial_text";
     private static final String MOON = "moon_dial_text";
+    private static final String REEF = "reef_dial_text";
 
     public static final Slot DIVER_BRAND = new Slot(DIVER, "brand", R.string.default_brand, R.string.label_brand);
     public static final Slot DIVER_LOWER = new Slot(DIVER, "lower", R.string.default_lower, R.string.label_lower);
@@ -84,6 +86,17 @@ public final class DialTexts {
     static final Slot[] RETRO_SLOTS = {RETRO_BRAND, RETRO_ALARM, RETRO_BAND, RETRO_ILLUM, RETRO_WR, RETRO_LIGHT,
             RETRO_MODE, RETRO_START};
 
+    public static final Slot RETRO_BLACK_BRAND = new Slot(RETRO_BLACK, "brand", R.string.default_brand, R.string.label_world_brand);
+    public static final Slot RETRO_BLACK_BADGE = new Slot(RETRO_BLACK, "badge", R.string.retroblack_default_badge, R.string.label_retroblack_badge);
+    public static final Slot RETRO_BLACK_BAND = new Slot(RETRO_BLACK, "band", R.string.retroblack_default_band, R.string.label_retroblack_band);
+    public static final Slot RETRO_BLACK_ILLUM = new Slot(RETRO_BLACK, "illum", R.string.retro_default_illum, R.string.label_retroblack_illum);
+    public static final Slot RETRO_BLACK_WR = new Slot(RETRO_BLACK, "wr", R.string.retro_default_wr, R.string.label_retro_wr);
+    public static final Slot RETRO_BLACK_LIGHT = new Slot(RETRO_BLACK, "light", R.string.retro_default_light, R.string.label_retro_light);
+    public static final Slot RETRO_BLACK_MODE = new Slot(RETRO_BLACK, "mode", R.string.retro_default_mode, R.string.label_retro_mode);
+    public static final Slot RETRO_BLACK_START = new Slot(RETRO_BLACK, "start", R.string.retro_default_start, R.string.label_retro_start);
+    static final Slot[] RETRO_BLACK_SLOTS = {RETRO_BLACK_BRAND, RETRO_BLACK_BADGE, RETRO_BLACK_BAND, RETRO_BLACK_ILLUM,
+            RETRO_BLACK_WR, RETRO_BLACK_LIGHT, RETRO_BLACK_MODE, RETRO_BLACK_START};
+
     public static final Slot SOLAR_BRAND = new Slot(SOLAR, "brand", R.string.default_brand, R.string.label_world_brand);
     public static final Slot SOLAR_SUB = new Slot(SOLAR, "sub", R.string.default_brand, R.string.label_solar_sub);
     public static final Slot SOLAR_UPPER = new Slot(SOLAR, "upper", R.string.solar_default_upper, R.string.label_solar_upper);
@@ -104,6 +117,12 @@ public final class DialTexts {
     public static final Slot MOON_LEFT6 = new Slot(MOON, "left6", R.string.default_left6, R.string.label_left6);
     public static final Slot MOON_RIGHT6 = new Slot(MOON, "right6", R.string.default_right6, R.string.label_right6);
     static final Slot[] MOON_SLOTS = {MOON_BRAND, MOON_WR, MOON_DEPTH, MOON_LEFT6, MOON_RIGHT6};
+
+    public static final Slot REEF_BRAND = new Slot(REEF, "brand", R.string.default_brand, R.string.label_brand);
+    public static final Slot REEF_AUTO = new Slot(REEF, "auto", R.string.reef_default_auto, R.string.label_reef_auto);
+    public static final Slot REEF_WR = new Slot(REEF, "wr", R.string.octagon_default_wr, R.string.label_reef_wr);
+    public static final Slot REEF_DEPTH = new Slot(REEF, "depth", R.string.reef_default_depth, R.string.label_reef_depth);
+    static final Slot[] REEF_SLOTS = {REEF_BRAND, REEF_AUTO, REEF_WR, REEF_DEPTH};
 
     private DialTexts() {
     }

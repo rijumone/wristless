@@ -5,4 +5,4 @@
     android:layout_height="match_parent"
     android:importantForAccessibility="no"
     android:scaleType="fitCenter"
-    android:src="@drawable/world_preview" />
+    android:src="@drawable/world_preview_smooth" />

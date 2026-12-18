@@ -12,7 +12,7 @@
         android:layout_gravity="center"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
-        android:src="@drawable/databank_face" />
+        android:src="@drawable/databank_face_smooth" />
 
     <!-- The editable print, drawn by the app. -->
     <ImageView android:id="@+id/text_top" style="@style/WorldImage" />
@@ -38,7 +38,8 @@
         android:gravity="end|center_vertical"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="#FF161A1C"
+        android:textColor="#FF11161A"
+        android:textScaleX="0.62"
         android:textStyle="bold"
         android:visibility="gone" />
 

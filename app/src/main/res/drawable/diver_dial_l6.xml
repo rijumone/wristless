@@ -3,10 +3,17 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="600dp"
     android:height="600dp"
-    android:viewportWidth="400"
-    android:viewportHeight="400">
+    android:viewportWidth="472"
+    android:viewportHeight="472">
+    <group android:translateX="36" android:translateY="36">
     <path
-        android:pathData="M46,200 A154,154 0 1,0 354,200 A154,154 0 1,0 46,200 Z M50,200 A150,150 0 1,0 350,200 A150,150 0 1,0 50,200 Z"
-        android:fillColor="#FF9E9E9E"
-        android:fillType="evenOdd" />
+        android:pathData="M403.6,176 L406,173.6 L422.5,173.6 L426,176.6 L426,223.4 L422.5,226.4 L406,226.4 L403.6,224 Z"
+        android:fillColor="#FF3C3C3C" />
+    <path
+        android:pathData="M405,175.7 L407,175.1 L423,175.1 L424.6,175.7 L424.6,176.5 L423,177.1 L407,177.1 L405,176.5 Z"
+        android:fillColor="#FF8B8B8B" />
+    <path
+        android:pathData="M405,178.3 L407,177.7 L423,177.7 L424.6,178.3 L424.6,180.7 L423,181.3 L407,181.3 L405,180.7 Z"
+        android:fillColor="#FFF7F7F7" />
+    </group>
 </vector>

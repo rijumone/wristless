@@ -9,7 +9,11 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Colouring for the analog faces. The generators split each dial into layers, one colour section
@@ -21,6 +25,8 @@ final class AnalogFace {
     static final int HOUR = 0;
     static final int MINUTE = 1;
     static final int SECOND = 2;
+    /** A sweeping hand's picture is this much larger than shown, so turning it doesn't blur the needle. */
+    static final float SWEEP_DETAIL = 2f;
     private static final String[] TINT_METHODS = {"setHourHandTintList", "setMinuteHandTintList", "setSecondHandTintList"};
 
     /** A colour the user can choose. */
@@ -109,6 +115,45 @@ final class AnalogFace {
         d.setColorFilter(new BlendModeColorFilter(color, BlendMode.MODULATE));
         d.draw(new Canvas(bitmap));
         return bitmap;
+    }
+
+    /** Grey drawables, each tinted with its section's colour, stacked and turned by degrees. */
+    static Bitmap renderStack(Context context, FaceColors colors, int sizePx, float degrees, int[] drawables,
+                              String[] sections) {
+        Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.rotate(degrees, sizePx / 2f, sizePx / 2f);
+        for (int i = 0; i < drawables.length; i++) {
+            Drawable d = context.getDrawable(drawables[i]).mutate();
+            d.setBounds(0, 0, sizePx, sizePx);
+            d.setColorFilter(new BlendModeColorFilter(resolve(colors, sections[i]), BlendMode.MODULATE));
+            d.draw(canvas);
+        }
+        return bitmap;
+    }
+
+    /**
+     * Swaps the ticking seconds hand for the sweeping one in R.id.sweep, or back, as the user chose.
+     *
+     * @param sizePx the side of the hand's picture
+     * @param share the same as a share of the dial's side
+     */
+    static void showSweep(Context context, RemoteViews views, HandPart[] hands, FaceColors colors, boolean sweep,
+                          int sizePx, float share) {
+        List<HandPart> parts = new ArrayList<>();
+        for (HandPart part : hands) {
+            if (part.hand == SECOND) {
+                parts.add(part);
+                views.setViewVisibility(part.viewId, sweep ? View.GONE : View.VISIBLE);
+            }
+        }
+        views.removeAllViews(R.id.sweep);
+        if (sweep) {
+            int[] drawables = parts.stream().mapToInt(part -> part.drawable).toArray();
+            String[] sections = parts.stream().map(part -> part.section).toArray(String[]::new);
+            views.addView(R.id.sweep, SweepHand.build(
+                    renderStack(context, colors, sizePx, 0f, drawables, sections), share));
+        }
     }
 
     /** Tints every hand part; the layout's AnalogClocks multiply the tint into the grey hands. */

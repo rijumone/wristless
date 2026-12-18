@@ -2,16 +2,19 @@
 """Generate the vector drawables for the "Diver" face.
 
 A classic, unbranded dive-watch face: black 60-minute bezel, lume dots and batons, date at 3,
-arrow hour hand, sword minute hand and a red seconds hand with a lume triangle.
+arrow hour hand, sword minute hand and a red seconds hand with a lume triangle, and a fluted crown
+between its guards.
 
-Geometry is measured from a reference photo and expressed in a 400x400 viewport centred on
-(200, 200); every drawable shares it, so AnalogClock stacks the dial and hands at the same size.
+Geometry is measured from a reference photo in units that put the dial's centre at (200, 200) and
+the case's edge at 199. The crown sticks out further, so every drawable shows HALF units either side
+of the centre: the dial stays in the middle, and AnalogClock stacks the dial and hands at one size.
 Text that the user can edit, and the date, are TextViews laid over the dial (see DiverFace.java).
 
 The bezel numerals are glyph outlines from Rajdhani Bold (SIL OFL 1.1), converted to paths, so the
-app does not need to ship that font. Requires fontTools. Run from the repo root:
+app does not need to ship that font. It also writes the face's line of docs/watches-data.js. Requires
+fontTools. Run from the repo root:
 
-    python3 tools/gen_diver.py
+    python3 tools/gen_diver.py [--svg preview.svg]
 """
 import math
 import os
@@ -26,6 +29,8 @@ JAVA = os.path.join(HERE, "..", "app", "src", "main", "java", "io", "github", "r
 BEZEL_FONT = os.path.join(HERE, "fonts", "Rajdhani-Bold.ttf")
 SIZE_DP = 600  # large intrinsic size: AnalogClock only scales down, never up
 C = 200.0
+HALF = 236.0   # what the drawables show either side of the centre (DiverFace.VIEWPORT is twice this)
+BOX = (C - HALF, C - HALF, 2 * HALF, 2 * HALF)
 
 STEEL = "#FFCDD0D3"
 STEEL_DARK = "#FF7C8187"
@@ -90,7 +95,7 @@ def bar(deg, r_in, r_out, width):
 
 
 def vector(body, extent=None):
-    return dialkit.vector(body, SIZE_DP, extent=extent, tool="tools/gen_diver.py")
+    return dialkit.vector(body, SIZE_DP, viewport=2 * HALF, extent=extent, tool="tools/gen_diver.py")
 
 
 # Colour sections: default colours (from the photo) and their labels in the app.
@@ -105,8 +110,51 @@ LABELS = {
 }
 
 
+def white(level):
+    """A translucent white, for highlights brighter than the steel itself."""
+    return f"#{round(level * 255):02X}FFFFFF"
+
+
+def crown(L):
+    """The crown at 3, between two guards that grow out of the case."""
+    # Guards: a dark chamfer along the outer edge, a brushed face inside it.
+    for s in (1, -1):
+        L.path("case", rel([(172, 98 * s), (191, 80 * s), (205, 69 * s), (216, 59.5 * s), (219.5, 55.5 * s), (222, 46 * s),
+                            (223.8, 34.5 * s), (222.8, 32 * s), (219.5, 30.6 * s), (203, 28.6 * s), (190, 28 * s)]), "#FF5F656B")
+        L.path("case", rel([(172, 93 * s), (191, 75.4 * s), (205, 64.5 * s), (214.5, 56.5 * s), (216.8, 53.5 * s), (219.2, 44 * s),
+                            (220.6, 35.5 * s), (218, 33.6 * s), (203, 31.4 * s), (190, 31 * s)]), "#FFB9BDC1" if s > 0 else "#FFA9ADB2")
+        # The face curves away to the right, catching more light near the top of the upper guard.
+        for x, level in ((203, 0.16), (208, 0.16), (212, 0.2)):
+            top = 64.5 - (x - 205) * 8 / 9.5
+            L.path("fixed", rel([(x, top * s), (214.5, 56.5 * s), (216.8, 53.5 * s), (219.2, 44 * s), (220.6, 35.5 * s), (218, 33.6 * s),
+                                 (x, (31.4 + (x - 203) * 0.15) * s)]), white(level * (1 if s > 0 else 0.6)))
+    # The stem's collar, in the shade between the guards.
+    L.path("case", rel([(196, 28.6), (204.5, 28.6), (204.5, -28.6), (196, -28.6)]), "#FF2E3135")
+    L.path("case", rel([(200, 24), (204.5, 24), (204.5, -24), (200, -24)]), "#FF8A9096")
+    # The end cap behind, then the fluted grip.
+    L.path("case", rel([(222, 23), (229, 22.2), (232.6, 18.5), (234.3, 9), (234.8, 0), (234.3, -9), (232.6, -18.5), (229, -22.2),
+                        (222, -23)]), "#FF26292D")
+    L.path("case", rel([(222, 21.6), (227.6, 20.8), (229.2, 17.6), (230.2, 8.5), (230.5, 0), (230.2, -8.5), (229.2, -17.6), (227.6, -20.8),
+                        (222, -21.6)]), "#FF9AA0A5")
+    L.path("fixed", rel([(225.6, 18.5), (227.6, 18), (228.6, 8.5), (228.8, 0), (228.6, -8.5), (227.6, -18), (225.6, -18.5)]), white(0.75))
+    L.path("case", rel([(203.6, 24), (206, 26.4), (222.5, 26.4), (226, 23.4), (226, -23.4), (222.5, -26.4), (206, -26.4), (203.6, -24)]),
+           "#FF2E3135")
+    # Flutes round a cylinder: narrower and darker towards its edges.
+    edges = [25.2, 22.6, 18.4, 12.6, 5.6, -2.0, -9.4, -15.8, -20.8, -24.2, -25.4]
+    for i, (a, b) in enumerate(zip(edges, edges[1:])):
+        gap = 0.9
+        d = rel([(205, a - gap), (207, a - gap / 3), (223, a - gap / 3), (224.6, a - gap), (224.6, b + gap), (223, b + gap / 3),
+                 (207, b + gap / 3), (205, b + gap)])
+        shade = ("#FF6C7278", "#FFC6CACD", "#FFC2C6CA", "#FF8D9399", "#FF757B81", "#FF9BA1A6", "#FFCBCED1", "#FFC2C6CA", "#FF959BA0",
+                 "#FF62686E")[i]
+        L.path("case", d, shade)
+        if i in (1, 2, 6, 7):
+            L.path("fixed", rel([(206.5, a - 1.2), (223, a - 1.2), (223, a - (a - b) * 0.62), (206.5, a - (a - b) * 0.62)]), white(0.55))
+
+
 def dial():
     L = dialkit.Layers(DEFAULTS)
+    crown(L)
     # Steel case edge with a coin-edge grip.
     L.path("case", circle(C, C, R_CASE), STEEL_DARK)
     L.path("case", circle(C, C, R_CASE - 2.5), STEEL)
@@ -205,7 +253,7 @@ def cap():
     h = dialkit.Hand(DEFAULTS, 8)
     h.path("hands", circle(C, C, 5), STEEL, stroke=STEEL_DARK, stroke_w="0.8")
     h.path("hands", circle(C, C, 1.6), STEEL_DARK)
-    return h.parts["hands"]
+    return h
 
 
 # Hand parts bottom to top: (part, hand, section). Each becomes one AnalogClock.
@@ -223,7 +271,7 @@ def main():
         if os.path.exists(os.path.join(OUT, old)):
             os.remove(os.path.join(OUT, old))
     layers = dial()
-    names = layers.write(OUT, "diver_dial", SIZE_DP, tool)
+    names = layers.write(OUT, "diver_dial", SIZE_DP, tool, viewport=2 * HALF, box=BOX)
     dialkit.remove_stale(OUT, "diver_dial", {n for n, _ in names})
 
     parts = []
@@ -240,13 +288,23 @@ def main():
         with open(os.path.join(OUT, f"diver_{part}_full.xml"), "w") as fh:
             fh.write(vector(body, hand.extent))
     with open(os.path.join(OUT, "diver_cap.xml"), "w") as fh:
-        fh.write(vector(cap()[0], 8))
+        fh.write(vector(cap().parts["hands"][0], 8))
     with open(os.path.join(OUT, "diver_cap_full.xml"), "w") as fh:
-        fh.write(vector(cap()[1], 8))
+        fh.write(vector(cap().parts["hands"][1], 8))
     with open(os.path.join(HERE, "..", "app", "src", "main", "res", "layout", "diver_hands.xml"), "w") as fh:
         fh.write(dialkit.hands_layout(parts, tool, "@drawable/clock_hands_only_dial"))
     dialkit.java_art(os.path.join(JAVA, "DiverArt.java"), "DiverArt", tool, names, parts,
                      DEFAULTS, LABELS)
+    dialkit.write_web_analog(
+        os.path.join(HERE, "..", "docs", "watches-data.js"), "diver", layers,
+        {"hour": hour_hand(), "minute": minute_hand(), "second": seconds_hand(), "cap": cap()}, DEFAULTS,
+        dialkit.web_labels(os.path.join(HERE, "..", "app", "src", "main", "res", "values", "strings.xml"), LABELS), BOX)
+    if "--svg" in sys.argv:
+        body = "".join(r[2] for r in layers.runs) + "".join(
+            f'<group android:rotation="{deg}" android:pivotX="200" android:pivotY="200">' + full_hands[part][1] + "</group>"
+            for part, deg in (("hour", 305), ("minute", 48), ("second", 216))) + cap().parts["hands"][1]
+        with open(sys.argv[sys.argv.index("--svg") + 1], "w") as fh:
+            fh.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(f, BOX))}">{dialkit.web_svg(body)}</svg>\n')
     print("wrote", len(names), "dial layers and", len(parts), "hand parts")
 
 

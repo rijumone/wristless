@@ -19,12 +19,16 @@ enum Face {
             DialTexts.ROMAN_SLOTS, 1f),
     RETRO(R.string.face_retro, R.string.face_retro_description, RetroWidgetProvider.class,
             DialTexts.RETRO_SLOTS, RetroGeometry.FACE_H / RetroGeometry.FACE_W),
+    RETRO_BLACK(R.string.face_retroblack, R.string.face_retroblack_description, RetroBlackWidgetProvider.class,
+            DialTexts.RETRO_BLACK_SLOTS, RetroBlackGeometry.FACE_H / RetroBlackGeometry.FACE_W),
     SOLAR(R.string.face_solar, R.string.face_solar_description, SolarWidgetProvider.class,
             DialTexts.SOLAR_SLOTS, 1f),
     DUO(R.string.face_duo, R.string.face_duo_description, DuoWidgetProvider.class,
             DialTexts.DUO_SLOTS, DuoFace.FACE_H / DuoFace.FACE_W),
     MOON(R.string.face_moon, R.string.face_moon_description, MoonWidgetProvider.class,
-            DialTexts.MOON_SLOTS, MoonGeometry.FACE_H / MoonGeometry.FACE_W);
+            DialTexts.MOON_SLOTS, MoonGeometry.FACE_H / MoonGeometry.FACE_W),
+    REEF(R.string.face_reef, R.string.face_reef_description, ReefWidgetProvider.class,
+            DialTexts.REEF_SLOTS, 1f);
 
     final int nameRes;
     final int descriptionRes;
@@ -58,6 +62,8 @@ enum Face {
                 return DuoFace.build(context, widthDp);
             case MOON:
                 return MoonFace.build(context, widthDp);
+            case REEF:
+                return ReefFace.build(context, widthDp);
             default:
                 return buildLcd(context, widthDp, widthDp * aspect, LcdWidgetProvider.lcdTime(context));
         }
@@ -71,6 +77,9 @@ enum Face {
         if (this == RETRO) {
             return RetroFace.build(context, widthDp, heightDp, lcdTime);
         }
+        if (this == RETRO_BLACK) {
+            return RetroBlackFace.build(context, widthDp, heightDp, lcdTime);
+        }
         return WorldFace.build(context, widthDp, heightDp, lcdTime);
     }
 
@@ -82,12 +91,15 @@ enum Face {
         if (this == RETRO) {
             return RetroFace.buildMinute(context, widthDp, heightDp);
         }
+        if (this == RETRO_BLACK) {
+            return RetroBlackFace.buildMinute(context, widthDp, heightDp);
+        }
         return WorldFace.buildMinute(context, widthDp, heightDp);
     }
 
     /** Whether the face draws its time in LCD digits, which needs minute redraws. */
     boolean isDigital() {
-        return this == WORLD || this == DATABANK || this == RETRO;
+        return this == WORLD || this == DATABANK || this == RETRO || this == RETRO_BLACK;
     }
 
     /** The face's colour choices, or null if it has none. */
@@ -107,6 +119,8 @@ enum Face {
                 return DuoFace.colors(context);
             case MOON:
                 return MoonFace.colors(context);
+            case REEF:
+                return ReefFace.colors(context);
             default:
                 return null;
         }

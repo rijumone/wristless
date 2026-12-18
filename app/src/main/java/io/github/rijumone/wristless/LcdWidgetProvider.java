@@ -22,13 +22,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 /**
- * A digital face's home-screen widget: World Time, Data Bank and Retro.
+ * A digital face's home-screen widget: World Time, Data Bank, Retro and Retro Black.
  *
  * <p>The seconds run by themselves in the launcher. The LCD time is a bitmap the app redraws each
  * minute, which needs exact alarms ("Alarms &amp; reminders"). The alarm is not a wakeup: while the
  * screen is off it waits, and it runs as soon as the phone wakes. Without the permission the time
  * falls back to a TextClock in a system font, and only the date is redrawn, at midnight (and, for
- * Retro, whose PM sits apart from the time, at noon).
+ * Retro and Retro Black, whose PM sits apart from the time, at noon).
  */
 public abstract class LcdWidgetProvider extends AppWidgetProvider {
 
@@ -117,7 +117,7 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
         DRAWN_AT.put(id, size);
     }
 
-    /** The next minute with exact alarms, else the next midnight (or noon, for Retro's PM). */
+    /** The next minute with exact alarms, else the next midnight (or noon, for the PM of Retro and Retro Black). */
     private static void schedule(Context context, Face face) {
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         if (alarms.canScheduleExactAlarms()) {
@@ -128,7 +128,7 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
             ZoneId zone = ZoneId.systemDefault();
             LocalDate today = LocalDate.now(zone);
             long next = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
-            if (face == Face.RETRO && LocalTime.now(zone).getHour() < 12) {
+            if ((face == Face.RETRO || face == Face.RETRO_BLACK) && LocalTime.now(zone).getHour() < 12) {
                 next = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
             }
             alarms.setWindow(AlarmManager.RTC, next + 1_000, 60_000, tickIntent(context, face));

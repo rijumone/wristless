@@ -13,18 +13,22 @@
     <string name="face_world_description">Digital world-time watch: LCD time with seconds, small analog dial, and your time zone\'s city on a world map.</string>
     <string name="face_octagon">Octagon</string>
     <string name="face_octagon_description">Steel octagon: brushed bezel, vertically brushed dial with a minute track, applied 12 and 6, and date at 3.</string>
-    <string name="face_sports">5Sports</string>
+    <string name="face_sports">5 Sports</string>
     <string name="face_databank">Data Bank</string>
     <string name="face_databank_description">Steel databank digital watch: big LCD with a dot-matrix day, time with seconds, and the year and date.</string>
     <string name="face_roman">Roman</string>
     <string name="face_roman_description">Gold rectangular dress watch: champagne sunburst dial, black Roman numerals, railway minute track and lance hands.</string>
     <string name="face_retro">Retro</string>
     <string name="face_retro_description">Classic steel digital watch: chamfered octagonal case, black dial with coloured print, and an LCD with the day, date and time with seconds.</string>
+    <string name="face_retroblack">Retro Black</string>
+    <string name="face_retroblack_description">Gunmetal digital watch: black glass with pale border lines, a grey band, and light digits on a dark LCD with the day, date and time with seconds.</string>
     <string name="face_sports_description">Automatic GMT sports watch: two-tone 24-hour bezel, sunburst dial, lume dots, date at 3 and a gold GMT hand.</string>
     <string name="face_duo">Duo</string>
     <string name="face_duo_description">Slim rectangular watch with hands and a small LCD: gunmetal case, teal sunray dial with gold lines, and the month, day and weekday below.</string>
     <string name="face_moon">Moon</string>
     <string name="face_moon_description">Steel rounded-square watch: white brushed dial with blue hands and indices, weekday and date subdials, and tonight\'s moon phase.</string>
+    <string name="face_reef">Reef</string>
+    <string name="face_reef_description">Automatic dive watch: twelve-sided steel bezel with a black and red insert, ridged black dial, bold lume hands, day and date at 3 and a sweeping red seconds hand.</string>
     <string name="world_map_description">World map showing %1$s</string>
     <string name="exact_title">LCD-style time</string>
     <string name="exact_body">To draw the time in LCD digits, the app redraws it each minute, which needs permission to set alarms. Without it, the time shows in your phone\'s font. Seconds and the date work either way.</string>
@@ -53,7 +57,9 @@
     <string name="preset_batman">Batman</string>
     <string name="preset_cola">Cola</string>
     <string name="preset_midnight">Midnight</string>
+    <string name="preset_silver">Silver</string>
     <string name="preset_steel_ice">Steel &amp; Ice</string>
+    <string name="preset_steel_gold">Steel &amp; Gold</string>
     <string name="preset_noir_gold">Noir Gold</string>
     <string name="preset_salmon_dial">Salmon Dial</string>
     <string name="preset_deep_navy">Deep Navy</string>
@@ -63,6 +69,9 @@
     <string name="preset_all_gold">All Gold</string>
     <string name="preset_night_display">Night Display</string>
     <string name="preset_rose_gold">Rose Gold</string>
+    <string name="preset_lagoon">Lagoon</string>
+    <string name="preset_ember">Ember</string>
+    <string name="preset_kelp">Kelp</string>
     <string name="dial_text">Dial text</string>
     <string name="colors">Colours</string>
     <string name="color_use">Use</string>
@@ -81,6 +90,7 @@
     <string name="color_accent">Seconds hand</string>
     <string name="color_bezel_upper">Bezel, upper half</string>
     <string name="color_bezel_lower">Bezel, lower half</string>
+    <string name="color_bezel_quarter">Bezel, first 20 minutes</string>
     <string name="color_gmt">GMT hand and text</string>
     <string name="color_hour_lines">Hour lines</string>
     <string name="color_lcd">Display</string>
@@ -107,6 +117,9 @@
     <string name="label_octagon_depth">Above 6, lower</string>
     <string name="label_sports_auto">Above 6, script</string>
     <string name="label_sports_gmt">Above 6, lower</string>
+    <string name="label_reef_auto">Above 6, upper</string>
+    <string name="label_reef_wr">Above 6, middle</string>
+    <string name="label_reef_depth">Above 6, lower</string>
     <string name="label_roman_wr">Above 6</string>
     <string name="label_roman_left6">At 6, left box</string>
     <string name="label_roman_right6">At 6, right box</string>
@@ -120,6 +133,9 @@
     <string name="label_retro_light">Left side, upper</string>
     <string name="label_retro_mode">Left side, lower</string>
     <string name="label_retro_start">Right side</string>
+    <string name="label_retroblack_badge">In the frame</string>
+    <string name="label_retroblack_band">Grey band</string>
+    <string name="label_retroblack_illum">Below the display</string>
     <string name="label_duo_movement">Below the upper text</string>
     <string name="label_duo_wr">Above 6</string>
     <string name="gmt_zone_title">GMT hand</string>
@@ -127,7 +143,8 @@
     <string name="gmt_zone_local">This phone\'s time zone</string>
     <string name="gmt_zone_choose">Change</string>
     <string name="sweep_title">Smooth seconds</string>
-    <string name="sweep_body">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. This applies to all your 5Sports widgets and uses more battery while your home screen is showing.</string>
+    <string name="sweep_body">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. This applies to all your 5 Sports widgets and uses more battery while your home screen is showing.</string>
+    <string name="sweep_body_reef">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. Turn it off for all your Reef widgets to save some battery while your home screen is showing.</string>
 
     <string name="default_brand" translatable="false"></string>
     <string name="world_default_top" translatable="false">WORLD TIME</string>
@@ -139,6 +156,8 @@
     <string name="octagon_default_depth" translatable="false">50M</string>
     <string name="sports_default_auto" translatable="false">Automatic</string>
     <string name="sports_default_gmt" translatable="false">GMT</string>
+    <string name="reef_default_auto" translatable="false">AUTOMATIC</string>
+    <string name="reef_default_depth" translatable="false">20 BAR</string>
     <string name="roman_default_wr" translatable="false">WR 50M</string>
     <string name="databank_default_top" translatable="false">ILLUMINATOR</string>
     <string name="databank_default_wr" translatable="false">WATER RESIST</string>
@@ -152,6 +171,8 @@
     <string name="retro_default_light" translatable="false">LIGHT</string>
     <string name="retro_default_mode" translatable="false">MODE</string>
     <string name="retro_default_start" translatable="false">START/STOP</string>
+    <string name="retroblack_default_badge" translatable="false">WR</string>
+    <string name="retroblack_default_band" translatable="false">ALARM CHRONOGRAPH</string>
     <string name="duo_default_movement" translatable="false">QUARTZ</string>
     <string name="duo_default_wr" translatable="false">WATER RESIST</string>
     <string name="default_lower" translatable="false">WR 200M</string>

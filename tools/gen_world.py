@@ -1,29 +1,34 @@
 #!/usr/bin/env python3
 """Generate the artwork and data for the "World Time" face.
 
-A classic, unbranded digital world-time watch: steel case with four pushers, black bezel, a small
-LCD analog dial with a 60-second ring, a world map, a day/date row and a large 7-segment time.
+A digital world-time watch: blasted steel case with four guarded pushers, black bezel, a small LCD
+analog dial with a 60-second ring, a world map, a day/date row and a large 7-segment time.
 
 Everything is measured from a reference photo and kept in its pixel coordinates ("ref px"). The
-face spans FACE_BOX; WorldFace.java places the live parts (bitmaps and clocks) over it using the
-constants this script writes to WorldGeometry.java.
+watch itself is painted by world_art.py, at PAINT_SCALE pixels per ref px. The face spans FACE_BOX;
+WorldFace.java places the live parts (bitmaps and clocks) over it using the constants this script
+writes to WorldGeometry.java, and the website (docs/app.js) uses the same numbers.
 
 Outputs (paths relative to the repo root):
-  res/drawable/world_face.xml        static face: case, bezel, panels, printed labels, dial ring
+  res/drawable-nodpi/world_face.webp     the watch, without its editable print and live parts
+  res/drawable-nodpi/world_preview.webp  the same with everything showing, for the widget picker
   res/drawable/world_dial_*.xml      LCD hands for the small dial (an AnalogClock)
   res/drawable/world_sec_*.xml       seconds digits on a wheel turned by an AnalogClock's second hand
   res/drawable/world_land.xml        land outlines for the map (Natural Earth, public domain)
   assets/zones.tsv                   time-zone id -> city name, latitude, longitude (tzdata)
   java/.../WorldGeometry.java        positions shared with WorldFace.java
+  docs/watches-data.js, docs/assets/watches/world.webp   the website's copy
 
 The seconds wheel: AnalogClock turns its second hand in whole-second steps. The wheel carries the
 60 two-digit numbers on a large circle, each pre-rotated so that the one turned into the seconds
 window is upright. The window is a small clipping frame, so only that number shows.
 
-Requires fontTools. Run from the repo root (pass --svg FILE to also write a preview SVG):
+Requires fontTools, numpy, scipy, Pillow and cairocffi. Run from the repo root (pass --png FILE to
+also write the preview as a PNG):
 
     python3 tools/gen_world.py
 """
+import copy
 import json
 import math
 import os
@@ -37,86 +42,83 @@ from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAIN = os.path.join(HERE, "..", "app", "src", "main")
+DOCS = os.path.join(HERE, "..", "docs")
 DRAWABLE = os.path.join(MAIN, "res", "drawable")
+BITMAPS = os.path.join(MAIN, "res", "drawable-nodpi")
 ASSETS = os.path.join(MAIN, "assets")
 JAVA = os.path.join(MAIN, "java", "io", "github", "rijumone", "wristless")
-LABEL_FONT = os.path.join(MAIN, "res", "font", "archivo_expanded_bold.ttf")
-SEG_FONT = os.path.join(MAIN, "res", "font", "dial_lcd_bold.ttf")   # tools/gen_lcd_font.py
-DAY_FONT = os.path.join(MAIN, "res", "font", "dial_lcd.ttf")
-DATE_FONT = DAY_FONT
+FONTS = os.path.join(MAIN, "res", "font")
+SEG_FONT = os.path.join(FONTS, "dial_lcd_bold.ttf")     # time, seconds and date
+DAY_FONT = os.path.join(FONTS, "dial_lcd.ttf")
+LABEL_FONT = os.path.join(FONTS, "michroma.ttf")
 LAND = os.path.join(HERE, "ne_110m_land.geojson")
 ZONEINFO = "/usr/share/zoneinfo"
 
 # The face, in reference-photo pixels: x, y, width, height.
-FACE_BOX = (5.0, 125.0, 570.0, 595.0)
-CX = 290.0  # vertical axis of symmetry
-
-# Colours, sampled from the photo and evened out.
-STEEL_EDGE = "#FF8E9297"
-STEEL_HI = "#FFF0F2F4"
-STEEL = "#FFC4C8CC"
-STEEL_MID = "#FFA3A8AD"
-STEEL_LOW = "#FFA9ADB2"
-ENGRAVE = "#FF17181A"
-BEZEL = "#FF1A1B1F"
-BEZEL_STEP = "#FF25272C"
-BEZEL_LINE = "#FFA4A8AE"
-FACE = "#FF101114"
-PLATE = "#FF16171A"
-PLATE_EDGE = "#FF2C2E33"
-WINDOW = "#FF050506"
-LCD = "#FFB9BCB0"
-LCD_PRINT = "#FF5C6058"   # fixed LCD print: crosshair, lines
-LCD_INK = "#FF1F2124"     # active segments
-RING = "#FF0B0B0D"
-PRINT = "#FFE8E9EA"
+FACE_BOX = (345.3, 189.0, 584.0, 594.0)
+PAINT_SCALE = 2.1
 
 # --- Geometry (ref px) -----------------------------------------------------------------------
 
-CASE = [(128, 125), (452, 125), (528, 272), (548, 284), (548, 566), (528, 578), (452, 720),
-        (128, 720), (52, 578), (32, 566), (32, 284), (52, 272)]
-BEZEL_BOX = (53, 200, 527, 650)          # left, top, right, bottom
-BEZEL_CHAMFER = (58, 64)                 # top, bottom corners
-LINE_BOX = (93, 242, 487, 613)           # the thin bright line inside the bezel
-LINE_CHAMFER = (50, 36)
+LCD_INK = "#FF0A0F0E"                    # active segments
+LAND_INK = "#FF526A60"                   # land outside the time zone's band
+GRID_INK = "#CC20352E"
+# A lit segment's soft shadow on the LCD's back plate, as a few faint copies: x, y, opacity.
+SEG_SHADOW = [(2.6, 0.9, 0.09), (3.5, 1.3, 0.09), (4.4, 1.7, 0.08)]
 
-SCREWS = [(167, 169), (413, 169), (166, 678), (414, 678)]
-PUSHERS_Y = [(302, 356), (500, 556)]
+# Editable print: key, default, centre x and y, cap height, width on the photo, widest allowed, slant,
+# tracking, boldness (a line added to the letters' edges, which also adds to their size), colour.
+LABELS = [
+    ("top", "WORLD TIME", 637.3, 239.6, 12.0, 174.0, 184.0, 0.16, 3.0, 2.4, "#FF08090A"),
+    ("brand", "", 715.2, 326.3, 14.2, 0.0, 140.0, 0.0, 0.4, 2.2, "#FFF6F7FA"),
+    ("alarms", "5ALARMS", 568.0, 323.4, 8.5, 102.5, 130.0, 0.0, 1.3, 0.5, "#FFF1F2F6"),
+    ("wr", "WR100M", 549.3, 515.4, 9.5, 87.5, 100.0, 0.0, 1.2, 0.4, "#FFF1F2F6"),
+    ("battery", "10YEAR BATTERY", 637.3, 643.2, 11.5, 167.0, 230.0, 0.0, 1.6, 0.35, "#FFF1F2F6"),
+    ("bottom", "ILLUMINATOR", 637.3, 727.0, 12.0, 177.5, 184.0, 0.16, 2.7, 2.4, "#FF08090A"),
+]
+# The small print is in the app's other wide face: name of the font file, and its name in docs/styles.css.
+LABEL_FONTS = {"alarms": ("archivo_expanded_bold", "ArchivoExpandedBold"), "wr": ("archivo_expanded_bold", "ArchivoExpandedBold"),
+               "battery": ("archivo_expanded_bold", "ArchivoExpandedBold")}
+WIDE = ("michroma", "MichromaDial")
+BRAND_SQUEEZE = 0.9                      # the upper text has no default to fit
 
-DIAL_C = (200.0, 357.5)                  # small dial centre
-DIAL_LCD_R = 60.0
-DIAL_RING_R = 86.0
+DIAL_C, DIAL_LCD_R = (552.2, 421.7), 57.5
 
-# LCD windows: (left, top, right, bottom) of the LCD itself; the black frame sits around it.
-CITY_WIN = (301, 288, 443, 318)
-MAP_WIN = (304, 339, 443, 416)
-DAY_TAB = (287, 436, 443, 474)
-MAIN_WIN = (136, 474, 443, 565)
-DAY_DIVIDER_X = 365
-FRAME = 4.5
+# The window above the map: two centred lines.
+CITY_WIN = (650.3, 348.8, 789.6, 384.2)
+CITY_Y, CITY_CAP, CITY_BOLD, CITY_TRACKING, CITY_SQUEEZE, CITY_MAX_W = (357.2, 375.2), 8.2, 0.8, 1.0, 1.1, 124.0
+MAP_WIN = (649.2, 397.4, 789.6, 477.0)
 
-# Map projection: x = MAP_X0 + lon * MAP_K, y = MAP_Y0 - lat * MAP_KY (from the photo's land).
-MAP_X0, MAP_K = 372.0, 0.4
-MAP_Y0, MAP_KY = 388.0, 0.64
+# The watch's map is stylised. These anchors tie longitudes to x and latitudes to y as on the photo;
+# in between is linear.
+MAP_LON = [(-180, 653.0), (-168, 656.8), (-124, 662.7), (-90, 673.0), (-75, 681.0), (-56, 690.5), (-35, 696.5), (-17, 703.5),
+           (0, 708.3), (51, 730.5), (77, 743.5), (105, 754.0), (140, 767.5), (153, 775.0), (175, 783.5), (180, 785.5)]
+MAP_LAT = [(90, 399.0), (83, 401.5), (71, 407.5), (60, 414.5), (43, 424.5), (30, 432.5), (0, 446.1), (-30, 460.0), (-35, 463.5),
+           (-55, 470.5), (-90, 480.0)]
+MAP_GRID_X = (668.6, 707.3, 740.7, 774.4)
+MAP_GRID_Y = (414.6, 430.0, 459.2)
+EQUATOR_Y = 446.1
 
-# Live LCD text, placed by the ink box of a full "8" (the LCD fonts: x 62..754 of 1000, y 0..1000).
-TIME_TOP, TIME_BOTTOM = 488.0, 560.0
-TIME_X = (151.6, 200.0, 268.3, 316.7)    # left ink edge of each hour/minute digit
-TIME_SQUEEZE = 0.94
-COLON_CX = 259.5
-PM_CX, PM_CY, PM_CAP = 155.5, 507.5, 11.5
-DAY_TOP, DAY_BOTTOM, DAY_X, DAY_PITCH, DAY_SQUEEZE = 440.0, 470.0, 290.0, 21.0, 0.88
-DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE = 440.0, 468.0, 0.72
-DATE_X = (360.5, 377.0, 389.5, 401.0, 419.0)  # month tens (a narrow "1"), month, dash, day tens, day
-CITY_LINE_CAP = 8.4
+# Live LCD text, placed by the ink box of a full "8" (the LCD fonts: from x 62 of 1000, y 0..1000).
+TIME_TOP, TIME_BOTTOM = 542.6, 614.3
+TIME_X = (506.2, 553.3, 617.4, 663.4)    # left ink edge of each hour/minute digit
+COLON = ((603.8, 560.3, 612.4, 569.5), (599.0, 588.8, 607.9, 597.8))
+PM_CX, PM_CY, PM_CAP, PM_W, PM_BOLD = 508.4, 562.4, 8.8, 33.5, 1.0
+DAY_TOP, DAY_BOTTOM, DAY_X, DAY_PITCH = 498.0, 526.7, 640.6, 22.1
+DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE = 496.8, 525.6, 0.905
+DATE_X = (706.8, 724.5, 748.7, 766.4)    # month tens (a narrow "1"), month, day tens, day
+DATE_DASH = (740.9, 508.9, 746.8, 512.7)
+MAIN_WIN = (487.0, 491.2, 789.6, 620.6)
+DAY_BOX = (636.0, 494.0, 788.0, 530.0)
 
-# Seconds: the two digits' ink box in the photo, and the wheel.
-SEC_BOX = (373.0, 507.0, 433.0, 560.0)
-SEC_WIN_PAD = 3.0
-SEC_WHEEL_R = 690.0                      # centre of the wheel is this far above the window
-SEC_DIGIT_PITCH = 31.5                   # tens to units, centre to centre
+# Seconds: the ink box of the two digits' "8"s, and the wheel.
+SEC_TOP, SEC_BOTTOM = 562.2, 612.9
+SEC_X = (715.7, 749.8)
+SEC_WIN = (711.5, 559.5, 784.0, 616.0)
+SEC_WHEEL_R = 760.0                      # centre of the wheel is this far above the window
 SEC_UNIT_DP = 1.5                        # dp per ref px for the wheel's intrinsic size
 DIAL_UNIT_DP = 2.0                       # dp per ref px for the small dial's hands
+EIGHT_W = 242 / 416                      # a full "8"'s ink width over its height
 
 
 # --- Path helpers ------------------------------------------------------------------------------
@@ -134,24 +136,12 @@ def circle(cx, cy, r):
             f"A{f(r)},{f(r)} 0 1,0 {f(cx - r)},{f(cy)} Z")
 
 
-def octagon(box, chamfer_top, chamfer_bottom, inset=0.0):
-    l, t, r, b = box
-    l, t, r, b = l + inset, t + inset, r - inset, b - inset
-    ct, cb = chamfer_top - inset * 0.41, chamfer_bottom - inset * 0.41
-    return [(l + ct, t), (r - ct, t), (r, t + ct), (r, b - cb), (r - cb, b), (l + cb, b), (l, b - cb), (l, t + ct)]
-
-
 def rrect(l, t, r, b, rad):
     rad = min(rad, (r - l) / 2, (b - t) / 2)
     return (f"M{f(l + rad)},{f(t)} H{f(r - rad)} A{f(rad)},{f(rad)} 0 0,1 {f(r)},{f(t + rad)} "
             f"V{f(b - rad)} A{f(rad)},{f(rad)} 0 0,1 {f(r - rad)},{f(b)} H{f(l + rad)} "
             f"A{f(rad)},{f(rad)} 0 0,1 {f(l)},{f(b - rad)} V{f(t + rad)} "
             f"A{f(rad)},{f(rad)} 0 0,1 {f(l + rad)},{f(t)} Z")
-
-
-def pt(c, r, deg):
-    a = math.radians(deg)
-    return c[0] + r * math.sin(a), c[1] - r * math.cos(a)
 
 
 def bar(c, deg, r_in, r_out, w):
@@ -163,16 +153,6 @@ def bar(c, deg, r_in, r_out, w):
     p1 = (c[0] + ux * r_out, c[1] + uy * r_out)
     return poly([(p0[0] + nx, p0[1] + ny), (p1[0] + nx, p1[1] + ny), (p1[0] - nx, p1[1] - ny),
                  (p0[0] - nx, p0[1] - ny)])
-
-
-def square(c, deg, r, size):
-    a = math.radians(deg)
-    ux, uy = math.sin(a), -math.cos(a)
-    vx, vy = -uy, ux
-    cx, cy = c[0] + ux * r, c[1] + uy * r
-    h = size / 2
-    return poly([(cx + (ux * sx + vx * sy) * h, cy + (uy * sx + vy * sy) * h)
-                 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 
 
 class Grad:
@@ -299,182 +279,80 @@ class Glyphs:
         return pen.getCommands()
 
 
-# --- The face ----------------------------------------------------------------------------------
-
-def face():
-    x0, y0, w, h = FACE_BOX
-    d = Drawable(w, h, w, h, (-x0, -y0))
-    labels = Glyphs(LABEL_FONT)
-
-    # Pushers and their guards, both sides.
-    for side in (-1, 1):
-        def sx(x):
-            return CX + side * (x - CX)
-        for top, bottom in PUSHERS_Y:
-            l, r = sorted((sx(6), sx(34)))
-            d.add(Shape(rrect(l, top, r, bottom, 4),
-                        Grad(0, top, 0, bottom, [(0, "#FF7D8186"), (0.25, "#FFE9EBED"), (0.5, "#FFB5B9BD"),
-                                                 (0.8, "#FFF2F3F4"), (1, "#FF7D8186")]),
-                        STEEL_EDGE, 0.8))
-            cap = sorted((sx(6), sx(12)))
-            d.add(Shape(rrect(cap[0], top + 2, cap[1], bottom - 2, 3), "#33000000"))
-
-    # Case: brushed steel with a bright lip at the bottom of the top band.
-    d.add(Shape(poly(CASE), Grad(0, 125, 0, 720, [(0, STEEL), (0.1, STEEL_HI), (0.13, STEEL_MID),
-                                                  (0.5, STEEL), (0.87, STEEL_MID), (0.9, STEEL_HI),
-                                                  (1, STEEL)]), STEEL_EDGE, 1.2))
-    for top, bottom in ((134, 196), (654, 713)):
-        d.add(Shape(poly([(160, top), (420, top), (440, bottom), (140, bottom)]),
-                    Grad(0, top, 0, bottom, [(0, "#FFD3D6D9"), (0.7, "#FFB9BDC1"), (0.92, "#FFE9EBED"), (1, "#FF9DA1A6")])))
-    for x_, y_ in SCREWS:
-        d.add(Shape(circle(x_, y_, 15), Grad(0, y_ - 15, 0, y_ + 15, [(0, "#FF9DA1A6"), (1, "#FFE6E8EA")]),
-                    "#FF7E8287", 0.9))
-        d.add(Shape(circle(x_, y_, 9.5), Grad(x_ - 9, y_ - 9, x_ + 7, y_ + 9,
-                                              [(0, "#FFFBFBFC"), (0.55, "#FFC9CCD0"), (1, "#FF8C9095")])))
-
-    # Bezel: black octagon with an inner step and a thin bright line around the face.
-    d.add(Shape(poly(octagon(BEZEL_BOX, *BEZEL_CHAMFER)), BEZEL, "#FF0C0C0E", 1.2))
-    d.add(Shape(poly(octagon(BEZEL_BOX, *BEZEL_CHAMFER, inset=30)), BEZEL_STEP))
-    d.add(Shape(poly(octagon(LINE_BOX, *LINE_CHAMFER)), FACE, BEZEL_LINE, 1.6))
-
-    # Small dial: raised plate, black seconds ring, LCD.
-    pl, pt_, pr, pb = 117, 276, 283, 441
-    d.add(Shape(rrect(pl, pt_, pr, pb, 16), PLATE, PLATE_EDGE, 1.2))
-    for x_, y_ in ((132, 292), (268, 292), (132, 425), (268, 425)):
-        d.add(Shape(circle(x_, y_, 6.5), "#FF0D0E10", PLATE_EDGE, 1.2))
-    d.add(Shape(circle(*DIAL_C, DIAL_RING_R), RING, "#FF34363B", 1.2))
-    ticks = []
-    for s in range(60):
-        if s % 5 == 0:
-            ticks.append(square(DIAL_C, s * 6, 68.5, 4.2))
-        else:
-            ticks.append(bar(DIAL_C, s * 6, 66.5, 70.5, 1.6))
-    d.add(Shape(" ".join(ticks), PRINT))
-    nums = []
-    for s in range(0, 60, 5):
-        text = "60" if s == 0 else f"{s:02d}"
-        deg = s * 6
-        # Tops face outwards, except across the bottom, where they face the centre to stay readable.
-        turn = deg if (deg <= 90 or deg >= 270) else deg + 180
-        x_, y_ = pt(DIAL_C, 77, deg)
-        nums.append(labels.path(text, x_, y_, 8.4, turn, squeeze=0.78, tracking=0.6))
-    d.add(Shape(" ".join(nums), PRINT))
-    d.add(Shape(circle(*DIAL_C, DIAL_LCD_R + 1.5), "#FF050506"))
-    d.add(Shape(circle(*DIAL_C, DIAL_LCD_R), LCD))
-    cross = [bar(DIAL_C, a, 19, DIAL_LCD_R, 1.1) for a in (0, 90, 180, 270)]
-    d.add(Shape(" ".join(cross), LCD_PRINT))
-    ring_d = circle(*DIAL_C, 48.6) + " " + circle(*DIAL_C, 47.5)
-    d.add(Shape(ring_d, LCD_PRINT, even_odd=True))
-    d.add(Shape(circle(*DIAL_C, 19), LCD_INK))
-
-    # LCD windows with their black frames.
-    for win in (CITY_WIN, MAP_WIN):
-        l, t, r, b = win
-        d.add(Shape(rrect(l - FRAME, t - FRAME, r + FRAME, b + FRAME, 10), WINDOW))
-        d.add(Shape(rrect(l, t, r, b, 7), LCD))
-    l, t, r, b = CITY_WIN
-    mid = (t + b) / 2
-    d.add(Shape(poly([(l + 4, mid - 0.5), (r - 4, mid - 0.5), (r - 4, mid + 0.5), (l + 4, mid + 0.5)]), LCD_PRINT))
-    panel = main_panel()
-    d.add(Shape(panel(FRAME), WINDOW))
-    d.add(Shape(panel(0), LCD))
-    tl, tt, tr, tb = DAY_TAB
-    d.add(Shape(poly([(DAY_DIVIDER_X - 0.6, tt + 2), (DAY_DIVIDER_X + 0.6, tt + 2),
-                      (DAY_DIVIDER_X + 0.6, tb - 2), (DAY_DIVIDER_X - 0.6, tb - 2)]), LCD_PRINT))
-    d.add(Shape(poly([(tl + 2, tb - 1.4), (tr - 2, tb - 1.4), (tr - 2, tb - 0.4), (tl + 2, tb - 0.4)]),
-                LCD_PRINT))
-
-    # Fixed labels by the pushers.
-    side = [labels.path("ADJUST", 106, 373.5, 10.5, -90),
-            labels.path("MODE", 106, 511, 10.5, -90),
-            labels.path("LIGHT", 463, 340, 10.5, 90),
-            labels.path("SEARCH", 463, 500, 10.5, 90)]
-    d.add(Shape(" ".join(side), PRINT))
-    return d
-
-
-def main_panel():
-    """The main LCD and the day/date tab above its right half, as one outline grown by g."""
-    def outline(g):
-        ml, mt, mr, mb = MAIN_WIN
-        tl, tt, tr, tb = DAY_TAB
-        ml, mt, mr, mb = ml - g, mt - g, mr + g, mb + g
-        tl, tt, tr = tl - g, tt - g, tr + g
-        r1, r2 = 8 + g * 0.5, 6
-        return (f"M{f(ml + r1)},{f(mt)} H{f(tl - r2)} A{r2},{r2} 0 0,0 {f(tl)},{f(mt - r2)} "
-                f"V{f(tt + r1)} A{f(r1)},{f(r1)} 0 0,1 {f(tl + r1)},{f(tt)} H{f(tr - r1)} "
-                f"A{f(r1)},{f(r1)} 0 0,1 {f(tr)},{f(tt + r1)} V{f(mb - r1)} "
-                f"A{f(r1)},{f(r1)} 0 0,1 {f(mr - r1)},{f(mb)} H{f(ml + r1)} "
-                f"A{f(r1)},{f(r1)} 0 0,1 {f(ml)},{f(mb - r1)} V{f(mt + r1)} "
-                f"A{f(r1)},{f(r1)} 0 0,1 {f(ml + r1)},{f(mt)} Z")
-    return outline
-
-
 # --- Small dial hands ----------------------------------------------------------------------------
 
+# An LCD hand pointing at 12: pieces of (inner radius, outer radius, inner width, outer width).
+DIAL_HANDS = {
+    "hour": [(21.5, 44.5, 1.6, 3.3)],
+    "minute": [(21.5, 45.5, 1.2, 3.3), (49.8, 57.0, 4.3, 4.3)],
+    "second": [(49.8, 56.5, 3.3, 3.3)],
+}
+
+
+def dial_hand_path(pieces, c):
+    import paint
+    return " ".join(paint.bar(c, 0, a, b, w0, w1) for a, b, w0, w1 in pieces)
+
+
 def dial_hand(pieces):
-    """An LCD hand for the small dial, pointing at 12; pieces are (r_in, r_out, width)."""
     size = 2 * DIAL_LCD_R
     d = Drawable(size, size, size * DIAL_UNIT_DP, size * DIAL_UNIT_DP)
-    c = (DIAL_LCD_R, DIAL_LCD_R)
-    d.add(Shape(" ".join(bar(c, 0, a, b, w) for a, b, w in pieces), LCD_INK))
+    d.add(Shape(dial_hand_path(pieces, (DIAL_LCD_R, DIAL_LCD_R)), LCD_INK))
     return d
 
 
 # --- Seconds wheel ------------------------------------------------------------------------------
 
-SEC_CELL = 64.0  # square box around one digit, ref px (room to turn)
+SEC_CELL = 72.0  # square box around one digit, ref px (room to turn)
 
 
-def seconds_digits():
-    """One square drawable per digit, the digit upright and centred."""
-    seg = Glyphs(SEG_FONT)
-    font = seg.font
-    out = {}
-    l, t, r, b = SEC_BOX
-    height = b - t
+def seconds_digits(font_path=SEG_FONT, height=SEC_BOTTOM - SEC_TOP, squeeze=1.0, width=EIGHT_W, cell=SEC_CELL,
+                   unit=SEC_UNIT_DP, ink=LCD_INK, shadow=SEG_SHADOW):
+    """One square drawable per digit, the digit's "8" box centred, over its shadow."""
+    seg = Glyphs(font_path)
     s = height / 1000.0
+    out = {}
     for n in range(10):
         name = seg.cmap[ord(str(n))]
-        pen = SVGPathPen(seg.glyphs)
-        # Ink of "8" spans x 62..754 of an 816 advance; centre it in the cell, squeezed to the photo.
-        t_ = (Transform().translate(SEC_CELL / 2, SEC_CELL / 2).scale(s * SEC_SQUEEZE, -s)
-              .translate(-408, -500))
-        seg.glyphs[name].draw(TransformPen(pen, t_))
-        d = Drawable(SEC_CELL, SEC_CELL, SEC_CELL * SEC_UNIT_DP, SEC_CELL * SEC_UNIT_DP)
-        d.add(Shape(pen.getCommands(), LCD_INK))
+
+        def outline(dx, dy):
+            pen = SVGPathPen(seg.glyphs, ntos=f)
+            t = (Transform().translate(cell / 2 + dx, cell / 2 + dy).scale(s * squeeze, -s)
+                 .translate(-62 - width * 500, -500))
+            seg.glyphs[name].draw(TransformPen(pen, t))
+            return pen.getCommands()
+        d = Drawable(cell, cell, cell * unit, cell * unit)
+        for dx, dy, op in shadow:
+            d.add(Shape(outline(dx, dy), f"#{round(op * 255):02X}{ink[3:]}"))
+        d.add(Shape(outline(0, 0), ink))
         out[n] = d
-    del font
     return out
 
 
-SEC_SQUEEZE = 0.78
-
-
-def seconds_wheel():
+def seconds_wheel(name="world", xs=SEC_X, width=EIGHT_W * (SEC_BOTTOM - SEC_TOP), win=SEC_WIN, mid_y=(SEC_TOP + SEC_BOTTOM) / 2,
+                  radius=SEC_WHEEL_R, cell=SEC_CELL, unit=SEC_UNIT_DP, tool="tools/gen_world.py"):
     """Layer-list XML: every second's two digits at their place on the wheel."""
-    radius = SEC_WHEEL_R
-    size = 2 * (radius + SEC_CELL)
+    size = 2 * (radius + cell)
     c = size / 2
-    unit = SEC_UNIT_DP
+    win_cx, win_cy = (win[0] + win[2]) / 2, (win[1] + win[3]) / 2
     items = [f'    <item android:width="{round(size * unit)}dp" android:height="{round(size * unit)}dp" '
              f'android:drawable="@android:color/transparent" />']
     # In wheel coordinates the window is straight down from the centre: (0, +radius).
     for sec in range(60):
         turn = -6 * sec  # the hand turns +6*sec; pre-turn so the digits are upright in the window
-        for digit, dx in ((sec // 10, -SEC_DIGIT_PITCH / 2), (sec % 10, SEC_DIGIT_PITCH / 2)):
+        for digit, left_x in zip((sec // 10, sec % 10), xs):
             a = math.radians(turn)
-            x, y = dx, radius
+            x, y = left_x + width / 2 - win_cx, radius + mid_y - win_cy
             px = x * math.cos(a) - y * math.sin(a)
             py = x * math.sin(a) + y * math.cos(a)
-            left = (c + px - SEC_CELL / 2) * unit
-            top = (c + py - SEC_CELL / 2) * unit
+            left = (c + px - cell / 2) * unit
+            top = (c + py - cell / 2) * unit
             items.append(
                 f'    <item android:left="{round(left)}dp" android:top="{round(top)}dp" '
-                f'android:width="{round(SEC_CELL * unit)}dp" android:height="{round(SEC_CELL * unit)}dp">'
-                f'<rotate android:drawable="@drawable/world_sec_{digit}" android:fromDegrees="{turn}" '
+                f'android:width="{round(cell * unit)}dp" android:height="{round(cell * unit)}dp">'
+                f'<rotate android:drawable="@drawable/{name}_sec_{digit}" android:fromDegrees="{turn}" '
                 f'android:toDegrees="{turn}" android:pivotX="50%" android:pivotY="50%" /></item>')
-    xml = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by tools/gen_world.py: do not edit. -->\n'
+    xml = (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by {tool}: do not edit. -->\n'
            '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
            + "\n".join(items) + "\n</layer-list>\n")
     return xml, size
@@ -490,21 +368,44 @@ def frame_shape(size_dp):
 
 # --- Map ---------------------------------------------------------------------------------------
 
-def land():
-    """Land in plain degrees: x = lon + 180, y = 90 - lat."""
+def along(anchors, v):
+    """Linear interpolation through (value, position) anchors in either order."""
+    pts = sorted(anchors)
+    v = min(max(v, pts[0][0]), pts[-1][0])
+    for (a, pa), (b, pb) in zip(pts, pts[1:]):
+        if v <= b:
+            return pa + (pb - pa) * (v - a) / (b - a)
+    return pts[-1][1]
+
+
+def land_path():
+    """The continents on the watch's own stylised map, in ref px, without specks and Antarctica."""
     with open(LAND) as fh:
         data = json.load(fh)
     parts = []
     for feat in data["features"]:
         g = feat["geometry"]
-        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
-        for p in polys:
+        for p in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
             for ring_ in p:
-                pts = [(lon + 180, 90 - lat) for lon, lat in ring_]
-                if len(pts) >= 4:
-                    parts.append(poly(pts[:-1]))
-    d = Drawable(360, 180, 360, 180)
-    d.add(Shape(" ".join(parts), "#FF000000"))
+                if max(lat for _, lat in ring_) < -58:
+                    continue
+                pts = [(along(MAP_LON, lon), along(MAP_LAT, lat)) for lon, lat in ring_[:-1]]
+                area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
+                if area < 1.3:
+                    continue
+                kept = [pts[0]]
+                for q in pts[1:]:
+                    if math.hypot(q[0] - kept[-1][0], q[1] - kept[-1][1]) > 0.7:
+                        kept.append(q)
+                if len(kept) > 2:
+                    parts.append(poly(kept))
+    return " ".join(parts)
+
+
+def land():
+    l, t, r, b = MAP_WIN
+    d = Drawable(r - l, b - t, r - l, b - t, (-l, -t))
+    d.add(Shape(land_path(), "#FF000000"))
     return d
 
 
@@ -556,11 +457,11 @@ def zones():
 
 # --- Picker preview ------------------------------------------------------------------------------
 
-def seg_text(font_path, text, xs, top, bottom, squeeze):
+def seg_text(font_path, text, xs, top, bottom, squeeze=1.0):
     """Segment-font text, each character placed by the left ink edge of a full "8" at xs[i]."""
     g = Glyphs(font_path)
     s = (bottom - top) / 1000.0
-    pen = SVGPathPen(g.glyphs)
+    pen = SVGPathPen(g.glyphs, ntos=f)
     for ch, x in zip(text, xs):
         if ch == " ":
             continue
@@ -569,68 +470,162 @@ def seg_text(font_path, text, xs, top, bottom, squeeze):
     return pen.getCommands()
 
 
-def preview():
-    """The face showing 10:08:36 on a Sunday, for the widget picker."""
-    d = face()
-    x0, y0, w, h = FACE_BOX
-    # Map: land in grey, clipped to the window by drawing only what falls inside it.
-    with open(LAND) as fh:
-        data = json.load(fh)
-    parts = []
-    for feat in data["features"]:
-        g = feat["geometry"]
-        for p in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
-            for ring_ in p:
-                pts = [(min(max(MAP_X0 + lon * MAP_K, MAP_WIN[0] + 1), MAP_WIN[2] - 1),
-                        min(max(MAP_Y0 - lat * MAP_KY, MAP_WIN[1] + 1), MAP_WIN[3] - 1)) for lon, lat in ring_]
-                parts.append(poly(pts[:-1]))
-    d.add(Shape(" ".join(parts), "#FF80867F"))
-    sec_s = SEC_BOX
-    digits = seg_text(SEG_FONT, "1008", TIME_X, TIME_TOP, TIME_BOTTOM, TIME_SQUEEZE)
-    secs = seg_text(SEG_FONT, "36", (sec_s[0], sec_s[0] + SEC_DIGIT_PITCH), sec_s[1], sec_s[3], SEC_SQUEEZE)
-    day = seg_text(DAY_FONT, "SUN", [DAY_X + i * DAY_PITCH for i in range(3)], DAY_TOP, DAY_BOTTOM, DAY_SQUEEZE)
-    date = seg_text(DATE_FONT, " 6-30", DATE_X, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE)
-    colon = " ".join(poly([(COLON_CX + dx - 3 + k, y), (COLON_CX + dx + 3 + k, y), (COLON_CX + dx + 2.2 + k, y + 7),
-                           (COLON_CX + dx - 3.8 + k, y + 7)]) for dx, y, k in ((1.5, 507, 0), (-1.5, 540, 0)))
-    d.add(Shape(" ".join([digits, secs, day, date, colon]), LCD_INK))
-    return d
+def shadowed(p, d, ink=LCD_INK, shadow=SEG_SHADOW):
+    """Paints LCD segments with their shadow."""
+    for dx, dy, op in shadow:
+        p.shadow(d, dx, dy, 0, "#" + ink[3:], op)
+    p.fill(d, "#" + ink[3:])
+
+
+def dots_grid():
+    """The map's dotted lines, as one path of small rectangles."""
+    l, t, r, b = MAP_WIN
+    out = []
+    for x in MAP_GRID_X:
+        y = t + 2.0
+        while y < b - 1:
+            out.append(poly([(x - 0.4, y), (x + 0.4, y), (x + 0.4, y + 0.9), (x - 0.4, y + 0.9)]))
+            y += 2.1
+    for y in MAP_GRID_Y:
+        x = l + 2.0
+        while x < r - 1:
+            out.append(poly([(x, y - 0.4), (x + 0.9, y - 0.4), (x + 0.9, y + 0.4), (x, y + 0.4)]))
+            x += 2.1
+    out.append(poly([(l, EQUATOR_Y - 0.5), (r, EQUATOR_Y - 0.5), (r, EQUATOR_Y + 0.5), (l, EQUATOR_Y + 0.5)]))
+    return " ".join(out)
+
+
+def label_type(letters, key):
+    """The font of a label: letters, unless it has its own."""
+    import paint
+    return paint.Type(os.path.join(FONTS, LABEL_FONTS[key][0] + ".ttf")) if key in LABEL_FONTS else letters
+
+
+def label_squeeze(letters, row):
+    """How much to narrow a label's letters so its default text is as wide as on the photo."""
+    default, cap, width, tracking = row[1], row[4], row[5], row[8]
+    return (width - tracking * (len(default) - 1)) / label_type(letters, row[0]).width(default, cap) if default else BRAND_SQUEEZE
+
+
+def preview(painter, letters):
+    """The face showing PM 10:08:36 on Sunday 6-30 in London, as on the reference."""
+    p = copy.copy(painter)
+    p.px = painter.px.copy()
+    for row in LABELS:
+        key, default, cx, cy, cap, _, _, slant, tracking, bold, colour = row
+        if default:
+            d = label_type(letters, key).path(default, cx, cy, cap, squeeze=label_squeeze(letters, row), skew=slant, tracking=tracking)
+            p.fill(d, "#" + colour[3:])
+            if bold:
+                p.line(d, "#" + colour[3:], bold, join="miter")
+    for text, y in zip(("LONDON", "UTC+0"), CITY_Y):
+        d = letters.path(text, (CITY_WIN[0] + CITY_WIN[2]) / 2, y, CITY_CAP, squeeze=CITY_SQUEEZE, tracking=CITY_TRACKING)
+        p.fill(d, "#" + LCD_INK[3:])
+        p.line(d, "#" + LCD_INK[3:], CITY_BOLD)
+    import paint
+    window = p.mask(paint.rrect(*MAP_WIN, 9))
+    p.fill(land_path(), "#" + LAND_INK[3:], clip=window)
+    band = [along(MAP_LON, v) for v in (-7.5, 7.5)]
+    p.fill(land_path(), "#" + LCD_INK[3:],
+           clip=window * p.mask(poly([(band[0], 390), (band[1], 390), (band[1], 480), (band[0], 480)])))
+    p.fill(dots_grid(), "#" + GRID_INK[3:], int(GRID_INK[1:3], 16) / 255, clip=window)
+    for deg, name in ((304, "hour"), (50.5, "minute"), (216, "second")):
+        d = " ".join(paint.bar(DIAL_C, deg, a, b, w0, w1) for a, b, w0, w1 in DIAL_HANDS[name])
+        p.fill(d, "#" + LCD_INK[3:])
+    shadowed(p, seg_text(SEG_FONT, "1008", TIME_X, TIME_TOP, TIME_BOTTOM))
+    shadowed(p, " ".join(paint.rrect(*box, 2.2) for box in COLON))
+    shadowed(p, seg_text(SEG_FONT, "36", SEC_X, SEC_TOP, SEC_BOTTOM))
+    p.fill(seg_text(DAY_FONT, "SUN", [DAY_X + i * DAY_PITCH for i in range(3)], DAY_TOP, DAY_BOTTOM), "#" + LCD_INK[3:])
+    p.fill(seg_text(SEG_FONT, " 630", DATE_X, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE), "#" + LCD_INK[3:])
+    p.fill(poly([DATE_DASH[:2], (DATE_DASH[2], DATE_DASH[1]), DATE_DASH[2:], (DATE_DASH[0], DATE_DASH[3])]), "#" + LCD_INK[3:])
+    pm = letters.path("PM", PM_CX, PM_CY, PM_CAP, width=PM_W)
+    p.fill(pm, "#" + LCD_INK[3:])
+    p.line(pm, "#" + LCD_INK[3:], PM_BOLD)
+    return p.image()
 
 
 # --- Output ------------------------------------------------------------------------------------
 
-def java(wheel_size):
-    x0, y0, w, h = FACE_BOX
-    l, t, r, b = SEC_BOX
-    win = (l - SEC_WIN_PAD, t - SEC_WIN_PAD, r + SEC_WIN_PAD, b + SEC_WIN_PAD)
-    wcx = (win[0] + win[2]) / 2
-    wcy = (t + b) / 2
-    vals = {
-        "FACE_X": x0, "FACE_Y": y0, "FACE_W": w, "FACE_H": h,
-        "DIAL_CX": DIAL_C[0], "DIAL_CY": DIAL_C[1], "DIAL_SIZE": 2 * DIAL_LCD_R,
-        "SEC_WIN_L": win[0], "SEC_WIN_T": win[1], "SEC_WIN_R": win[2], "SEC_WIN_B": win[3],
-        "SEC_WHEEL_CX": wcx, "SEC_WHEEL_CY": wcy - SEC_WHEEL_R, "SEC_WHEEL_SIZE": wheel_size,
-        "SEC_UNIT_DP": SEC_UNIT_DP, "DIAL_UNIT_DP": DIAL_UNIT_DP,
-        "CITY_L": CITY_WIN[0], "CITY_T": CITY_WIN[1], "CITY_R": CITY_WIN[2], "CITY_B": CITY_WIN[3],
-        "MAP_L": MAP_WIN[0], "MAP_T": MAP_WIN[1], "MAP_R": MAP_WIN[2], "MAP_B": MAP_WIN[3],
-        "MAP_X0": MAP_X0, "MAP_K": MAP_K, "MAP_Y0": MAP_Y0, "MAP_KY": MAP_KY,
-        "DAY_L": DAY_TAB[0], "DAY_T": DAY_TAB[1], "DAY_R": DAY_TAB[2], "DAY_B": DAY_TAB[3],
-        "DAY_DIVIDER_X": DAY_DIVIDER_X,
-        "TIME_TOP": TIME_TOP, "TIME_BOTTOM": TIME_BOTTOM, "TIME_SQUEEZE": TIME_SQUEEZE,
-        "TIME_X0": TIME_X[0], "TIME_X1": TIME_X[1], "TIME_X2": TIME_X[2], "TIME_X3": TIME_X[3],
-        "COLON_CX": COLON_CX, "PM_CX": PM_CX, "PM_CY": PM_CY, "PM_CAP": PM_CAP,
-        "DAY_TOP": DAY_TOP, "DAY_BOTTOM": DAY_BOTTOM, "DAY_X": DAY_X, "DAY_PITCH": DAY_PITCH,
-        "DAY_SQUEEZE": DAY_SQUEEZE, "DATE_TOP": DATE_TOP, "DATE_BOTTOM": DATE_BOTTOM,
-        "DATE_SQUEEZE": DATE_SQUEEZE, "DATE_X0": DATE_X[0], "DATE_X1": DATE_X[1], "DATE_X2": DATE_X[2],
-        "DATE_X3": DATE_X[3], "DATE_X4": DATE_X[4], "CITY_LINE_CAP": CITY_LINE_CAP,
-        "MAIN_L": MAIN_WIN[0], "MAIN_T": MAIN_WIN[1], "MAIN_R": MAIN_WIN[2], "MAIN_B": MAIN_WIN[3],
-    }
+def java_constants(cls, tool, floats, arrays, ints):
+    """A Java class of constants: name -> float, name -> (nested) float list, name -> "#AARRGGBB"."""
+    def lit(v):
+        if isinstance(v, (list, tuple)):
+            return "{" + ", ".join(lit(x) for x in v) + "}"
+        return f"{f(v)}f"
     lines = ["package io.github.rijumone.wristless;", "",
-             "/** Generated by tools/gen_world.py: do not edit. Reference-photo pixels. */",
-             "final class WorldGeometry {", ""]
-    for k, v in vals.items():
-        lines.append(f"    static final float {k} = {f(v)}f;")
-    lines += ["", "    private WorldGeometry() {", "    }", "}", ""]
-    return "\n".join(lines)
+             f"/** Generated by {tool}: do not edit. Reference-photo pixels. */", f"final class {cls} {{", ""]
+    lines += [f"    static final float {k} = {lit(v)};" for k, v in floats.items()]
+    lines.append("")
+    for k, v in arrays.items():
+        depth = "[][]" if isinstance(v[0], (list, tuple)) else "[]"
+        if depth == "[][]":
+            lines += [f"    static final float{depth} {k} = {{"] + [f"            {lit(x)}," for x in v] + ["    };"]
+        else:
+            lines.append(f"    static final float{depth} {k} = {lit(v)};")
+    lines.append("")
+    lines += [f"    static final int {k} = 0x{v[1:]};" for k, v in ints.items()]
+    return lines
+
+
+def java_end(cls, lines):
+    return "\n".join(lines + ["", f"    private {cls}() {{", "    }", "}", ""])
+
+
+def java(wheel_size, letters):
+    x0, y0, w, h = FACE_BOX
+    floats = {
+        "FACE_X": x0, "FACE_Y": y0, "FACE_W": w, "FACE_H": h,
+        "SEC_WHEEL_R": SEC_WHEEL_R, "SEC_WHEEL_SIZE": wheel_size,
+        "SEC_UNIT_DP": SEC_UNIT_DP, "DIAL_UNIT_DP": DIAL_UNIT_DP,
+        "CITY_CAP": CITY_CAP, "CITY_BOLD": CITY_BOLD, "CITY_TRACKING": CITY_TRACKING, "CITY_SQUEEZE": CITY_SQUEEZE, "CITY_MAX_W": CITY_MAX_W,
+        "EQUATOR_Y": EQUATOR_Y,
+        "TIME_TOP": TIME_TOP, "TIME_BOTTOM": TIME_BOTTOM,
+        "PM_CX": PM_CX, "PM_CY": PM_CY, "PM_CAP": PM_CAP, "PM_BOLD": PM_BOLD, "PM_SQUEEZE": PM_W / letters.width("PM", PM_CAP),
+        "DAY_TOP": DAY_TOP, "DAY_BOTTOM": DAY_BOTTOM, "DAY_X": DAY_X, "DAY_PITCH": DAY_PITCH,
+        "DATE_TOP": DATE_TOP, "DATE_BOTTOM": DATE_BOTTOM, "DATE_SQUEEZE": DATE_SQUEEZE,
+    }
+    r = DIAL_LCD_R
+    arrays = {
+        "DIAL_BOX": (DIAL_C[0] - r, DIAL_C[1] - r, DIAL_C[0] + r, DIAL_C[1] + r),
+        "SEC_WIN": SEC_WIN, "CITY_WIN": CITY_WIN, "CITY_Y": CITY_Y, "MAP_WIN": MAP_WIN, "DAY_BOX": DAY_BOX,
+        "TIME_BOX": (MAIN_WIN[0], TIME_TOP - 3, SEC_WIN[0], TIME_BOTTOM + 4),
+        "TIME_X": TIME_X, "COLON": COLON, "DATE_X": DATE_X, "DATE_DASH": DATE_DASH,
+        "MAP_LON": sorted(MAP_LON), "MAP_LAT": sorted(MAP_LAT), "MAP_GRID_X": MAP_GRID_X, "MAP_GRID_Y": MAP_GRID_Y,
+        "SEG_SHADOW": SEG_SHADOW,
+    }
+    lines = java_constants("WorldGeometry", "tools/gen_world.py", floats, arrays,
+                           {"INK": LCD_INK, "LAND": LAND_INK, "GRID": GRID_INK, "LCD": "#FFBEF2DD"})
+    lines += ["", "    /** The editable print, in DialTexts.WORLD_SLOTS' order. */",
+              "    static final LcdFace.Label[] LABELS = {"]
+    ids = {"top": "text_top", "brand": "text_brand", "alarms": "text_alarms", "wr": "text_wr", "battery": "text_battery",
+           "bottom": "text_bottom"}
+    for row in LABELS:
+        key, _, cx, cy, cap, _, max_w, slant, tracking, bold, colour = row
+        lines.append(f"            new LcdFace.Label(R.id.{ids[key]}, DialTexts.WORLD_{key.upper()}, R.font.{LABEL_FONTS.get(key, WIDE)[0]}, {f(cx)}f, "
+                     f"{f(cy)}f, {f(cap)}f, {f(max_w)}f, {label_squeeze(letters, row):.3f}f, {f(tracking)}f, {f(slant)}f, {f(bold)}f, "
+                     f"0x{colour[1:]}, false),")
+    lines.append("    };")
+    return java_end("WorldGeometry", lines)
+
+
+def web(letters):
+    """The website's copy of the numbers; docs/app.js draws the live parts from them."""
+    return {
+        "viewBox": " ".join(f(v) for v in FACE_BOX), "image": "./assets/watches/world.webp",
+        "ink": "#" + LCD_INK[3:], "shadow": SEG_SHADOW,
+        "labels": [{"key": key, "font": LABEL_FONTS.get(key, WIDE)[1], "x": cx, "y": cy, "cap": cap, "size": label_type(letters, key).size(cap), "maxW": max_w,
+                    "squeeze": round(label_squeeze(letters, row), 3), "slant": slant, "tracking": tracking, "bold": bold, "fill": "#" + colour[3:]}
+                   for row in LABELS for key, _, cx, cy, cap, _, max_w, slant, tracking, bold, colour in [row]],
+        "time": {"x": TIME_X, "top": TIME_TOP, "bottom": TIME_BOTTOM}, "colon": COLON,
+        "sec": {"x": SEC_X, "top": SEC_TOP, "bottom": SEC_BOTTOM},
+        "pm": {"font": WIDE[1], "x": PM_CX, "y": PM_CY, "cap": PM_CAP, "size": letters.size(PM_CAP), "squeeze": round(PM_W / letters.width("PM", PM_CAP), 3), "bold": PM_BOLD},
+        "day": {"x": [round(DAY_X + i * DAY_PITCH, 2) for i in range(3)], "top": DAY_TOP, "bottom": DAY_BOTTOM},
+        "date": {"x": DATE_X, "top": DATE_TOP, "bottom": DATE_BOTTOM, "squeeze": DATE_SQUEEZE, "dash": DATE_DASH},
+        "city": {"x": (CITY_WIN[0] + CITY_WIN[2]) / 2, "y": CITY_Y, "font": WIDE[1], "cap": CITY_CAP, "size": letters.size(CITY_CAP), "bold": CITY_BOLD, "tracking": CITY_TRACKING, "squeeze": CITY_SQUEEZE, "maxW": CITY_MAX_W},
+        "map": {"win": MAP_WIN, "lon": sorted(MAP_LON), "lat": sorted(MAP_LAT), "land": land_path(), "grid": dots_grid(),
+                "landFill": "#" + LAND_INK[3:], "gridFill": "#" + GRID_INK[3:], "lcd": "#bef2dd"},
+        "dial": {"c": DIAL_C, "hands": {k: dial_hand_path(v, DIAL_C) for k, v in DIAL_HANDS.items()}},
+    }
 
 
 def write(path, text):
@@ -638,19 +633,26 @@ def write(path, text):
         fh.write(text)
 
 
+def save_bitmaps(name, face, full):
+    """The face for the app and the website, and the picker's smaller preview."""
+    from PIL import Image
+    os.makedirs(BITMAPS, exist_ok=True)
+    os.makedirs(os.path.join(DOCS, "assets", "watches"), exist_ok=True)
+    face.save(os.path.join(BITMAPS, f"{name}_face.webp"), quality=92, method=6)
+    face.save(os.path.join(DOCS, "assets", "watches", f"{name}.webp"), quality=92, method=6)
+    small = full.resize((round(full.width * 0.6), round(full.height * 0.6)), Image.LANCZOS)
+    small.save(os.path.join(BITMAPS, f"{name}_preview.webp"), quality=90, method=6)
+
+
 def main():
-    f_ = face()
-    write(os.path.join(DRAWABLE, "world_face.xml"), f_.xml())
-    hands = {
-        "hour": dial_hand([(21, 44.5, 3.4)]),
-        "minute": dial_hand([(21, 44.5, 3.4), (51, 58.5, 3.4)]),
-        "second": dial_hand([(51, 58.5, 3.4)]),
-    }
-    for k, v in hands.items():
-        write(os.path.join(DRAWABLE, f"world_dial_{k}.xml"), v.xml())
+    import paint
+    import world_art
+    from dialkit import write_web_face
+    letters = paint.Type(LABEL_FONT)
+    for k, v in DIAL_HANDS.items():
+        write(os.path.join(DRAWABLE, f"world_dial_{k}.xml"), dial_hand(v).xml())
     write(os.path.join(DRAWABLE, "world_dial_frame.xml"), frame_shape(2 * DIAL_LCD_R * DIAL_UNIT_DP))
-    digits = seconds_digits()
-    for n, v in digits.items():
+    for n, v in seconds_digits().items():
         write(os.path.join(DRAWABLE, f"world_sec_{n}.xml"), v.xml())
     wheel, wheel_size = seconds_wheel()
     write(os.path.join(DRAWABLE, "world_sec_wheel.xml"), wheel)
@@ -658,15 +660,14 @@ def main():
     write(os.path.join(DRAWABLE, "world_land.xml"), land().xml())
     os.makedirs(ASSETS, exist_ok=True)
     write(os.path.join(ASSETS, "zones.tsv"), zones())
-    write(os.path.join(JAVA, "WorldGeometry.java"), java(wheel_size))
-    write(os.path.join(DRAWABLE, "world_preview.xml"), preview().xml())
+    write(os.path.join(JAVA, "WorldGeometry.java"), java(wheel_size, letters))
+    write_web_face(os.path.join(DOCS, "watches-data.js"), "world", web(letters), kind="digital")
 
-    if "--svg" in sys.argv:
-        x0, y0, w, h = FACE_BOX
-        defs, body = preview().svg_body()
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {w} {h}" '
-               f'width="{w}" height="{h}"><defs>{"".join(defs)}</defs>{"".join(body)}</svg>')
-        write(sys.argv[sys.argv.index("--svg") + 1], svg)
+    painter = world_art.paint_face(FACE_BOX, PAINT_SCALE, letters)
+    full = preview(painter, letters)
+    save_bitmaps("world", painter.image(), full)
+    if "--png" in sys.argv:
+        full.save(sys.argv[sys.argv.index("--png") + 1])
 
 
 if __name__ == "__main__":

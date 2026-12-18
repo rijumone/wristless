@@ -7,15 +7,16 @@ import android.widget.RemoteViews;
 /**
  * Builds the Diver face for a given dial diameter. The widget and the in-app preview both use it.
  *
- * <p>Positions and sizes are in the 400-unit viewport of tools/gen_diver.py (centre at 0, y down),
- * measured from the reference photo, and converted to dp for the dial size.
+ * <p>Positions and sizes are in the units of tools/gen_diver.py (centre at 0, y down), measured from
+ * the reference photo, and converted to dp for the dial size. The case is 398 units across; the
+ * drawables show more, so that the crown fits with the dial in the middle.
  *
  * <p>Dial text and the date are drawn into bitmaps by FaceText, since the launcher can't load
  * the app's fonts.
  */
 public final class DiverFace {
 
-    private static final float VIEWPORT = 400f;
+    private static final float VIEWPORT = 472f;
     private static final int DATE_INK = 0xFF1A1A1A;
 
     /** Date aperture centre and size (gen_diver.py: DATE_CX, DATE_W/H minus rim and band). */

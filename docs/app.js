@@ -4,10 +4,10 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DATA = window.WRISTLESS_SVG_DATA || { analog: {}, digital: {} };
 
-  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'roman', 'solar', 'duo', 'moon'];
+  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef'];
 
-  // The only face with an automatic's sweep, as in the app
-  const SWEEP_FACE = 'sports';
+  // The faces with an automatic's sweep, as in the app
+  const SWEEP_FACES = ['sports', 'reef'];
 
   // Exact text placements & defaults matching DiverFace, OctagonFace, SportsFace, RomanFace, WorldFace, DataBankFace
   const ANALOG_META = {
@@ -45,7 +45,7 @@
       ],
     },
     sports: {
-      name: '5Sports',
+      name: '5 Sports',
       hasGmt: true,
       date: { cx: 292, cy: 200, size: 14.5, font: 'ArchivoSemibold', color: '#1a1a1c' },
       texts: [
@@ -73,6 +73,9 @@
       ],
       presets: [
         { name: 'Default', colors: {} },
+        { name: 'Silver', colors: { case: '#cfd0d2', dial: '#dededf', dial_print: '#16171a', hands: '#2a2b2e', seconds: '#3c3d41' } },
+        { name: 'Rose Gold', colors: { case: '#efb398', hands: '#d08a6c', seconds: '#d08a6c' } },
+        { name: 'Steel & Gold', colors: { case: '#cfd0d2' } },
         { name: 'Steel & Ice', colors: { case: '#cdd0d3', dial: '#effcfc', dial_print: '#101418', hands: '#0581fe', seconds: '#f54d25' } },
         { name: 'Noir Gold', colors: { case: '#efc11b', dial: '#151517', dial_print: '#f4e0ac', hands: '#efc11b', seconds: '#f54d25' } },
         { name: 'Salmon Dial', colors: { case: '#c8c8c9', dial: '#e8a88e', dial_print: '#1c1816', hands: '#2a2c32', seconds: '#0581fe' } },
@@ -140,49 +143,62 @@
         { name: 'Black & Gold', colors: { case: '#ddba68', dial: '#23221f', subdial: '#2b2a26', indices: '#e2bd6b', dial_print: '#ead6a0', hands: '#e2bd6b', seconds: '#e2bd6b', moon: '#e2bd6b', sky: '#22346b' } },
       ],
     },
+    reef: {
+      name: 'Reef',
+      date: null,
+      // The positions come from tools/gen_reef.py, with the artwork
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'auto', label: 'Above 6, upper', defaultVal: 'AUTOMATIC' },
+        { key: 'wr', label: 'Above 6, middle', defaultVal: 'WATER RESIST' },
+        { key: 'depth', label: 'Above 6, lower', defaultVal: '20 BAR' },
+      ].map((t) => ({ ...t, ...DATA.analog.reef?.texts.find((p) => p.key === t.key) })),
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Lagoon', colors: { bezel: '#0c1830', bezel_quarter: '#2f8fd0', dial: '#3a6496', seconds: '#f2a21e' } },
+        { name: 'Ember', colors: { bezel: '#141416', bezel_quarter: '#f2811d', dial: '#565a60', seconds: '#f2811d' } },
+        { name: 'Kelp', colors: { bezel: '#0e2219', bezel_quarter: '#d9b45b', bezel_print: '#f0e6cc', dial: '#3e7355', dial_print: '#f3ecd8', lume: '#f1ead2', seconds: '#e3b549' } },
+      ],
+    },
   };
 
+  // The digital faces' texts; where and how they're drawn is in watches-data.js.
   const DIGITAL_META = {
     world: {
       name: 'World Time',
       texts: [
-        { key: 'top', label: 'Top of case', defaultVal: 'WORLD TIME', x: 289, y: 173.5, size: 17.5, font: 'ArchivoExpandedBold', fill: '#17181a', sx: 1, spacing: 1.4 },
-        { key: 'brand', label: 'Upper text', defaultVal: '', x: 368.5, y: 265, size: 22, font: 'ArchivoExpandedBold', fill: '#e8e9ea', sx: 0.84, spacing: 0 },
-        { key: 'alarms', label: 'Above the dial', defaultVal: '5ALARMS', x: 217.5, y: 261, size: 15, font: 'ArchivoExpandedSemibold', fill: '#e8e9ea', sx: 0.96, spacing: 0 },
-        { key: 'wr', label: 'Below the dial', defaultVal: 'WR100M', x: 198, y: 459, size: 14.5, font: 'ArchivoExpandedSemibold', fill: '#e8e9ea', sx: 1, spacing: 0 },
-        { key: 'battery', label: 'Below the display', defaultVal: '10YEAR BATTERY', x: 285, y: 592, size: 17.5, font: 'ArchivoExpandedSemibold', fill: '#e8e9ea', sx: 0.76, spacing: 0 },
-        { key: 'bottom', label: 'Bottom of case', defaultVal: 'ILLUMINATOR', x: 290, y: 677.5, size: 19, font: 'ArchivoExpandedBold', fill: '#17181a', sx: 0.97, spacing: 0 },
+        { key: 'top', label: 'Top of case', defaultVal: 'WORLD TIME' },
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'alarms', label: 'Above the dial', defaultVal: '5ALARMS' },
+        { key: 'wr', label: 'Below the dial', defaultVal: 'WR100M' },
+        { key: 'battery', label: 'Below the display', defaultVal: '10YEAR BATTERY' },
+        { key: 'bottom', label: 'Bottom of case', defaultVal: 'ILLUMINATOR' },
       ],
     },
     databank: {
       name: 'Data Bank',
       texts: [
-        { key: 'top', label: 'Top of case', defaultVal: 'ILLUMINATOR', x: 485, y: 210, size: 30, font: 'ArchivoExpandedBold', fill: '#f3f5f6', stroke: '#353b41', strokeW: 1.4, sx: 1, spacing: 4, skew: -12 },
-        { key: 'brand', label: 'Upper text', defaultVal: '', x: 315, y: 298.5, size: 30, font: 'ArchivoExpandedBold', fill: '#e2e6e6', sx: 1, spacing: 0, skew: 0 },
-        { key: 'wr', label: 'Above display, right', defaultVal: 'WATER RESIST', x: 606, y: 297.5, size: 19, font: 'ArchivoExpandedSemibold', fill: '#e2e6e6', sx: 0.97, spacing: 0.6, skew: 0 },
-        { key: 'left', label: 'Above display, left', defaultVal: 'MULTI LINGUAL', x: 357, y: 340, size: 16.5, font: 'ArchivoExpandedSemibold', fill: '#111315', sx: 1, spacing: 0.5, skew: -11 },
-        { key: 'right', label: 'Above display, large', defaultVal: 'DATA BANK', x: 590, y: 338, size: 24, font: 'ArchivoExpandedBold', fill: '#111315', sx: 0.92, spacing: 0, skew: -11 },
-        { key: 'battery', label: 'Bottom of case', defaultVal: '10 YEAR BATTERY', x: 470, y: 842, size: 24, font: 'ArchivoExpandedSemibold', fill: '#f3f5f6', stroke: '#353b41', strokeW: 1.1, sx: 1, spacing: 2, skew: 0 },
+        { key: 'top', label: 'Top of case', defaultVal: 'ILLUMINATOR' },
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'wr', label: 'Above display, right', defaultVal: 'WATER RESIST' },
+        { key: 'left', label: 'Above display, left', defaultVal: 'MULTI LINGUAL' },
+        { key: 'right', label: 'Above display, large', defaultVal: 'DATA BANK' },
+        { key: 'battery', label: 'Below the display', defaultVal: '10 YEAR BATTERY' },
       ],
     },
-  };
-
-  // 5x5 dot-matrix letters matching DataBankGeometry.java
-  const DOT_ROWS = {
-    A: [0b01110, 0b10001, 0b11111, 0b10001, 0b10001],
-    D: [0b11110, 0b10001, 0b10001, 0b10001, 0b11110],
-    E: [0b11111, 0b10000, 0b11110, 0b10000, 0b11111],
-    F: [0b11111, 0b10000, 0b11110, 0b10000, 0b10000],
-    H: [0b10001, 0b10001, 0b11111, 0b10001, 0b10001],
-    I: [0b01110, 0b00100, 0b00100, 0b00100, 0b01110],
-    M: [0b10001, 0b11011, 0b10101, 0b10001, 0b10001],
-    N: [0b10001, 0b11001, 0b10101, 0b10011, 0b10001],
-    O: [0b01110, 0b10001, 0b10001, 0b10001, 0b01110],
-    R: [0b11110, 0b10001, 0b11110, 0b10010, 0b10001],
-    S: [0b01111, 0b10000, 0b01110, 0b00001, 0b11110],
-    T: [0b11111, 0b00100, 0b00100, 0b00100, 0b00100],
-    U: [0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
-    W: [0b10001, 0b10001, 0b10101, 0b11011, 0b10001],
+    retroblack: {
+      name: 'Retro Black',
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'badge', label: 'In the frame', defaultVal: 'WR' },
+        { key: 'band', label: 'Grey band', defaultVal: 'ALARM CHRONOGRAPH' },
+        { key: 'illum', label: 'Below the display', defaultVal: 'ILLUMINATOR' },
+        { key: 'wr', label: 'Bottom of the dial', defaultVal: 'WATER RESIST' },
+        { key: 'light', label: 'Left side, upper', defaultVal: 'LIGHT' },
+        { key: 'mode', label: 'Left side, lower', defaultVal: 'MODE' },
+        { key: 'start', label: 'Right side', defaultVal: 'START/STOP' },
+      ],
+    },
   };
 
   // Approximate lon/lat lookup for major tz prefixes/cities so World Time marks the user's zone cleanly
@@ -205,7 +221,7 @@
   const state = {
     heroFace: 'diver',
     activeDeckIndex: 0,
-    sweepMode: true, // 5Sports' Smooth seconds: 6Hz vs 1Hz
+    sweepMode: true, // Smooth seconds: 6Hz vs 1Hz
     customizerFace: null,
     colors: {}, // faceKey -> { sectionKey: '#rrggbb' }
     texts: {},  // faceKey -> { textKey: 'value' }
@@ -341,6 +357,18 @@
       svg.appendChild(dateText);
     }
 
+    // Day and date in one window (Reef)
+    for (const w of faceData.window || []) {
+      svg.appendChild(createSvgEl('text', {
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        'font-family': w.font,
+        'font-size': w.size,
+        fill: w.fill,
+        'data-role': w.role,
+      }));
+    }
+
     // Dot-matrix day and date, and the letters on the minute ring (Solar)
     if (faceData.lcd) svg.appendChild(createSvgEl('path', { fill: faceData.lcd.ink, 'data-role': 'dot-lcd' }));
     if (faceData.ring) {
@@ -399,7 +427,7 @@
       svg.appendChild(el);
     }
 
-    // Hands: GMT (if 5Sports), Hour, Minute, Second, Cap
+    // Hands: GMT (if 5 Sports), Hour, Minute, Second, Cap
     if (meta.hasGmt && faceData.hands.gmt) {
       const gmtG = createSvgEl('g', { 'data-hand': 'gmt' });
       gmtG.innerHTML = faceData.hands.gmt;
@@ -510,200 +538,124 @@
     }
   }
 
+  // World Time, Data Bank and Retro Black: a painted watch with the print and the live LCD drawn over it, from the
+  // same measurements as the app (tools/gen_world.py, tools/gen_databank.py, tools/gen_retroblack.py).
+  const textMeter = document.createElement('canvas').getContext('2d');
+
+  // A line of print centred on (p.x, p.y), drawn as in LcdFace.drawPrint. over: another offset, line width
+  // and colour, for the light and shadow of raised letters.
+  function printText(p, text, y = p.y, over = null) {
+    const spacing = (p.tracking || 0) / p.squeeze;
+    textMeter.font = `${p.size * 10}px ${p.font}`;
+    const width = (textMeter.measureText(text).width / 10 + spacing * (text.length - 1)) * p.squeeze;
+    const squeeze = p.maxW && width > p.maxW ? (p.squeeze * p.maxW) / width : p.squeeze;
+    const [dx, dy, line, colour, opacity] = over || [0, 0, p.bold, p.fill, 1];
+    const slant = p.slant || 0;
+    const el = createSvgEl('text', {
+      x: spacing / 2,
+      'text-anchor': 'middle',
+      'font-family': p.font,
+      'font-size': p.size,
+      'font-kerning': 'none',
+      fill: colour,
+      transform: `${p.deg ? `rotate(${p.deg} ${p.x} ${p.y}) ` : ''}translate(${p.x + dx - (slant * p.cap) / 2} ${y + dy + p.cap / 2}) matrix(${squeeze} 0 ${-slant} 1 0 0)`,
+    });
+    if (spacing) el.setAttribute('letter-spacing', spacing);
+    if (opacity < 1) el.setAttribute('opacity', opacity);
+    if (line) {
+      el.setAttribute('stroke', colour);
+      el.setAttribute('stroke-width', line);
+      el.setAttribute('vector-effect', 'none');
+    }
+    el.textContent = text;
+    return el;
+  }
+
+  function addLabels(svg, d, faceKey) {
+    for (const p of d.labels) {
+      const text = state.texts[faceKey][p.key];
+      if (!text) continue;
+      for (const over of p.raised ? d.emboss : []) svg.appendChild(printText(p, text, p.y, over));
+      svg.appendChild(printText(p, text));
+    }
+  }
+
+  // LCD characters, each placed by where a full "8" would be inked: from box.x[i], box.top to box.bottom.
+  function lcdText(font, text, box) {
+    const size = box.bottom - box.top;
+    const squeeze = box.squeeze || 1;
+    let html = '';
+    [...text].forEach((ch, i) => {
+      if (ch === ' ') return;
+      html += `<text font-family="${font}" font-size="${size}" transform="translate(${(box.x[i] - 0.062 * size * squeeze).toFixed(2)} ${box.bottom}) scale(${squeeze} 1)">${ch}</text>`;
+    });
+    return html;
+  }
+
+  function lcdRects(boxes, radius = 0) {
+    return boxes.map(([l, t, r, b]) =>
+      `<rect x="${l}" y="${t}" width="${(r - l).toFixed(2)}" height="${(b - t).toFixed(2)}" rx="${radius}"/>`).join('');
+  }
+
+  // Replaces a live part when its value changes. lit: with the segments' soft shadow on the LCD's back plate.
+  function setLcd(svg, role, value, d, draw, lit = true) {
+    const g = svg.querySelector(`[data-role="${role}"]`);
+    if (!g || g.dataset.value === value) return;
+    g.dataset.value = value;
+    const html = draw();
+    g.innerHTML = (lit ? d.shadow.map(([x, y, op]) => `<g transform="translate(${x} ${y})" opacity="${op}">${html}</g>`).join('') : '') + html;
+  }
+
+  function startDigitalWatch(faceKey, label, roles) {
+    const d = DATA.digital[faceKey];
+    const svg = createSvgEl('svg', { viewBox: d.viewBox, 'data-watch-face': faceKey, role: 'img', 'aria-label': label });
+    const [x, y, width, height] = d.viewBox.split(' ');
+    svg.appendChild(createSvgEl('image', { href: d.image, x, y, width, height, preserveAspectRatio: 'none' }));
+    for (const role of roles) svg.appendChild(createSvgEl('g', { 'data-role': role, fill: d.ink }));
+    addLabels(svg, d, faceKey);
+    return svg;
+  }
+
+  // The stylised map: interpolates between pairs of degrees and position.
+  function along(anchors, degrees) {
+    const last = anchors.length - 1;
+    const v = Math.max(anchors[0][0], Math.min(anchors[last][0], degrees));
+    let i = 1;
+    while (i < last && v > anchors[i][0]) i++;
+    const [a, b] = [anchors[i - 1], anchors[i]];
+    return a[1] + ((b[1] - a[1]) * (v - a[0])) / (b[0] - a[0]);
+  }
+
   function renderWorldWatch(container) {
     const d = DATA.digital.world;
     if (!d) return;
     const zone = getZoneInfo();
+    const svg = startDigitalWatch('world', 'World Time live digital watch face', ['time', 'sec', 'pm', 'day', 'date']);
 
-    const svg = createSvgEl('svg', {
-      viewBox: d.viewBox,
-      'data-watch-face': 'world',
-      role: 'img',
-      'aria-label': 'World Time live digital watch face',
-    });
-
-    const defs = createSvgEl('defs');
-    const centerLon = Math.max(-165, Math.min(165, zone.offsetHours * 15));
-    const bandX = (372 + (centerLon - 7.5) * 0.4).toFixed(2);
-    const bandW = (15 * 0.4).toFixed(2);
-    defs.innerHTML =
-      d.defs +
-      '<clipPath id="worldMapClip"><rect x="304" y="339" width="139" height="77" rx="6"/></clipPath>' +
-      `<clipPath id="worldBandClip"><rect x="${bandX}" y="339" width="${bandW}" height="77"/></clipPath>`;
-    svg.appendChild(defs);
-
-    // Base face
-    const baseG = createSvgEl('g');
-    baseG.innerHTML = d.face;
-    svg.appendChild(baseG);
-
-    // Untranslated overlay group (world_face has translate(-5, -125))
-    const overlayG = createSvgEl('g', { transform: 'translate(-5,-125)' });
-
-    // World map with land + active zone darkened land + city marker
-    const mapG = createSvgEl('g', { 'clip-path': 'url(#worldMapClip)' });
-    const landG = createSvgEl('g', {
-      transform: 'translate(300,330.4) scale(0.4,0.64)',
-    });
-    landG.innerHTML = d.land;
-    for (const lp of landG.querySelectorAll('path')) {
-      lp.setAttribute('fill', '#80867f');
+    // Map: land in grey, the time zone's band of it dark, a dotted grid, and the city marked
+    const { map } = d;
+    const [l, t, r, b] = map.win;
+    const lon = zone.offsetHours * 15;
+    const [bandL, bandR] = [along(map.lon, lon - 7.5), along(map.lon, lon + 7.5)];
+    const size = `y="${t}" height="${b - t}"`;
+    const mapG = createSvgEl('g', { 'clip-path': 'url(#worldMap)' });
+    let html = `<clipPath id="worldMap"><rect x="${l}" width="${r - l}" ${size} rx="9"/></clipPath>` +
+      `<clipPath id="worldBand"><rect x="${bandL}" width="${bandR - bandL}" ${size}/></clipPath>` +
+      `<path d="${map.land}" fill="${map.landFill}"/><path d="${map.land}" fill="${d.ink}" clip-path="url(#worldBand)"/>` +
+      `<path d="${map.grid}" fill="${map.gridFill}" opacity="0.8"/>`;
+    if (zone.coords) {
+      const [x, y] = [along(map.lon, zone.coords[0]), along(map.lat, zone.coords[1])];
+      html += `<rect x="${x - 2}" y="${y - 2}" width="4" height="4" fill="${d.ink}"/><rect x="${x - 1}" y="${y - 1}" width="2" height="2" fill="${map.lcd}"/>`;
     }
-    mapG.appendChild(landG);
+    mapG.innerHTML = html;
+    svg.appendChild(mapG);
 
-    const bandG = createSvgEl('g', { 'clip-path': 'url(#worldBandClip)' });
-    const bandLandG = createSvgEl('g', {
-      transform: 'translate(300,330.4) scale(0.4,0.64)',
-    });
-    bandLandG.innerHTML = d.land;
-    for (const lp of bandLandG.querySelectorAll('path')) {
-      lp.setAttribute('fill', '#1f2124');
+    const city = { ...d.city, fill: d.ink };
+    svg.appendChild(printText(city, zone.cityDisplay, city.y[0]));
+    svg.appendChild(printText(city, zone.utcLabel, city.y[1]));
+    for (const name of ['hour', 'minute', 'second']) {
+      svg.appendChild(createSvgEl('path', { d: d.dial.hands[name], fill: d.ink, 'data-world-hand': name }));
     }
-    bandG.appendChild(bandLandG);
-    mapG.appendChild(bandG);
-
-    // City dot
-    const [lon, lat] = zone.coords || [centerLon, 22];
-    const dotX = Math.max(307, Math.min(440, 372 + lon * 0.4));
-    const dotY = Math.max(342, Math.min(413, 388 - lat * 0.64));
-    mapG.appendChild(createSvgEl('rect', {
-      x: (dotX - 2.4).toFixed(1),
-      y: (dotY - 2.4).toFixed(1),
-      width: 4.8,
-      height: 4.8,
-      fill: '#1f2124',
-    }));
-    mapG.appendChild(createSvgEl('rect', {
-      x: (dotX - 1.1).toFixed(1),
-      y: (dotY - 1.1).toFixed(1),
-      width: 2.2,
-      height: 2.2,
-      fill: '#b9bcb0',
-    }));
-    overlayG.appendChild(mapG);
-
-    // City (top half) & offset (bottom half) above/below the divider line at y=303
-    const cityNameEl = createSvgEl('text', {
-      x: 372,
-      y: 295.5,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'MichromaDial',
-      'font-size': '8.2',
-      fill: '#1f2124',
-      'data-role': 'world-city',
-    });
-    cityNameEl.textContent = zone.cityDisplay.length > 13 ? zone.cityDisplay.slice(0, 13) : zone.cityDisplay;
-    overlayG.appendChild(cityNameEl);
-
-    const cityOffsetEl = createSvgEl('text', {
-      x: 372,
-      y: 310.5,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'MichromaDial',
-      'font-size': '8.0',
-      fill: '#1f2124',
-      'data-role': 'world-offset',
-    });
-    cityOffsetEl.textContent = zone.utcLabel;
-    overlayG.appendChild(cityOffsetEl);
-
-    // Small LCD Analog dial at (200, 357.5), viewport 120x120 -> translate(140, 297.5)
-    const smallDial = createSvgEl('g', { transform: 'translate(140,297.5)' });
-    for (const hName of ['hour', 'minute', 'second']) {
-      const hg = createSvgEl('g', { 'data-world-hand': hName });
-      hg.innerHTML = d.dialHands[hName];
-      smallDial.appendChild(hg);
-    }
-    overlayG.appendChild(smallDial);
-
-    // Day & Date row (squeezed to match WorldGeometry.DAY_SQUEEZE & DATE_SQUEEZE)
-    const dayText = createSvgEl('text', {
-      x: 325,
-      y: 455.5,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCD',
-      'font-size': '28',
-      fill: '#1f2124',
-      'data-role': 'world-day',
-      transform: 'translate(325,0) scale(0.84,1) translate(-325,0)',
-    });
-    overlayG.appendChild(dayText);
-
-    const dateText = createSvgEl('text', {
-      x: 404,
-      y: 455.5,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCD',
-      'font-size': '26',
-      fill: '#1f2124',
-      'data-role': 'world-date',
-      transform: 'translate(404,0) scale(0.68,1) translate(-404,0)',
-    });
-    overlayG.appendChild(dateText);
-
-    // PM badge
-    const pmText = createSvgEl('text', {
-      x: 158,
-      y: 505,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'ArchivoExpandedBold',
-      'font-size': '11.5',
-      fill: '#1f2124',
-      'data-role': 'world-pm',
-    });
-    overlayG.appendChild(pmText);
-
-    // Main LCD HH:MM
-    const timeText = createSvgEl('text', {
-      x: 254,
-      y: 526,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCDBold',
-      'font-size': '70',
-      'letter-spacing': '2',
-      fill: '#1f2124',
-      'data-role': 'world-time',
-    });
-    overlayG.appendChild(timeText);
-
-    // Seconds box (370..436, 504..563)
-    const secText = createSvgEl('text', {
-      x: 403,
-      y: 534,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCDBold',
-      'font-size': '44',
-      fill: '#1f2124',
-      'data-role': 'world-sec',
-    });
-    overlayG.appendChild(secText);
-
-    // Editable case & dial labels
-    for (const t of DIGITAL_META.world.texts) {
-      const tel = createSvgEl('text', {
-        x: t.x,
-        y: t.y,
-        'text-anchor': 'middle',
-        'dominant-baseline': 'central',
-        'font-family': t.font,
-        'font-size': t.size,
-        fill: t.fill,
-        'data-text-key': t.key,
-        transform: t.sx !== 1 ? `translate(${t.x},0) scale(${t.sx},1) translate(${-t.x},0)` : '',
-      });
-      if (t.spacing) tel.setAttribute('letter-spacing', t.spacing);
-      tel.textContent = state.texts.world[t.key] || '';
-      overlayG.appendChild(tel);
-    }
-
-    svg.appendChild(overlayG);
     ownIds(svg);
     container.innerHTML = '';
     container.appendChild(svg);
@@ -712,173 +664,67 @@
   function renderDataBankWatch(container) {
     const d = DATA.digital.databank;
     if (!d) return;
-
-    const svg = createSvgEl('svg', {
-      viewBox: d.viewBox,
-      'data-watch-face': 'databank',
-      role: 'img',
-      'aria-label': 'Data Bank live digital watch face',
-    });
-
-    const defs = createSvgEl('defs');
-    defs.innerHTML = d.defs;
-    svg.appendChild(defs);
-
-    const baseG = createSvgEl('g');
-    baseG.innerHTML = d.face;
-    svg.appendChild(baseG);
-
-    // Untranslated overlay (databank_face has translate(0, -140))
-    const overlayG = createSvgEl('g', { transform: 'translate(0,-140)' });
-
-    // 5x5 dot-matrix day container
-    const dotG = createSvgEl('g', { 'data-role': 'db-dots' });
-    overlayG.appendChild(dotG);
-
-    // DST badge
-    const dstText = createSvgEl('text', {
-      x: 648,
-      y: 447,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'ArchivoExpandedBold',
-      'font-size': '14',
-      fill: '#161a1c',
-      'data-role': 'db-dst',
-    });
-    overlayG.appendChild(dstText);
-
-    // P (PM) indicator (DataBankGeometry.PM_SQUEEZE = 0.49)
-    const pmText = createSvgEl('text', {
-      x: 272,
-      y: 572,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCDUprightBold',
-      'font-size': '104',
-      fill: '#161a1c',
-      'data-role': 'db-pm',
-      transform: 'translate(272,0) scale(0.49,1) translate(-272,0)',
-    });
-    overlayG.appendChild(pmText);
-
-    // Main HH:MM (DataBankGeometry.TIME_SQUEEZE = 0.58)
-    const timeText = createSvgEl('text', {
-      x: 442,
-      y: 562,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCDUprightBold',
-      'font-size': '146',
-      'letter-spacing': '6',
-      fill: '#161a1c',
-      'data-role': 'db-time',
-      transform: 'translate(442,0) scale(0.58,1) translate(-442,0)',
-    });
-    overlayG.appendChild(timeText);
-
-    // Seconds box (596..702, 516..639)
-    const secText = createSvgEl('text', {
-      x: 649,
-      y: 578,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCDUprightBold',
-      'font-size': '114',
-      fill: '#161a1c',
-      'data-role': 'db-sec',
-      transform: 'translate(649,0) scale(0.60,1) translate(-649,0)',
-    });
-    overlayG.appendChild(secText);
-
-    // Date (YYYY MM-DD)
-    const dateText = createSvgEl('text', {
-      x: 486,
-      y: 688,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'font-family': 'DialLCDUpright',
-      'font-size': '50',
-      'letter-spacing': '2',
-      fill: '#161a1c',
-      'data-role': 'db-date',
-      transform: 'translate(486,0) scale(0.88,1) translate(-486,0)',
-    });
-    overlayG.appendChild(dateText);
-
-    // Editable case & plate texts
-    for (const t of DIGITAL_META.databank.texts) {
-      const attrs = {
-        x: t.x,
-        y: t.y,
-        'text-anchor': 'middle',
-        'dominant-baseline': 'central',
-        'font-family': t.font,
-        'font-size': t.size,
-        fill: t.fill,
-        'data-text-key': t.key,
-      };
-      const transforms = [];
-      if (t.skew) transforms.push(`translate(${t.x},${t.y}) skewX(${t.skew}) translate(${-t.x},${-t.y})`);
-      if (t.sx && t.sx !== 1) transforms.push(`translate(${t.x},0) scale(${t.sx},1) translate(${-t.x},0)`);
-      if (transforms.length) attrs.transform = transforms.join(' ');
-      if (t.stroke) {
-        attrs.stroke = t.stroke;
-        attrs['stroke-width'] = t.strokeW;
-        attrs['paint-order'] = 'stroke';
-      }
-      if (t.spacing) attrs['letter-spacing'] = t.spacing;
-      const tel = createSvgEl('text', attrs);
-      tel.textContent = state.texts.databank[t.key] || '';
-      overlayG.appendChild(tel);
-    }
-
-    svg.appendChild(overlayG);
-    ownIds(svg);
+    const svg = startDigitalWatch('databank', 'Data Bank live digital watch face', ['day', 'time', 'sec', 'date']);
+    if (getZoneInfo().isDst) svg.appendChild(printText(d.dst, 'DST'));
     container.innerHTML = '';
     container.appendChild(svg);
+  }
+
+  function renderRetroBlackWatch(container) {
+    if (!DATA.digital.retroblack) return;
+    const svg = startDigitalWatch('retroblack', 'Retro Black live digital watch face', ['day', 'date', 'pm', 'time', 'sec']);
+    container.innerHTML = '';
+    container.appendChild(svg);
+  }
+
+  // Segments of a negative display: a greyish middle with a pale line of the given width round it, on a dark rim
+  function negativeLcd(d, edge, html) {
+    const line = (colour, width, opacity) =>
+      `<g fill="none" stroke="${colour}" stroke-width="${width}" stroke-linejoin="round" opacity="${opacity}">${html}</g>`;
+    return line(d.rim.colour, edge + d.rim.width, d.rim.opacity) + html + line(d.edge, edge, 1);
+  }
+
+  function negativePm(d) {
+    const p = { ...d.pm, fill: d.edge };
+    return printText(p, 'PM', p.y, [0, 0, p.bold + d.rim.width, d.rim.colour, d.rim.opacity]).outerHTML + printText(p, 'PM').outerHTML;
   }
 
   function renderWatchInto(container, faceKey) {
     if (!container) return;
     if (faceKey === 'world') renderWorldWatch(container);
     else if (faceKey === 'databank') renderDataBankWatch(container);
+    else if (faceKey === 'retroblack') renderRetroBlackWatch(container);
     else renderAnalogWatch(container, faceKey);
     updateSingleWatchTime(container.querySelector('svg'));
   }
 
-  // Update dot-matrix 3-letter day for Data Bank
-  let lastDotDay = '';
-  function updateDataBankDots(dotG, dayStr) {
-    if (dotG.dataset.day === dayStr) return;
-    dotG.dataset.day = dayStr;
-    const x0 = 325;
-    const y0 = 390;
-    const pitchX = 18.8;
-    const pitchY = 13.1;
-    const dotW = 16.2;
-    const dotH = 10.6;
-    const charStep = 5 * pitchX + 20;
-    let html = '';
-    for (let ci = 0; ci < 3; ci++) {
-      const ch = dayStr[ci] || ' ';
-      const rows = DOT_ROWS[ch];
-      if (!rows) continue;
-      for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 5; c++) {
-          if (rows[r] & (1 << (4 - c))) {
-            const dx = (x0 + ci * charStep + c * pitchX).toFixed(1);
-            const dy = (y0 + r * pitchY).toFixed(1);
-            html += `<rect x="${dx}" y="${dy}" width="${dotW}" height="${dotH}" rx="1.4" fill="#161a1c"/>`;
-          }
-        }
-      }
-    }
-    dotG.innerHTML = html;
+  // Data Bank's day: letters of five rows of five dots, each split into two small bars
+  function dotDay(dots, day) {
+    const [w, h] = dots.size;
+    const half = (w - dots.split) / 2;
+    const bars = [];
+    [...day].forEach((ch, i) => dots.letters[ch].forEach((line, row) => [...line].forEach((on, col) => {
+      if (on !== '#') return;
+      const x = dots.x[i] + col * dots.pitch[0] + row * dots.lean;
+      const y = dots.y + row * dots.pitch[1];
+      bars.push([x, y, x + half, y + h], [x + half + dots.split, y, x + w, y + h]);
+    })));
+    return lcdRects(bars.map((bar) => bar.map((v) => +v.toFixed(2))));
   }
 
   const DAYS_3 = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   const DAYS_2 = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+  // Text in a day or date window, narrowed to fit (FaceText.drawWindow); measured again once the fonts are in
+  function setWindowText(el, w, text) {
+    const key = `${text} ${document.fonts?.status}`;
+    if (el.dataset.fitted === key) return;
+    el.textContent = text;
+    const width = el.getComputedTextLength();
+    const squeeze = width ? Math.min(w.squeeze, w.maxW / width) : w.squeeze;
+    el.setAttribute('transform', `translate(${w.x},${w.y}) scale(${squeeze.toFixed(3)},1)`);
+    if (width) el.dataset.fitted = key;
+  }
 
   function updateSingleWatchTime(svg) {
     if (!svg) return;
@@ -886,8 +732,8 @@
     const ms = now.getMilliseconds();
     const rawSec = now.getSeconds();
     const faceKey = svg.getAttribute('data-watch-face');
-    // 5Sports, the automatic, can sweep at 6Hz; the quartz-inspired faces tick at 1Hz
-    const sec = state.sweepMode && faceKey === SWEEP_FACE
+    // The automatics can sweep at 6Hz; the quartz-inspired faces tick at 1Hz
+    const sec = state.sweepMode && SWEEP_FACES.includes(faceKey)
       ? rawSec + Math.floor((ms / 1000) * 6) / 6
       : rawSec;
     const min = now.getMinutes() + rawSec / 60;
@@ -897,57 +743,41 @@
     const minDeg = min * 6;
     const hrDeg = hr * 30;
 
-    if (faceKey === 'world') {
-      const hEl = svg.querySelector('[data-world-hand="hour"]');
-      const mEl = svg.querySelector('[data-world-hand="minute"]');
-      const sEl = svg.querySelector('[data-world-hand="second"]');
-      if (hEl) hEl.setAttribute('transform', `rotate(${hrDeg.toFixed(2)} 60 60)`);
-      if (mEl) mEl.setAttribute('transform', `rotate(${minDeg.toFixed(2)} 60 60)`);
-      if (sEl) sEl.setAttribute('transform', `rotate(${secDeg.toFixed(2)} 60 60)`);
-
+    if (DIGITAL_META[faceKey]) {
+      const d = DATA.digital[faceKey];
+      const pad = (v) => String(v).padStart(2, ' ');
       const h24 = now.getHours();
-      const h12 = h24 % 12 || 12;
-      const hmStr = `${String(h12).padStart(2, ' ')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const pm = h24 >= 12;
+      const hm = pad(h24 % 12 || 12) + String(now.getMinutes()).padStart(2, '0');
       const secStr = String(rawSec).padStart(2, '0');
-      const dateStr = `${now.getMonth() + 1}-${String(now.getDate()).padStart(2, ' ')}`;
-      const dayStr = DAYS_2[now.getDay()];
-
-      const tEl = svg.querySelector('[data-role="world-time"]');
-      const scEl = svg.querySelector('[data-role="world-sec"]');
-      const pmEl = svg.querySelector('[data-role="world-pm"]');
-      const dyEl = svg.querySelector('[data-role="world-day"]');
-      const dtEl = svg.querySelector('[data-role="world-date"]');
-      if (tEl && tEl.textContent !== hmStr) tEl.textContent = hmStr;
-      if (scEl && scEl.textContent !== secStr) scEl.textContent = secStr;
-      if (pmEl) pmEl.textContent = h24 >= 12 ? 'PM' : '';
-      if (dyEl && dyEl.textContent !== dayStr) dyEl.textContent = dayStr;
-      if (dtEl && dtEl.textContent !== dateStr) dtEl.textContent = dateStr;
-      return;
-    }
-
-    if (faceKey === 'databank') {
-      const h24 = now.getHours();
-      const h12 = h24 % 12 || 12;
-      const hmStr = `${String(h12).padStart(2, ' ')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const secStr = String(rawSec).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, ' ');
-      const dd = String(now.getDate()).padStart(2, ' ');
-      const dateStr = `${now.getFullYear()} ${mm}-${dd}`;
-      const dayStr = DAYS_3[now.getDay()];
-
-      const dotG = svg.querySelector('[data-role="db-dots"]');
-      if (dotG) updateDataBankDots(dotG, dayStr);
-      const dstEl = svg.querySelector('[data-role="db-dst"]');
-      if (dstEl) dstEl.textContent = getZoneInfo().isDst ? 'DST' : '';
-
-      const tEl = svg.querySelector('[data-role="db-time"]');
-      const scEl = svg.querySelector('[data-role="db-sec"]');
-      const pmEl = svg.querySelector('[data-role="db-pm"]');
-      const dtEl = svg.querySelector('[data-role="db-date"]');
-      if (tEl && tEl.textContent !== hmStr) tEl.textContent = hmStr;
-      if (scEl && scEl.textContent !== secStr) scEl.textContent = secStr;
-      if (pmEl) pmEl.textContent = h24 >= 12 ? 'P' : '';
-      if (dtEl && dtEl.textContent !== dateStr) dtEl.textContent = dateStr;
+      const date = pad(now.getMonth() + 1) + pad(now.getDate());
+      const day = DAYS_3[now.getDay()];
+      if (faceKey === 'world') {
+        const turns = { hour: hrDeg, minute: minDeg, second: secDeg };
+        for (const el of svg.querySelectorAll('[data-world-hand]')) {
+          el.setAttribute('transform', `rotate(${turns[el.dataset.worldHand].toFixed(2)} ${d.dial.c.join(' ')})`);
+        }
+        setLcd(svg, 'time', hm, d, () => lcdText('DialLCDBold', hm, d.time) + lcdRects(d.colon, 2.2));
+        setLcd(svg, 'sec', secStr, d, () => lcdText('DialLCDBold', secStr, d.sec));
+        setLcd(svg, 'pm', String(pm), d, () => (pm ? printText({ ...d.pm, fill: d.ink }, 'PM').outerHTML : ''), false);
+        setLcd(svg, 'day', day, d, () => lcdText('DialLCD', day, d.day), false);
+        setLcd(svg, 'date', date, d, () => lcdText('DialLCDBold', date, d.date) + lcdRects([d.date.dash]), false);
+      } else if (faceKey === 'retroblack') {
+        const [day2, dom] = [DAYS_2[now.getDay()], pad(now.getDate())];
+        setLcd(svg, 'day', day2, d, () => negativeLcd(d, d.day.edge, lcdText('DialLCDNegativeSmall', day2, d.day)));
+        setLcd(svg, 'date', dom, d, () => negativeLcd(d, d.date.edge, lcdText('DialLCDNegativeSmall', dom, d.date)));
+        setLcd(svg, 'pm', String(pm), d, () => (pm ? negativePm(d) : ''));
+        setLcd(svg, 'time', hm, d, () => negativeLcd(d, d.time.edge, lcdText('DialLCDNegative', hm, d.time) + lcdRects(d.colon, 4.5)));
+        setLcd(svg, 'sec', secStr, d, () => negativeLcd(d, d.sec.edge, lcdText('DialLCDNegative', secStr, d.sec)));
+      } else {
+        const year = String(now.getFullYear());
+        setLcd(svg, 'day', day, d, () => dotDay(d.dots, day));
+        setLcd(svg, 'time', hm + pm, d, () => lcdText('DialLCDUprightBold', hm, d.time) + lcdRects(d.colon) +
+          (pm ? lcdText('DialLCDUprightBold', 'P', { ...d.pm, x: [d.pm.x] }) : ''));
+        setLcd(svg, 'sec', secStr, d, () => lcdText('DialLCDUprightBold', secStr, d.sec));
+        setLcd(svg, 'date', year + date, d, () => lcdText('DialLCDUpright', year, d.year) + lcdText('DialLCDUpright', date, d.date) +
+          lcdRects([d.date.dash]));
+      }
       return;
     }
 
@@ -967,6 +797,9 @@
     const dayNumEl = svg.querySelector('[data-role="date-day"]');
     const dStr = String(now.getDate());
     if (dayNumEl && dayNumEl.textContent !== dStr) dayNumEl.textContent = dStr;
+    for (const w of DATA.analog[faceKey].window || []) {
+      setWindowText(svg.querySelector(`[data-role="${w.role}"]`), w, w.role === 'window-day' ? DAYS_3[now.getDay()] : dStr);
+    }
     const discEl = svg.querySelector('[data-role="moon-disc"]');
     const today = now.toDateString();
     if (discEl && discEl.dataset.date !== today) {
@@ -1006,10 +839,10 @@
     if (mobileFrame) renderWatchInto(mobileFrame, faceKey);
     if (state.customizerFace === faceKey) {
       const custSvg = document.querySelector('#custWatchFrame svg[data-watch-face]');
-      if (custSvg) {
-        if (ANALOG_META[faceKey]) {
-          applyAnalogTint(custSvg, faceKey);
-        }
+      if (custSvg && DIGITAL_META[faceKey]) {
+        renderWatchInto(document.getElementById('custWatchFrame'), faceKey);
+      } else if (custSvg) {
+        applyAnalogTint(custSvg, faceKey);
         for (const el of custSvg.querySelectorAll('[data-text-key]')) {
           const k = el.getAttribute('data-text-key');
           el.textContent = state.texts[faceKey][k] || '';
@@ -1068,11 +901,12 @@
     const displayName = (ANALOG_META[faceKey] || DIGITAL_META[faceKey]).name.toUpperCase();
 
     const sweepBtn = document.getElementById('sweepToggleBtn');
-    if (sweepBtn) sweepBtn.hidden = faceKey !== SWEEP_FACE;
+    if (sweepBtn) sweepBtn.hidden = !SWEEP_FACES.includes(faceKey);
 
     const counter = document.getElementById('stageCounter');
     if (counter) {
-      counter.textContent = `0${clamped + 1} / 0${FACE_ORDER.length} — ${displayName}`;
+      const pad = (n) => String(n).padStart(2, '0');
+      counter.textContent = `${pad(clamped + 1)} / ${pad(FACE_ORDER.length)} — ${displayName}`;
     }
 
     for (const dot of document.querySelectorAll('.stage-dot')) {
@@ -1310,6 +1144,9 @@
       renderWatchInto(mf, mf.dataset.face);
     }
 
+    // Lettering is fitted by its width, which needs the fonts: draw the digital faces again once they're in
+    document.fonts?.ready.then(() => Object.keys(DIGITAL_META).forEach(refreshFaceInstances));
+
     // Hero face selector pills
     for (const pill of document.querySelectorAll('#heroWatchPills .hero-pill')) {
       pill.addEventListener('click', () => {
@@ -1327,7 +1164,7 @@
       openCustomizer(state.heroFace);
     });
 
-    // Sweep toggle (1Hz vs 6Hz), shown with 5Sports
+    // Sweep toggle (1Hz vs 6Hz), shown with the automatics
     const sweepBtn = document.getElementById('sweepToggleBtn');
     const sweepLbl = document.getElementById('sweepToggleLabel');
     sweepBtn?.addEventListener('click', () => {

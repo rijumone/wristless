@@ -11,8 +11,8 @@ import android.os.Bundle;
 import android.provider.Settings;
 
 /**
- * Asks for the exact-alarm permission as a World Time, Data Bank or Retro widget is added from the
- * launcher's widget list (it is those widgets' configuration activity). The widget is always added;
+ * Asks for the exact-alarm permission as a World Time, Data Bank, Retro or Retro Black widget is added from
+ * the launcher's widget list (it is those widgets' configuration activity). The widget is always added;
  * the dialog only offers the permission, and closes at once when it is already allowed or was just
  * declined on the face screen.
  */

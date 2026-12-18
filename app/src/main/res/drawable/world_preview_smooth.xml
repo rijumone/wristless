@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The painted watch, with mipmaps so that it stays smooth when shrunk to a small widget. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:filter="true"
+    android:gravity="fill"
+    android:mipMap="true"
+    android:src="@drawable/world_preview" />
