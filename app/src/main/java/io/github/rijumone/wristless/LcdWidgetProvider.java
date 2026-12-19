@@ -1,7 +1,6 @@
 package io.github.rijumone.wristless;
 
 import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
@@ -80,7 +79,7 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context context) {
-        context.getSystemService(AlarmManager.class).cancel(tickIntent(context, face()));
+        Alarms.cancel(context, tickIntent(context, face()));
     }
 
     @Override
@@ -123,7 +122,7 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
         if (alarms.canScheduleExactAlarms()) {
             ZonedDateTime shown = WorldFace.displayTime().truncatedTo(ChronoUnit.MINUTES);
             long next = shown.plusMinutes(1).toInstant().toEpochMilli() - LEAD_MS;
-            alarms.setExact(AlarmManager.RTC, next, tickIntent(context, face));
+            Alarms.exact(context, next, tickIntent(context, face));
         } else {
             ZoneId zone = ZoneId.systemDefault();
             LocalDate today = LocalDate.now(zone);
@@ -131,7 +130,7 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
             if ((face == Face.RETRO || face == Face.RETRO_BLACK) && LocalTime.now(zone).getHour() < 12) {
                 next = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
             }
-            alarms.setWindow(AlarmManager.RTC, next + 1_000, 60_000, tickIntent(context, face));
+            Alarms.inexact(context, next + 1_000, 60_000, tickIntent(context, face));
         }
     }
 
@@ -139,10 +138,8 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
         return "io.github.rijumone.wristless.action." + face.name() + "_TICK";
     }
 
-    private static PendingIntent tickIntent(Context context, Face face) {
-        Intent intent = new Intent(context, face.provider).setAction(tickAction(face));
-        return PendingIntent.getBroadcast(context, 1, intent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    private static Intent tickIntent(Context context, Face face) {
+        return new Intent(context, face.provider).setAction(tickAction(face));
     }
 
     /**
@@ -153,7 +150,7 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
     private static float[] sizeDp(Context context, Bundle options) {
         boolean landscape = context.getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_LANDSCAPE;
-        ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
+        ArrayList<SizeF> sizes = AnalogWidgetProvider.sizes(options);
         if (sizes != null && !sizes.isEmpty()) {
             SizeF best = sizes.get(0);
             for (SizeF size : sizes) {

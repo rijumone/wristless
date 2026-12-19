@@ -1,7 +1,5 @@
 package io.github.rijumone.wristless;
 
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -22,8 +20,6 @@ public class SportsWidgetProvider extends AnalogWidgetProvider {
     private static final String ACTION_GMT = "io.github.rijumone.wristless.action.GMT_TICK";
     /** 4 minutes is 1 degree of the GMT hand. */
     private static final long STEP_MS = 4 * 60_000;
-    /** Without the exact-alarm permission: the shortest window Android allows an inexact alarm. */
-    private static final long WINDOW_MS = 10 * 60_000;
 
     @Override
     Face face() {
@@ -32,18 +28,13 @@ public class SportsWidgetProvider extends AnalogWidgetProvider {
 
     @Override
     void scheduleTicks(Context context) {
-        AlarmManager alarms = context.getSystemService(AlarmManager.class);
         long next = (System.currentTimeMillis() / STEP_MS + 1) * STEP_MS;
-        if (alarms.canScheduleExactAlarms()) {
-            alarms.setExact(AlarmManager.RTC, next, gmtIntent(context));
-        } else {
-            alarms.setWindow(AlarmManager.RTC, next, WINDOW_MS, gmtIntent(context));
-        }
+        Alarms.next(context, next, gmtIntent(context));
     }
 
     @Override
     void cancelTicks(Context context) {
-        context.getSystemService(AlarmManager.class).cancel(gmtIntent(context));
+        Alarms.cancel(context, gmtIntent(context));
     }
 
     @Override
@@ -65,9 +56,7 @@ public class SportsWidgetProvider extends AnalogWidgetProvider {
         return true;
     }
 
-    private PendingIntent gmtIntent(Context context) {
-        Intent intent = new Intent(context, SportsWidgetProvider.class).setAction(ACTION_GMT);
-        return PendingIntent.getBroadcast(context, 1, intent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    private Intent gmtIntent(Context context) {
+        return new Intent(context, SportsWidgetProvider.class).setAction(ACTION_GMT);
     }
 }

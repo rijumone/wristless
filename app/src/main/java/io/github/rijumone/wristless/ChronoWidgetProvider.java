@@ -1,7 +1,5 @@
 package io.github.rijumone.wristless;
 
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -22,8 +20,6 @@ public class ChronoWidgetProvider extends AnalogWidgetProvider {
     private static final String ACTION_SUB24 = "io.github.rijumone.wristless.action.SUB24_TICK";
     /** 4 minutes is 1 degree of the 24-hour hand. */
     private static final long STEP_MS = 4 * 60_000;
-    /** Without the exact-alarm permission: the shortest window Android allows an inexact alarm. */
-    private static final long WINDOW_MS = 10 * 60_000;
 
     @Override
     Face face() {
@@ -32,18 +28,13 @@ public class ChronoWidgetProvider extends AnalogWidgetProvider {
 
     @Override
     void scheduleTicks(Context context) {
-        AlarmManager alarms = context.getSystemService(AlarmManager.class);
         long next = (System.currentTimeMillis() / STEP_MS + 1) * STEP_MS;
-        if (alarms.canScheduleExactAlarms()) {
-            alarms.setExact(AlarmManager.RTC, next, tickIntent(context));
-        } else {
-            alarms.setWindow(AlarmManager.RTC, next, WINDOW_MS, tickIntent(context));
-        }
+        Alarms.next(context, next, tickIntent(context));
     }
 
     @Override
     void cancelTicks(Context context) {
-        context.getSystemService(AlarmManager.class).cancel(tickIntent(context));
+        Alarms.cancel(context, tickIntent(context));
     }
 
     @Override
@@ -65,9 +56,7 @@ public class ChronoWidgetProvider extends AnalogWidgetProvider {
         return true;
     }
 
-    private PendingIntent tickIntent(Context context) {
-        Intent intent = new Intent(context, ChronoWidgetProvider.class).setAction(ACTION_SUB24);
-        return PendingIntent.getBroadcast(context, 2, intent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    private Intent tickIntent(Context context) {
+        return new Intent(context, ChronoWidgetProvider.class).setAction(ACTION_SUB24);
     }
 }

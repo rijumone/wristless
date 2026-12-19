@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
 import android.widget.RemoteViews;
@@ -100,7 +101,7 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
 
     private static void update(Context context, AppWidgetManager manager, int id, Face face) {
         Bundle options = manager.getAppWidgetOptions(id);
-        ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
+        ArrayList<SizeF> sizes = sizes(options);
         if (face.aspect > 1f && sizes != null && sizes.size() > 1 && sizes.size() <= MAX_SIZES) {
             // A tall face that fits one orientation would be cut off in the other: send one for each
             // size, and the launcher shows the one that fits.
@@ -120,6 +121,18 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
         return views;
     }
 
+    /**
+     * The sizes the launcher reports for the widget, or null. The typed getter is new in Android 13;
+     * Android 12 has only the old one, so calling the new one there would crash the widget.
+     */
+    @SuppressWarnings("deprecation")
+    static ArrayList<SizeF> sizes(Bundle options) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
+        }
+        return options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+    }
+
     /** The size of a round or square dial, which fills the smaller side of the widget. */
     static float dialSizeDp(Bundle options) {
         return dialWidthDp(options, 1f);
@@ -130,7 +143,7 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
      * the launcher reports.
      */
     static float dialWidthDp(Bundle options, float aspect) {
-        ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class);
+        ArrayList<SizeF> sizes = sizes(options);
         if (sizes != null && !sizes.isEmpty()) {
             SizeF size = sizes.get(0);
             return Math.min(size.getWidth(), size.getHeight() / aspect);

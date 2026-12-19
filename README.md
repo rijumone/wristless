@@ -206,6 +206,10 @@ LCD's back plate as on a real one.
 - Exact alarms need the *Alarms & reminders* permission, which Android 14 doesn't give new installs.
   The face screen asks for it. Without it, the time is a `TextClock` in the phone's condensed font;
   seconds, dial and date still work, and the date is redrawn after midnight.
+- Android cancels exact alarms without telling the app when the permission is turned off later, so
+  each one comes with an inexact backup a few minutes after it, which the next tick pushes back
+  (`Alarms.java`). It never fires while the ticks run; if they stop, the face switches to the
+  `TextClock` within about a quarter of an hour. 5 Sports' GMT hand and Chrono's 24-hour hand use the same.
 
 ### Data Bank
 

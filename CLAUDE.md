@@ -30,6 +30,10 @@ the in-app preview doesn't go through the launcher, so it misses launcher-only f
   `adb shell appops set --uid io.github.rijumone.wristless SCHEDULE_EXACT_ALARM deny` (the Settings
   toggle sets the uid mode, which overrides the package mode); restore with `allow`. Android 13 grants
   it at install; Android 14+ denies it, so a fresh install there is the real first-run case.
+  Turning it off with widgets in place: their backup alarm switches them to the fallback within
+  about 15 minutes (`Alarms.java`).
+- minSdk is 31: guard every newer API with a `Build.VERSION.SDK_INT` check (lint's NewApi errors must
+  stay at zero). An Android 12 emulator is the way to catch what slips through.
 - The launcher's pin dialog shows the static `previewLayout`, so it shows LCD digits whatever the
   permission state. Judge from the widget on the home screen.
 - Stock Launcher3 crashes ("Can't find space to add the item") and drops the widgets if several pin
