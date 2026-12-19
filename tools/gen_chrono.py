@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the vector drawables for the "Chrono" face.
 
-A quartz chronograph in rose gold: a round case with short lugs, a crown at 3 between two pushers, a dark
+A quartz chronograph in rose gold: a round case without lugs, a crown at 3 between two pushers, a dark
 60-minute bezel with rose numerals, a cream sunray dial with a minute track of small open boxes, faceted
 rose indices with white stripes, and three subdials with rose rings and concentric grooves: a 24-hour dial
 at 3, whose hand shows the time of day, and the chronograph's 60-second dial at 6 and minute counter at 10,
@@ -11,7 +11,7 @@ inlays and broad tails; the seconds hand is a rose needle with a long counterwei
 
 Everything is measured from a reference photo in its pixels, relative to the hands' pivot (y down), after
 turning the photo upright, and drawn at K units to a pixel round (200, 200), as on the other analog faces.
-The bezel fills their 400 units; the crown, pushers and lugs stand out beyond it, so the drawables show a
+The bezel fills their 400 units; the crown and pushers stand out beyond it, so the drawables show a
 wider square, VIEW units across, round the same centre. ChronoFace.java and the website use the same square.
 
 The dial is split into colour layers and the hands into colour parts (see dialkit.py). The upper text,
@@ -268,20 +268,6 @@ class SquareDigits(StrokeDigits):
 
 # --- The case, crown and pushers -------------------------------------------------------------------------
 
-def lugs(L):
-    """Short lugs at 1, 5, 7 and 11, cut off where the strap would start, each with a polished top."""
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            def p(pts):
-                return poly([(sx * x, sy * y) for x, y in pts])
-            L.path("case", p([(184, 290), (186.5, 387), (259, 387), (263, 345), (272, 290)]), shade(ROSE, 0.5))
-            L.path("case", p([(188, 290), (190.5, 383), (255, 383), (258.5, 345), (266, 290)]), shade(ROSE, 0.8 if sy < 0 else 0.68))
-            # A polished band down the middle, and a bevel along the outer side.
-            L.path("case", p([(206, 290), (208, 383), (231, 383), (233, 290)]), shade(ROSE, 1.0 if sy < 0 else 0.88))
-            L.path("case", p([(247, 290), (249.5, 383), (255, 383), (258.5, 345), (266, 290)]), shade(ROSE, 0.6 if sy < 0 else 0.52))
-            L.path("case", p([(186.5, 383), (186.5, 387), (259, 387), (259, 383)]), shade(ROSE, 0.42))
-
-
 def pusher(L, deg):
     """A pusher on its stem, along the radius at deg: a ribbed cylinder seen from above."""
     def at(*pts):
@@ -320,7 +306,6 @@ def crown(L):
 
 def case(L):
     L.stage = L.CASE
-    lugs(L)
     for deg in (60, 120):
         pusher(L, deg)
     crown(L)
