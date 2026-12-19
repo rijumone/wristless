@@ -4,7 +4,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DATA = window.WRISTLESS_SVG_DATA || { analog: {}, digital: {} };
 
-  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono'];
+  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retro', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono'];
 
   // The faces with an automatic's sweep, as in the app
   const SWEEP_FACES = ['sports', 'reef'];
@@ -202,6 +202,19 @@
         { key: 'left', label: 'Above display, left', defaultVal: 'MULTI LINGUAL' },
         { key: 'right', label: 'Above display, large', defaultVal: 'DATA BANK' },
         { key: 'battery', label: 'Below the display', defaultVal: '10 YEAR BATTERY' },
+      ],
+    },
+    retro: {
+      name: 'Retro',
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'alarm', label: 'Beside the upper text', defaultVal: 'ALARM CHRONO' },
+        { key: 'band', label: 'Blue band', defaultVal: 'ELECTRO LUMINESCENCE' },
+        { key: 'illum', label: 'Below the display, red', defaultVal: 'ILLUMINATOR' },
+        { key: 'wr', label: 'Bottom of the dial', defaultVal: 'WATER RESIST' },
+        { key: 'light', label: 'Left side, upper', defaultVal: 'LIGHT' },
+        { key: 'mode', label: 'Left side, lower', defaultVal: 'MODE' },
+        { key: 'start', label: 'Right side', defaultVal: 'START/STOP' },
       ],
     },
     retroblack: {
@@ -585,7 +598,8 @@
   }
 
   // World Time, Data Bank and Retro Black: a painted watch with the print and the live LCD drawn over it, from the
-  // same measurements as the app (tools/gen_world.py, tools/gen_databank.py, tools/gen_retroblack.py).
+  // same measurements as the app (tools/gen_world.py, tools/gen_databank.py, tools/gen_retroblack.py). Retro is
+  // drawn the same way over its vector face (tools/gen_retro.py).
   const textMeter = document.createElement('canvas').getContext('2d');
 
   // A line of print centred on (p.x, p.y), drawn as in LcdFace.drawPrint. over: another offset, line width
@@ -617,10 +631,93 @@
     return el;
   }
 
+  // Width of each letter at a font size, in the font's own spacing
+  function advance(font, size, ch) {
+    textMeter.font = `${size * 10}px ${font}`;
+    return textMeter.measureText(ch).width / 10;
+  }
+
+  const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+
+  // Retro's band: the first letter of each word large, the rest small, words run together with a hair of space,
+  // squeezed to fit and slanted (RetroFace.drawBandText)
+  function bandText(p, band, text) {
+    const words = text.toUpperCase().trim().split(/\s+/).filter(Boolean);
+    const g = createSvgEl('g', { fill: p.fill });
+    if (!words.length) return g;
+    const track = p.tracking / p.squeeze;
+    const letters = [];
+    let raw = 0;
+    let gaps = 0;
+    words.forEach((word, w) => {
+      if (w) gaps += band.gap;
+      [...word].forEach((ch, i) => {
+        const size = i ? band.smallSize : p.size;
+        letters.push([ch, size, raw + (letters.length ? track : 0), w]);
+        raw += (letters.length > 1 ? track : 0) + advance(p.font, size, ch);
+      });
+    });
+    let scale = p.squeeze;
+    let width = raw * scale + gaps;
+    if (width > p.maxW) {
+      scale *= p.maxW / width;
+      width = p.maxW;
+    }
+    g.setAttribute('transform', `translate(${(p.x - width / 2).toFixed(2)} ${band.baseline}) matrix(1 0 ${-p.slant} 1 0 0)`);
+    let html = '';
+    letters.forEach(([ch, size, at, w]) => {
+      const x = at * scale + w * band.gap;
+      html += `<text font-family="${p.font}" font-size="${size}" transform="translate(${x.toFixed(2)} 0) scale(${scale.toFixed(4)} 1)">${ESCAPES[ch] || ch}</text>`;
+    });
+    g.innerHTML = html;
+    return g;
+  }
+
+  // Retro's red line between arrowheads, centred by its ink at half the cap height (RetroFace.drawWithArrows)
+  function arrowText(p, arrows, text) {
+    const g = createSvgEl('g', { fill: p.fill });
+    if (!text.trim()) return g;
+    // Letter by letter, as the face's text isn't kerned (renderRetroWatch): the ink runs from the first letter's left to the last one's right
+    const letters = [...text];
+    const n = letters.length;
+    const track = p.tracking / p.squeeze;
+    const before = letters.slice(0, -1).reduce((sum, ch) => sum + advance(p.font, p.size, ch), 0) + track * (n - 1);
+    textMeter.font = `${p.size * 100}px ${p.font}`;
+    const [first, last] = [textMeter.measureText(letters[0]), textMeter.measureText(letters[n - 1])];
+    const raw = before + last.width / 100;
+    const squeeze = raw * p.squeeze > p.maxW ? p.maxW / raw : p.squeeze;
+    const lean = (p.slant * p.cap) / 2;
+    const left = (-first.actualBoundingBoxLeft / 100) * squeeze + lean;
+    const right = (before + last.actualBoundingBoxRight / 100) * squeeze + lean;
+    const x = p.x - (left + right) / 2;
+    const el = createSvgEl('text', {
+      'font-family': p.font,
+      'font-size': p.size,
+      transform: `translate(${x.toFixed(2)} ${p.y + p.cap / 2}) matrix(${squeeze.toFixed(4)} 0 ${-p.slant} 1 0 0)`,
+    });
+    if (track) el.setAttribute('letter-spacing', track);
+    el.textContent = text;
+    const half = (right - left) / 2;
+    const gap = arrows.gapCap * p.cap;
+    const [lb, rb, h, y] = [p.x - half - gap, p.x + half + gap, arrows.h / 2, p.y];
+    const tri = (base, tip) => `M${tip.toFixed(2)},${y}L${base.toFixed(2)},${y - h}L${base.toFixed(2)},${y + h}Z`;
+    g.appendChild(el);
+    g.appendChild(createSvgEl('path', { d: tri(lb, lb - arrows.w) + tri(rb, rb + arrows.w) }));
+    return g;
+  }
+
   function addLabels(svg, d, faceKey) {
     for (const p of d.labels) {
       const text = state.texts[faceKey][p.key];
       if (!text) continue;
+      if (p.style === 'band') {
+        svg.appendChild(bandText(p, d.band, text));
+        continue;
+      }
+      if (p.style === 'arrows') {
+        svg.appendChild(arrowText(p, d.arrows, text));
+        continue;
+      }
       for (const over of p.raised ? d.emboss : []) svg.appendChild(printText(p, text, p.y, over));
       svg.appendChild(printText(p, text));
     }
@@ -656,7 +753,13 @@
     const d = DATA.digital[faceKey];
     const svg = createSvgEl('svg', { viewBox: d.viewBox, 'data-watch-face': faceKey, role: 'img', 'aria-label': label });
     const [x, y, width, height] = d.viewBox.split(' ');
-    svg.appendChild(createSvgEl('image', { href: d.image, x, y, width, height, preserveAspectRatio: 'none' }));
+    if (d.art) {
+      const art = createSvgEl('g', {});
+      art.innerHTML = d.art;
+      svg.appendChild(art);
+    } else {
+      svg.appendChild(createSvgEl('image', { href: d.image, x, y, width, height, preserveAspectRatio: 'none' }));
+    }
     for (const role of roles) svg.appendChild(createSvgEl('g', { 'data-role': role, fill: d.ink }));
     addLabels(svg, d, faceKey);
     return svg;
@@ -716,6 +819,15 @@
     container.appendChild(svg);
   }
 
+  function renderRetroWatch(container) {
+    if (!DATA.digital.retro) return;
+    const svg = startDigitalWatch('retro', 'Retro live digital watch face', ['day', 'date', 'pm', 'time', 'sec']);
+    svg.style.fontKerning = 'none'; // as tools/gen_retro.py measured the print
+    ownIds(svg);
+    container.innerHTML = '';
+    container.appendChild(svg);
+  }
+
   function renderRetroBlackWatch(container) {
     if (!DATA.digital.retroblack) return;
     const svg = startDigitalWatch('retroblack', 'Retro Black live digital watch face', ['day', 'date', 'pm', 'time', 'sec']);
@@ -739,6 +851,7 @@
     if (!container) return;
     if (faceKey === 'world') renderWorldWatch(container);
     else if (faceKey === 'databank') renderDataBankWatch(container);
+    else if (faceKey === 'retro') renderRetroWatch(container);
     else if (faceKey === 'retroblack') renderRetroBlackWatch(container);
     else renderAnalogWatch(container, faceKey);
     updateSingleWatchTime(container.querySelector('svg'));
@@ -823,6 +936,14 @@
         setLcd(svg, 'pm', String(pm), d, () => (pm ? printText({ ...d.pm, fill: d.ink }, 'PM').outerHTML : ''), false);
         setLcd(svg, 'day', day, d, () => lcdText('DialLCD', day, d.day), false);
         setLcd(svg, 'date', date, d, () => lcdText('DialLCDBold', date, d.date) + lcdRects([d.date.dash]), false);
+      } else if (faceKey === 'retro') {
+        const [day2, dom] = [DAYS_2[now.getDay()], pad(now.getDate())];
+        const colon = d.colon.y.map((y) => `<circle cx="${d.colon.x}" cy="${y}" r="${d.colon.r}"/>`).join('');
+        setLcd(svg, 'day', day2, d, () => lcdText('DialLCDClassicSmall', day2, d.day), false);
+        setLcd(svg, 'date', dom, d, () => lcdText('DialLCDClassicSmall', dom, d.date), false);
+        setLcd(svg, 'pm', String(pm), d, () => (pm ? printText({ ...d.pm, fill: d.ink }, 'PM').outerHTML : ''), false);
+        setLcd(svg, 'time', hm, d, () => lcdText('DialLCDClassic', hm, d.time) + colon, false);
+        setLcd(svg, 'sec', secStr, d, () => lcdText('DialLCDClassic', secStr, d.sec), false);
       } else if (faceKey === 'retroblack') {
         const [day2, dom] = [DAYS_2[now.getDay()], pad(now.getDate())];
         setLcd(svg, 'day', day2, d, () => negativeLcd(d, d.day.edge, lcdText('DialLCDNegativeSmall', day2, d.day)));

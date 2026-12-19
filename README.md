@@ -317,7 +317,8 @@ python3 tools/gen_world.py
 `RetroBlackGeometry.java`), measured in the pixels of a 605 px wide reference photo. The outlines are halves mirrored
 about the middle, so the watch is seen square-on although the photo isn't. It accepts `--png FILE`.
 
-`tools/gen_retro.py` does the same for Retro (`res/drawable/retro_*.xml` and `RetroGeometry.java`),
+`tools/gen_retro.py` does the same for Retro (`res/drawable/retro_*.xml` and `RetroGeometry.java`), and also
+writes the face's line in `docs/watches-data.js` (the static face as SVG, with the places of its print and LCD),
 measured in the pixels of a 679 px reference photo. The case, bevel, dial and border lines are
 concentric outlines whose corners are fitted to the photo, from a straight chamfer to a rounded
 one. The squeeze of each line of print is worked out so the default text is as wide as on the photo.

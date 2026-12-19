@@ -23,6 +23,11 @@
   font-display: swap;
 }
 @font-face {
+  font-family: 'DialLCDClassic';
+  src: url('./assets/fonts/dial_lcd_classic.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
   font-family: 'DialLCDClassicSmall';
   src: url('./assets/fonts/dial_lcd_classic_small.ttf') format('truetype');
   font-display: swap;
@@ -612,7 +617,7 @@ button {
 @media only screen and (min-width: 1025px) {
   .deck-runway {
     position: relative;
-    height: 1200vh;
+    height: 1300vh;
   }
 
   .deck-sticky {

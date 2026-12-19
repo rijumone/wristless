@@ -18,6 +18,8 @@ Outputs (paths relative to the repo root):
                                      gen_world.py for how the wheel works)
   res/drawable/retro_preview.xml     the widget picker's preview
   java/.../RetroGeometry.java        positions shared with RetroFace.java
+  docs/watches-data.js               the website's copy: the static face as SVG and the places of
+                                     the print and the LCD, which docs/app.js draws over it
 
 Requires fontTools. Run from the repo root (pass --svg FILE to also write a preview SVG):
 
@@ -34,11 +36,13 @@ from fontTools.pens.transformPen import TransformPen
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_world as gw  # noqa: E402
+from dialkit import write_web_face  # noqa: E402
 from gen_world import Drawable, Glyphs, Grad, Shape, circle, f, poly, rrect  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAIN = os.path.join(HERE, "..", "app", "src", "main")
 DRAWABLE = os.path.join(MAIN, "res", "drawable")
+DOCS = os.path.join(HERE, "..", "docs")
 JAVA = os.path.join(MAIN, "java", "io", "github", "rijumone", "wristless")
 FONTS = os.path.join(MAIN, "res", "font")
 FONT_FILES = {
@@ -551,6 +555,54 @@ def java(wheel_size):
     return "\n".join(lines)
 
 
+# Font -> its name in docs/styles.css.
+WEB_FONTS = {"bold": "ArchivoExpandedBold", "semibold": "ArchivoSemibold"}
+
+
+def web():
+    """The website's copy of the face, drawn as RetroFace draws it (docs/app.js).
+
+    Tracking is in reference px at the label's own squeeze, as docs/app.js's printText takes it
+    (RetroFace's letter spacing is squeezed with the letters). maxW is the width RetroFace fits the
+    text to (98% of the room)."""
+    d = face()
+    defs, body = d.svg_body()
+    art = ("<defs>" + "".join(defs) + "</defs>" + "".join(body)).replace(f'g{id(d)}_', "retroG")
+    art = art.replace(' fill-opacity="1.000"', "").replace(' stroke-opacity="1.000"', "")
+
+    def size(font, cap):
+        g = glyphs(font)
+        return round(cap * g.font["head"].unitsPerEm / g.cap, 3)
+
+    colours = {"print": PRINT, "gold": GOLD, "band": BAND_TEXT, "red": RED}
+    styles = {"band": "band", "red": "arrows"}
+    labels = []
+    for name, style, font, default, cx, cy, cap, ink_w, max_w, tracking, skew, deg in LABELS:
+        sq = SQUEEZE[name]
+        lbl = {"key": name.lower(), "font": WEB_FONTS[font], "x": cx, "y": cy, "cap": cap, "size": size(font, cap),
+               "maxW": round(max_w * 0.98, 2), "squeeze": sq, "slant": skew, "tracking": round(tracking * sq, 3),
+               "fill": "#" + colours[style][3:], "deg": deg}
+        if style in styles:
+            lbl["style"] = styles[style]
+        labels.append(lbl)
+    l, t, r, b = SEC_BOX
+    pm_sq = pm_squeeze()
+    return {
+        "viewBox": " ".join(f(v) for v in FACE_BOX), "art": art, "ink": "#" + LCD_INK[3:], "shadow": [],
+        "labels": labels,
+        "band": {"small": BAND_SMALL, "smallSize": size("bold", BAND_SMALL), "baseline": BAND_BASELINE,
+                 "gap": BAND_WORD_GAP},
+        "arrows": {"w": ARROW_W, "h": ARROW_H, "gapCap": ARROW_GAP_CAP},
+        "time": {"x": TIME_X, "top": TIME_TOP, "bottom": TIME_BOTTOM, "squeeze": round(TIME_SQUEEZE, 4)},
+        "colon": {"x": COLON[0], "y": COLON[1:3], "r": COLON[3]},
+        "sec": {"x": (l, l + SEC_DIGIT_PITCH), "top": t, "bottom": b, "squeeze": round(SEC_SQUEEZE, 4)},
+        "day": {"x": DAY_X, "top": DAY_TOP, "bottom": DAY_BOTTOM, "squeeze": round(DAY_SQUEEZE, 4)},
+        "date": {"x": DATE_X, "top": DATE_TOP, "bottom": DATE_BOTTOM, "squeeze": round(DATE_SQUEEZE, 4)},
+        "pm": {"font": WEB_FONTS["semibold"], "x": PM_CX, "y": PM_CY, "cap": PM_CAP, "size": size("semibold", PM_CAP),
+               "squeeze": pm_sq, "tracking": round(0.4 * pm_sq, 3)},
+    }
+
+
 def write(path, s):
     with open(path, "w") as fh:
         fh.write(s.replace("tools/gen_world.py", TOOL))
@@ -568,6 +620,7 @@ def main():
     write(os.path.join(JAVA, "RetroGeometry.java"), java(wheel_size))
     pv = preview()
     write(os.path.join(DRAWABLE, "retro_preview.xml"), pv.xml())
+    write_web_face(os.path.join(DOCS, "watches-data.js"), "retro", web(), kind="digital")
 
     if "--svg" in sys.argv:
         x0, y0, w, h = FACE_BOX

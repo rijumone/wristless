@@ -22,7 +22,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://wristless.riju.tech/">
   <meta property="og:title" content="Wristless — Watch Faces for Your Android Home Screen">
-  <meta property="og:description" content="Twelve analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta property="og:description" content="Thirteen analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
   <meta property="og:image" content="https://wristless.riju.tech/assets/og.png">
   <meta property="og:image:secure_url" content="https://wristless.riju.tech/assets/og.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +33,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Wristless — Watch Faces for Your Android Home Screen">
-  <meta name="twitter:description" content="Twelve analog and digital watch faces as live Android 12+ home-screen widgets. Zero ads, zero tracking.">
+  <meta name="twitter:description" content="Thirteen analog and digital watch faces as live Android 12+ home-screen widgets. Zero ads, zero tracking.">
   <meta name="twitter:image" content="https://wristless.riju.tech/assets/og.png">
   <meta name="twitter:image:alt" content="Wristless — Diver, World Time, and 5 Sports live Android home-screen watch widgets">
 
@@ -99,6 +99,7 @@
             <button type="button" class="hero-pill" data-face="octagon" role="tab" aria-selected="false">Octagon</button>
             <button type="button" class="hero-pill" data-face="sports" role="tab" aria-selected="false">5 Sports</button>
             <button type="button" class="hero-pill" data-face="databank" role="tab" aria-selected="false">Data Bank</button>
+            <button type="button" class="hero-pill" data-face="retro" role="tab" aria-selected="false">Retro</button>
             <button type="button" class="hero-pill" data-face="retroblack" role="tab" aria-selected="false">Retro Black</button>
             <button type="button" class="hero-pill" data-face="roman" role="tab" aria-selected="false">Roman</button>
             <button type="button" class="hero-pill" data-face="solar" role="tab" aria-selected="false">Solar</button>
@@ -116,11 +117,11 @@
           </div>
           <h2 class="heading-1">Real watch craft.<br>On your phone.</h2>
           <p class="hero-lead">
-            Twelve analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
+            Thirteen analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
           </p>
           <div class="hero-actions">
             <a href="#faces" class="cta-outline cta-outline--accent">
-              <span>Explore 12 Faces</span>
+              <span>Explore 13 Faces</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4v12l-5.5-5.5-1.42 1.42L12 19.84l7.92-7.92-1.42-1.42L13 16V4z"/></svg>
             </a>
             <button type="button" class="cta-outline" id="heroCustomizeBtn">
@@ -143,7 +144,7 @@
           <!-- Left Stage: Live Watch + Interactive Controls (Desktop) -->
           <div class="deck-stage-left">
             <div class="stage-top-bar">
-              <span class="stage-counter" id="stageCounter">01 / 12 — DIVER</span>
+              <span class="stage-counter" id="stageCounter">01 / 13 — DIVER</span>
               <button type="button" class="stage-sweep-toggle is-sweep" id="sweepToggleBtn" aria-pressed="true" title="Toggle between a 1Hz tick and a 6Hz automatic sweep" hidden>
                 <span id="sweepToggleLabel">Smooth seconds: on</span>
               </button>
@@ -162,13 +163,14 @@
                 <button type="button" class="stage-dot" data-index="2" data-color="yellow" aria-label="Octagon"></button>
                 <button type="button" class="stage-dot" data-index="3" data-color="ice" aria-label="5 Sports"></button>
                 <button type="button" class="stage-dot" data-index="4" data-color="blue" aria-label="Data Bank"></button>
-                <button type="button" class="stage-dot" data-index="5" data-color="ice" aria-label="Retro Black"></button>
-                <button type="button" class="stage-dot" data-index="6" data-color="red" aria-label="Roman"></button>
-                <button type="button" class="stage-dot" data-index="7" data-color="yellow" aria-label="Solar"></button>
-                <button type="button" class="stage-dot" data-index="8" data-color="ice" aria-label="Duo"></button>
-                <button type="button" class="stage-dot" data-index="9" data-color="blue" aria-label="Moon"></button>
-                <button type="button" class="stage-dot" data-index="10" data-color="red" aria-label="Reef"></button>
-                <button type="button" class="stage-dot" data-index="11" data-color="yellow" aria-label="Chrono"></button>
+                <button type="button" class="stage-dot" data-index="5" data-color="red" aria-label="Retro"></button>
+                <button type="button" class="stage-dot" data-index="6" data-color="ice" aria-label="Retro Black"></button>
+                <button type="button" class="stage-dot" data-index="7" data-color="red" aria-label="Roman"></button>
+                <button type="button" class="stage-dot" data-index="8" data-color="yellow" aria-label="Solar"></button>
+                <button type="button" class="stage-dot" data-index="9" data-color="ice" aria-label="Duo"></button>
+                <button type="button" class="stage-dot" data-index="10" data-color="blue" aria-label="Moon"></button>
+                <button type="button" class="stage-dot" data-index="11" data-color="red" aria-label="Reef"></button>
+                <button type="button" class="stage-dot" data-index="12" data-color="yellow" aria-label="Chrono"></button>
               </div>
               <div class="stage-nav-arrows">
                 <button type="button" class="stage-arrow-btn" id="prevFaceBtn" aria-label="Previous watch face">
@@ -363,16 +365,52 @@
               </div>
             </article>
 
-            <!-- Card 5: Retro Black -->
-            <article class="cards-item theme-dark" data-index="5" data-face="retroblack" data-color="ice" id="card-retroblack">
+            <!-- Card 5: Retro -->
+            <article class="cards-item theme-light" data-index="5" data-face="retro" data-color="red" id="card-retro">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="5" aria-label="Show Retro Black face">
+                <button type="button" class="card-tab-trigger" data-jump="5" aria-label="Show Retro face">
                   <span class="card-tab-num">06</span>
+                  <span class="card-tab-label">Retro</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">06 · Classic Digital</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="retro" aria-label="Edit Retro printed text" title="Edit Retro text">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Retro</h3>
+                  <p class="cards-item-subtitle">Dark digits on a light LCD</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="retro"></div></div>
+                  <p class="cards-item-desc">
+                    Chamfered octagonal steel case with polished end faces, three pushers and a dark grey bevel, around a black dial with a blue border line, a blue arrow band, and gold and red print. A light LCD shows the day in two letters, the date, PM in the afternoon, and the time with live seconds.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>Light LCD</span>
+                    <span>8 editable text lines</span>
+                    <span>Live seconds</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="retro">
+                      <span>Edit Printed Text</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 6: Retro Black -->
+            <article class="cards-item theme-dark" data-index="6" data-face="retroblack" data-color="ice" id="card-retroblack">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="6" aria-label="Show Retro Black face">
+                  <span class="card-tab-num">07</span>
                   <span class="card-tab-label">Retro Black</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">06 · Digital Chronograph</span>
+                    <span class="cards-item-badge">07 · Digital Chronograph</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="retroblack" aria-label="Edit Retro Black printed text" title="Edit Retro Black text">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
                     </button>
@@ -399,16 +437,16 @@
               </div>
             </article>
 
-            <!-- Card 6: Roman -->
-            <article class="cards-item theme-light" data-index="6" data-face="roman" data-color="red" id="card-roman">
+            <!-- Card 7: Roman -->
+            <article class="cards-item theme-light" data-index="7" data-face="roman" data-color="red" id="card-roman">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="6" aria-label="Show Roman face">
-                  <span class="card-tab-num">07</span>
+                <button type="button" class="card-tab-trigger" data-jump="7" aria-label="Show Roman face">
+                  <span class="card-tab-num">08</span>
                   <span class="card-tab-label">Roman</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">07 · Rectangular Dress</span>
+                    <span class="cards-item-badge">08 · Rectangular Dress</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="roman" aria-label="Customize Roman colours and dial text" title="Customize Roman">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
                     </button>
@@ -435,16 +473,16 @@
               </div>
             </article>
 
-            <!-- Card 7: Solar -->
-            <article class="cards-item theme-dark" data-index="7" data-face="solar" data-color="yellow" id="card-solar">
+            <!-- Card 8: Solar -->
+            <article class="cards-item theme-dark" data-index="8" data-face="solar" data-color="yellow" id="card-solar">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="7" aria-label="Show Solar face">
-                  <span class="card-tab-num">08</span>
+                <button type="button" class="card-tab-trigger" data-jump="8" aria-label="Show Solar face">
+                  <span class="card-tab-num">09</span>
                   <span class="card-tab-label">Solar</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">08 · Analog-Digital</span>
+                    <span class="cards-item-badge">09 · Analog-Digital</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="solar" aria-label="Customize Solar colours and dial text" title="Customize Solar">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
                     </button>
@@ -471,16 +509,16 @@
               </div>
             </article>
 
-            <!-- Card 8: Duo -->
-            <article class="cards-item theme-dark" data-index="8" data-face="duo" data-color="ice" id="card-duo">
+            <!-- Card 9: Duo -->
+            <article class="cards-item theme-dark" data-index="9" data-face="duo" data-color="ice" id="card-duo">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="8" aria-label="Show Duo face">
-                  <span class="card-tab-num">09</span>
+                <button type="button" class="card-tab-trigger" data-jump="9" aria-label="Show Duo face">
+                  <span class="card-tab-num">10</span>
                   <span class="card-tab-label">Duo</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">09 · Analog + Date LCD</span>
+                    <span class="cards-item-badge">10 · Analog + Date LCD</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="duo" aria-label="Customize Duo colours and dial text" title="Customize Duo">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
                     </button>
@@ -507,16 +545,16 @@
               </div>
             </article>
 
-            <!-- Card 9: Moon -->
-            <article class="cards-item theme-light" data-index="9" data-face="moon" data-color="blue" id="card-moon">
+            <!-- Card 10: Moon -->
+            <article class="cards-item theme-light" data-index="10" data-face="moon" data-color="blue" id="card-moon">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="9" aria-label="Show Moon face">
-                  <span class="card-tab-num">10</span>
+                <button type="button" class="card-tab-trigger" data-jump="10" aria-label="Show Moon face">
+                  <span class="card-tab-num">11</span>
                   <span class="card-tab-label">Moon</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">10 · Moonphase</span>
+                    <span class="cards-item-badge">11 · Moonphase</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="moon" aria-label="Customize Moon colours and dial text" title="Customize Moon">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
                     </button>
@@ -543,16 +581,16 @@
               </div>
             </article>
 
-            <!-- Card 9: Reef -->
-            <article class="cards-item theme-light" data-index="10" data-face="reef" data-color="red" id="card-reef">
+            <!-- Card 11: Reef -->
+            <article class="cards-item theme-light" data-index="11" data-face="reef" data-color="red" id="card-reef">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="10" aria-label="Show Reef face">
-                  <span class="card-tab-num">11</span>
+                <button type="button" class="card-tab-trigger" data-jump="11" aria-label="Show Reef face">
+                  <span class="card-tab-num">12</span>
                   <span class="card-tab-label">Reef</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">11 · Automatic Diver</span>
+                    <span class="cards-item-badge">12 · Automatic Diver</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="reef" aria-label="Customize Reef colours and dial text" title="Customize Reef">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
                     </button>
@@ -580,15 +618,15 @@
             </article>
 
             <!-- Card 12: Chrono -->
-            <article class="cards-item theme-dark" data-index="11" data-face="chrono" data-color="yellow" id="card-chrono">
+            <article class="cards-item theme-dark" data-index="12" data-face="chrono" data-color="yellow" id="card-chrono">
               <div class="cards-item-surface has-grain">
-                <button type="button" class="card-tab-trigger" data-jump="11" aria-label="Show Chrono face">
-                  <span class="card-tab-num">12</span>
+                <button type="button" class="card-tab-trigger" data-jump="12" aria-label="Show Chrono face">
+                  <span class="card-tab-num">13</span>
                   <span class="card-tab-label">Chrono</span>
                 </button>
                 <div class="cards-item-inner">
                   <div class="cards-item-meta">
-                    <span class="cards-item-badge">12 · Quartz Chronograph</span>
+                    <span class="cards-item-badge">13 · Quartz Chronograph</span>
                     <button type="button" class="cards-item-round-btn js-open-customizer" data-face="chrono" aria-label="Customize Chrono colours and dial text" title="Customize Chrono">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
                     </button>
@@ -625,6 +663,7 @@
         <button type="button" class="cards-mobile-nav__item" data-target="card-octagon" data-color="yellow" aria-label="Octagon"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-sports" data-color="ice" aria-label="5 Sports"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-databank" data-color="blue" aria-label="Data Bank"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-retro" data-color="red" aria-label="Retro"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-retroblack" data-color="ice" aria-label="Retro Black"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-roman" data-color="red" aria-label="Roman"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-solar" data-color="yellow" aria-label="Solar"></button>
