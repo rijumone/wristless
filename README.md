@@ -401,3 +401,6 @@ Requirements: JDK 17, Android SDK with platform 36.
 echo "sdk.dir=/path/to/Android/sdk" > local.properties
 ./gradlew :app:assembleDebug
 ```
+
+`tools/regress.py` runs the regression checks: the build and lint, the generators, the website, and
+the app and its widgets on connected devices (`python3 tools/regress.py --help`).

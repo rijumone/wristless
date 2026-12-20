@@ -23,8 +23,16 @@ missing resource.
 
 ## Testing
 
-There are no automated tests. Check a change by adding the widget to a real launcher's home screen;
-the in-app preview doesn't go through the launcher, so it misses launcher-only failures.
+Run `python3 tools/regress.py all` before a release, with the test devices connected over adb. It
+builds, lints, reruns the generators, checks the website in headless Firefox, then installs the
+release APK on every device and checks the app's pages and the widgets on the home screen; results
+and screenshots go to `build/regress/`. `--pin` adds a widget for each face a device lacks (one at a
+time, as below). Machine paths and the private/banned word lists live in the untracked
+`tools/regress.local.json` (format in the script's docstring). The generators and the device checks
+use `.venv` (`python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`).
+
+The script can't judge how a face looks. Check a change by adding the widget to a real launcher's
+home screen; the in-app preview doesn't go through the launcher, so it misses launcher-only failures.
 
 - Test the LCD faces both with and without the exact-alarm permission. Revoke it with
   `adb shell appops set --uid io.github.rijumone.wristless SCHEDULE_EXACT_ALARM deny` (the Settings

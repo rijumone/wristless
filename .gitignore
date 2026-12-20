@@ -38,3 +38,7 @@ Thumbs.db
 # --- Python ---
 __pycache__/
 *.pyc
+.venv/
+
+# --- Regression checks: machine paths and private patterns (see tools/regress.py) ---
+tools/regress.local.json

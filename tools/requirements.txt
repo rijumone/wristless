@@ -1,0 +1,5 @@
+fonttools
+pillow
+numpy
+scipy
+cairocffi
