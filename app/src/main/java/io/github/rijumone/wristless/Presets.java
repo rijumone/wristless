@@ -267,6 +267,28 @@ final class Presets {
                     "seconds", 0xFFE2BD6B),
     };
 
+    private static final Preset[] SUNSET = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_deep_navy,
+                    "bezel", 0xFF0E1A33,
+                    "bezel_quarter", 0xFF7FB2E5,
+                    "dial", 0xFF4C86C8,
+                    "seconds", 0xFF8CC0F0),
+            new Preset(R.string.preset_oxblood,
+                    "bezel", 0xFF1A1314,
+                    "bezel_quarter", 0xFFC2483E,
+                    "dial", 0xFFC2413A,
+                    "seconds", 0xFFE0574A),
+            new Preset(R.string.preset_kelp,
+                    "bezel", 0xFF0E2219,
+                    "bezel_quarter", 0xFFD9B45B,
+                    "bezel_print", 0xFFF0E6CC,
+                    "dial", 0xFF4E9468,
+                    "dial_print", 0xFFF3ECD8,
+                    "lume", 0xFFF1EAD2,
+                    "seconds", 0xFFE3B549),
+    };
+
     private Presets() {
     }
 
@@ -291,6 +313,8 @@ final class Presets {
                 return REEF;
             case CHRONO:
                 return CHRONO;
+            case SUNSET:
+                return SUNSET;
             default:
                 return new Preset[0];
         }

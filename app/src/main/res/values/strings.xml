@@ -31,6 +31,8 @@
     <string name="face_reef_description">Automatic dive watch: twelve-sided steel bezel with a black and red insert, ridged black dial, bold lume hands, day and date at 3 and a sweeping red seconds hand.</string>
     <string name="face_chrono">Chrono</string>
     <string name="face_chrono_description">Rose-gold chronograph: dark 60-minute bezel, cream sunray dial with three subdials, a 24-hour hand at 3, date at 4:30 and a ticking seconds hand.</string>
+    <string name="face_sunset">Sunset</string>
+    <string name="face_sunset_description">Automatic dive watch: angular steel case, black and orange bezel, an orange dial that fades to black, framed lume dots, day and date at 3 and a sweeping seconds hand.</string>
     <string name="world_map_description">World map showing %1$s</string>
     <string name="exact_title">LCD-style time</string>
     <string name="exact_body">To draw the time in LCD digits, the app redraws it each minute, which needs permission to set alarms. Without it, the time shows in your phone\'s font. Seconds and the date work either way.</string>
@@ -102,6 +104,7 @@
     <string name="color_subdial_rings">Subdial rings</string>
     <string name="color_moon">Moon</string>
     <string name="color_sky">Night sky</string>
+    <string name="color_seconds_tip">Seconds hand tip</string>
     <string name="label_brand">Upper text</string>
     <string name="label_lower">Bottom</string>
     <string name="label_left6">Beside 6, left</string>
@@ -151,6 +154,7 @@
     <string name="sweep_title">Smooth seconds</string>
     <string name="sweep_body">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. This applies to all your 5 Sports widgets and uses more battery while your home screen is showing.</string>
     <string name="sweep_body_reef">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. Turn it off for all your Reef widgets to save some battery while your home screen is showing.</string>
+    <string name="sweep_body_sunset">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. Turn it off for all your Sunset widgets to save some battery while your home screen is showing.</string>
 
     <string name="default_brand" translatable="false"></string>
     <string name="world_default_top" translatable="false">WORLD TIME</string>

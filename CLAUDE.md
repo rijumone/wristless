@@ -66,7 +66,7 @@ In `app/src/main/java/io/github/rijumone/wristless/`:
 
 - `Face`: the enum of all faces; the app's list and `FaceActivity` (preview, text, colours) use it.
 - `*Face`: builds a face's `RemoteViews`, used by both the widget and the in-app preview.
-- `AnalogFace` / `AnalogWidgetProvider`: shared by Diver, Octagon, Roman, Solar, Duo, Moon, Reef, Chrono and 5 Sports
+- `AnalogFace` / `AnalogWidgetProvider`: shared by Diver, Octagon, Roman, Solar, Duo, Moon, Reef, Chrono, Sunset and 5 Sports
   (`SportsWidgetProvider` adds the GMT hand, `ChronoWidgetProvider` the 24-hour hand at 3).
 - `LcdFace`: shared by World Time, Data Bank and Retro Black, whose watches are painted bitmaps: places the views and
   draws print and LCD segments. `tools/world_art.py`, `databank_art.py` and `retroblack_art.py` paint the watches,
@@ -102,15 +102,15 @@ belongs on the website (`docs/`).
   still work without it: the LCD faces fall back to a `TextClock` in the phone's font for HH:MM.
   Phones' condensed fonts differ in width, so leave room for `12:34` (`textScaleX` in the layout).
 - Solar and Duo have a date-only LCD, redrawn at midnight like a date window, so they need no exact alarms
-  and no `ExactAlarmActivity`. Moon's weekday, date and moon phase, Reef's day and date, and Chrono's date, work the same way.
+  and no `ExactAlarmActivity`. Moon's weekday, date and moon phase, Reef's and Sunset's day and date, and Chrono's date, work the same way.
 - A new LCD face that shows the time needs `android:configure` pointing at `ExactAlarmActivity` in its `*_widget_info.xml`.
 - aapt rejects `pathData` strings over 32K characters. Split them.
 - Use a static `previewLayout`, not live clocks.
 
 ## Sweeping seconds
 
-5 Sports and Reef have a "Smooth seconds" switch on Android 16+ (off by default on 5 Sports, on by default
-on Reef, as the owner asked). `SweepHand` writes a
+5 Sports, Reef and Sunset have a "Smooth seconds" switch on Android 16+ (off by default on 5 Sports, on by
+default on Reef and Sunset, as the owner asked). `SweepHand` writes a
 RemoteCompose document by hand, as Google's writer library is in alpha, and `AnalogFace.showSweep` nests
 it over the clock as `RemoteViews(DrawInstructions)`. The README explains the idea. Traps:
 
@@ -127,5 +127,5 @@ it over the clock as `RemoteViews(DrawInstructions)`. The README explains the id
   a real Android 17 phone. Android 16 is checked only against its parser's source. Android 15 has the
   same API but is untested, so the switch is hidden there.
 
-Only faces inspired by an automatic may sweep, so this is for 5 Sports and Reef alone. Diver, Octagon, Roman,
+Only faces inspired by an automatic may sweep, so this is for 5 Sports, Reef and Sunset alone. Diver, Octagon, Roman,
 Solar, Moon and Chrono are inspired by quartz watches and must tick (Duo has no seconds hand), on the website too (`SWEEP_FACES` in `docs/app.js`).

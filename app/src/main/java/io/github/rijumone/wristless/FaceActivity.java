@@ -143,6 +143,8 @@ public class FaceActivity extends Activity {
             setUpSportsCards();
         } else if (face == Face.REEF) {
             setUpSweepCard(ReefFace.sweepSetting(this), R.string.sweep_body_reef, on -> ReefFace.setSweep(this, on));
+        } else if (face == Face.SUNSET) {
+            setUpSweepCard(SunsetFace.sweepSetting(this), R.string.sweep_body_sunset, on -> SunsetFace.setSweep(this, on));
         }
         findViewById(R.id.allow_exact).setOnClickListener(v -> startActivity(ExactAlarmActivity.settingsIntent(this)));
     }

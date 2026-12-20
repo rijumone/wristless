@@ -4,10 +4,10 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DATA = window.WRISTLESS_SVG_DATA || { analog: {}, digital: {} };
 
-  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retro', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono'];
+  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retro', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono', 'sunset'];
 
   // The faces with an automatic's sweep, as in the app
-  const SWEEP_FACES = ['sports', 'reef'];
+  const SWEEP_FACES = ['sports', 'reef', 'sunset'];
 
   // Exact text placements & defaults matching DiverFace, OctagonFace, SportsFace, RomanFace, WorldFace, DataBankFace
   const ANALOG_META = {
@@ -176,6 +176,23 @@
         { name: 'Steel & Black', colors: { case: '#d9dcdf', bezel: '#1c1c1e', bezel_print: '#e9ecef', dial: '#2b2d31', dial_print: '#e6e8ea', subdial: '#35383d', rings: '#c9cdd2', indices: '#dce0e4', hands: '#dce0e4', seconds: '#e4e7eb' } },
         { name: 'Steel & Navy', colors: { case: '#d3d6d9', bezel: '#14213d', bezel_print: '#e4e8ee', dial: '#233b6e', dial_print: '#e8ecf2', subdial: '#2c467d', rings: '#c5cad1', indices: '#e2e5e9', hands: '#e2e5e9', seconds: '#e2e5e9' } },
         { name: 'Black & Gold', colors: { case: '#3a3936', bezel: '#161616', bezel_print: '#e2bd6b', dial: '#22211f', dial_print: '#e2c27a', subdial: '#2a2926', rings: '#d9b468', indices: '#e2bd6b', lume: '#f0e7cf', hands: '#e2bd6b', seconds: '#e2bd6b' } },
+      ],
+    },
+    sunset: {
+      name: 'Sunset',
+      date: null,
+      // The positions come from tools/gen_sunset.py, with the artwork
+      texts: [
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'auto', label: 'Above 6, upper', defaultVal: 'AUTOMATIC' },
+        { key: 'wr', label: 'Above 6, middle', defaultVal: 'WATER RESIST' },
+        { key: 'depth', label: 'Above 6, lower', defaultVal: '20 BAR' },
+      ].map((t) => ({ ...t, ...DATA.analog.sunset?.texts.find((p) => p.key === t.key) })),
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Deep Navy', colors: { bezel: '#0e1a33', bezel_quarter: '#7fb2e5', dial: '#4c86c8', seconds: '#8cc0f0' } },
+        { name: 'Oxblood', colors: { bezel: '#1a1314', bezel_quarter: '#c2483e', dial: '#c2413a', seconds: '#e0574a' } },
+        { name: 'Kelp', colors: { bezel: '#0e2219', bezel_quarter: '#d9b45b', bezel_print: '#f0e6cc', dial: '#4e9468', dial_print: '#f3ecd8', lume: '#f1ead2', seconds: '#e3b549' } },
       ],
     },
   };

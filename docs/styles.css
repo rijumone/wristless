@@ -617,7 +617,7 @@ button {
 @media only screen and (min-width: 1025px) {
   .deck-runway {
     position: relative;
-    height: 1300vh;
+    height: 1400vh;
   }
 
   .deck-sticky {

@@ -30,7 +30,9 @@ enum Face {
     REEF(R.string.face_reef, R.string.face_reef_description, ReefWidgetProvider.class,
             DialTexts.REEF_SLOTS, 1f),
     CHRONO(R.string.face_chrono, R.string.face_chrono_description, ChronoWidgetProvider.class,
-            DialTexts.CHRONO_SLOTS, 1f);
+            DialTexts.CHRONO_SLOTS, 1f),
+    SUNSET(R.string.face_sunset, R.string.face_sunset_description, SunsetWidgetProvider.class,
+            DialTexts.SUNSET_SLOTS, 1f);
 
     final int nameRes;
     final int descriptionRes;
@@ -68,6 +70,8 @@ enum Face {
                 return ReefFace.build(context, widthDp);
             case CHRONO:
                 return ChronoFace.build(context, widthDp);
+            case SUNSET:
+                return SunsetFace.build(context, widthDp);
             default:
                 return buildLcd(context, widthDp, widthDp * aspect, LcdWidgetProvider.lcdTime(context));
         }
@@ -127,6 +131,8 @@ enum Face {
                 return ReefFace.colors(context);
             case CHRONO:
                 return ChronoFace.colors(context);
+            case SUNSET:
+                return SunsetFace.colors(context);
             default:
                 return null;
         }

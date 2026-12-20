@@ -119,13 +119,22 @@ and the seconds subdial's hands rest at zero, as on a stopped chronograph. The d
 with its disc, as on the watch, and redrawn at midnight. Its printed text is editable: the upper text
 (empty by default), `WR 100M`, `MINUTE` along the counter, `JAPAN` and `MOV'T`.
 
+The fourteenth face is **Sunset**: an automatic diver with an angular steel case, a crown between guards and a
+scalloped bezel whose black 60-minute insert is orange for the first 20 minutes. Its sunburst dial fades from orange
+in the middle to black at the edge, round a dark minute track numbered every five minutes; framed lume dots, a
+trapezoid at 12 and batons at 6 and 9 mark the hours, and the day and date sit in two white boxes at 3. A lume arrow
+hour hand and a sword minute hand have broad steel tails, and the steel seconds hand, with a lume drop, an orange tip
+and a counterweight, sweeps ([see below](#how-it-works)). Its printed text is editable: the upper text (empty by
+default), `AUTOMATIC`, `WATER RESIST` and `20 BAR`. The day is in English, and both are redrawn at midnight.
+
 ### Colours
 
-The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon, Reef and Chrono) have a colour for each part of the watch: case, dial,
+The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon, Reef, Chrono and Sunset) have a colour for each part of the watch: case, dial,
 markings and text, indices, hands, lume and seconds hand, the bezel and its markings (5 Sports: each
 half of the insert), the 5 Sports GMT hand and text, Roman's case, dial, markings, hands and
 seconds hand, Solar's small print, Duo's display, Moon's subdials, moon and night sky,
-the first 20 minutes of Reef's bezel, and Chrono's subdials and their rings. Choose
+the first 20 minutes of Reef's and Sunset's bezels, Chrono's subdials and their rings, and the tip of Sunset's seconds
+hand. Choose
 from a palette or enter a hex colour; *Default* restores one, *Reset* all of them.
 
 Each of these faces also has four ready-made palettes (5 Sports six, Roman seven), its defaults among them; the website's customiser
@@ -145,7 +154,7 @@ Each analog widget stacks three layers (`res/layout/widget_diver.xml`, `widget_o
 On Android 12+ the system animates `AnalogClock` widgets, seconds hand included, so no service
 runs. `AnalogWidgetProvider` redraws the date from an inexact alarm just after midnight (the system
 may run it up to about 10 minutes late) and when the time, time zone or app changes. The in-app
-preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`, `ChronoFace`).
+preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`, `ChronoFace`, `SunsetFace`).
 
 **The GMT hand** turns once a day, which an `AnalogClock` can't do, so `SportsFace` draws it into a
 bitmap at its angle, under the other hands. `SportsWidgetProvider` redraws just that image (a
@@ -155,11 +164,11 @@ non-wakeup alarm never wakes a sleeping phone; it runs when the phone next wakes
 hand at 3 works the same way (`ChronoFace`, `ChronoWidgetProvider`).
 
 **Sweeping seconds.** The launcher moves an `AnalogClock`'s seconds hand once a second, and apps can't
-change that. On Android 16 and later, 5 Sports and Reef have a *Smooth seconds* switch (off by default
-on 5 Sports, on by default on Reef) that makes the hand take 6 steps a second, the beat of a typical automatic. `SweepHand` then replaces the
+change that. On Android 16 and later, 5 Sports, Reef and Sunset have a *Smooth seconds* switch (off by default
+on 5 Sports, on by default on Reef and Sunset) that makes the hand take 6 steps a second, the beat of a typical automatic. `SweepHand` then replaces the
 ticking hand with draw instructions (`RemoteViews.DrawInstructions`): a tiny RemoteCompose document
 that the launcher runs itself, turning a picture of the hand in the chosen colours by the real time.
-Only these two have it, as the other analog faces are inspired by quartz watches, which tick.
+Only these three have it, as the other analog faces are inspired by quartz watches, which tick.
 No service or permission is needed. The launcher redraws it at most 20 times a second, and not
 at all behind another app.
 
@@ -280,6 +289,11 @@ with the places of its text; `--svg FILE` writes a preview.
 `ChronoGeometry.java` with the places of its text, the date and the 24-hour hand), and also writes the
 face's line in `docs/watches-data.js`; `--svg FILE` writes a preview at 10:08:36. It is measured in the
 pixels of a reference photo, with the hands' pivot as the centre and the dial turned level.
+`tools/gen_sunset.py` does the same for Sunset (`res/drawable/sunset_*.xml`, `layout/sunset_hands.xml`,
+`SunsetArt.java`, the still picture for the widget picker, and `SunsetGeometry.java` with the places of its text, day
+and date), and also writes the face's line in `docs/watches-data.js`; `--svg FILE` writes a preview at 10:08:36. It is
+measured in the pixels of a reference photo, with the hands' pivot as the centre; the dial's fade to black is a stack
+of dark rings, each a little more opaque than the last.
 The analog generators share `tools/dialkit.py` (colour layers, hand parts, glyph outlines as paths,
 Java metadata).
 
@@ -385,6 +399,11 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Reef: `20 BAR` | Archivo, width 125, weight 700 | as above |
 | Reef: date | Michroma | as above |
 | Reef: bezel numerals | this project's own outlines (`tools/gen_reef.py`) | drawn in the dial |
+| Sunset: upper text | Archivo, width 125, weight 600 | as above |
+| Sunset: `AUTOMATIC` | Tinos Bold | as above |
+| Sunset: `WATER RESIST`, day, date, minute-track numbers | Archivo, width 100, weight 600 | as above |
+| Sunset: `20 BAR` | Archivo, width 125, weight 700 | as above |
+| Sunset: bezel numerals | this project's own outlines (`tools/gen_sunset.py`) | drawn in the dial |
 | Chrono: upper text | Archivo, width 125, weight 700 | as above |
 | Chrono: `WR 100M`, `MINUTE`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 600 | as above |
 | Chrono: date | Michroma | as above |
