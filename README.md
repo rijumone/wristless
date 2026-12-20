@@ -127,14 +127,23 @@ hour hand and a sword minute hand have broad steel tails, and the steel seconds 
 and a counterweight, sweeps ([see below](#how-it-works)). Its printed text is editable: the upper text (empty by
 default), `AUTOMATIC`, `WATER RESIST` and `20 BAR`. The day is in English, and both are redrawn at midnight.
 
+The fifteenth face is **Circuit**: a racing chronograph, analog and digital, with a black faceted case, grey inserts
+on its left flank and two pushers on the right, a black bezel numbered every five minutes in slanted numerals, and a
+cream minute ring with black hour boxes. On its dark honeycomb dial, steel panels with red edges frame two displays:
+the day and date in leaning dots at 3, and the seconds in LCD digits above 6. A gauge-like subdial sits at 9, and
+framed lume hands and indices (a double one at 12) tell the time. Its printed text is editable: a badge above the
+middle and the upper text with a smaller line below it (all three empty by default: the badge is drawn only when it
+has a letter or two), `RESET`, `LIGHT`, `MODE`, `START`, `WR 10BAR`, `SAPPHIRE`, `SPL`, `LAP`, `DST`, `RCVD`, `JAPAN`
+and `MOV'T`. The seconds run on their own ([see below](#circuit)), and the day and date are redrawn at midnight.
+
 ### Colours
 
-The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon, Reef, Chrono and Sunset) have a colour for each part of the watch: case, dial,
+The faces with hands (Diver, Octagon, 5 Sports, Roman, Solar, Duo, Moon, Reef, Chrono, Sunset and Circuit) have a colour for each part of the watch: case, dial,
 markings and text, indices, hands, lume and seconds hand, the bezel and its markings (5 Sports: each
 half of the insert), the 5 Sports GMT hand and text, Roman's case, dial, markings, hands and
 seconds hand, Solar's small print, Duo's display, Moon's subdials, moon and night sky,
-the first 20 minutes of Reef's and Sunset's bezels, Chrono's subdials and their rings, and the tip of Sunset's seconds
-hand. Choose
+the first 20 minutes of Reef's and Sunset's bezels, Chrono's subdials and their rings, the tip of Sunset's seconds
+hand, and Circuit's side inserts, dial panels, red accents, subdial hand and display digits. Choose
 from a palette or enter a hex colour; *Default* restores one, *Reset* all of them.
 
 Each of these faces also has four ready-made palettes (5 Sports six, Roman seven), its defaults among them; the website's customiser
@@ -154,7 +163,7 @@ Each analog widget stacks three layers (`res/layout/widget_diver.xml`, `widget_o
 On Android 12+ the system animates `AnalogClock` widgets, seconds hand included, so no service
 runs. `AnalogWidgetProvider` redraws the date from an inexact alarm just after midnight (the system
 may run it up to about 10 minutes late) and when the time, time zone or app changes. The in-app
-preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`, `ChronoFace`, `SunsetFace`).
+preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`, `ChronoFace`, `SunsetFace`, `CircuitFace`).
 
 **The GMT hand** turns once a day, which an `AnalogClock` can't do, so `SportsFace` draws it into a
 bitmap at its angle, under the other hands. `SportsWidgetProvider` redraws just that image (a
@@ -195,6 +204,14 @@ list the sections, layers and hand parts (and `SportsArt`, `RomanArt`).
 window is an LCD: `SolarFace` draws the day and date as dots into a bitmap. They change only at midnight,
 so the face needs no exact alarm and never asks for the permission. The letters on the minute ring are
 drawn into the dial's bitmap. The widget picker shows one static picture, `solar_preview.xml`.
+
+### Circuit
+
+`res/layout/widget_circuit.xml`, built by `CircuitFace`, is an analog face (`AnalogWidgetProvider`) with two
+displays. The day and date are dots drawn into a bitmap at midnight, as on Solar. The seconds use World Time's
+wheel ([below](#world-time)): a second `AnalogClock`, whose seconds hand carries all 60 numbers in segment digits
+(`circuit_sec_wheel.xml`), turns in a small window that clips the rest. So the seconds need no alarm, no service and
+no permission. The badge, upper text and the line below it are bitmaps too, and drawn only when they have text.
 
 ### World Time
 
@@ -294,6 +311,11 @@ pixels of a reference photo, with the hands' pivot as the centre and the dial tu
 and date), and also writes the face's line in `docs/watches-data.js`; `--svg FILE` writes a preview at 10:08:36. It is
 measured in the pixels of a reference photo, with the hands' pivot as the centre; the dial's fade to black is a stack
 of dark rings, each a little more opaque than the last.
+`tools/gen_circuit.py` does the same for Circuit (`res/drawable/circuit_*.xml`, `layout/circuit_hands.xml`,
+`CircuitArt.java`, the seconds digits and their wheel, the still picture for the widget picker, and
+`CircuitGeometry.java` with the places of its text, badge, dots and seconds window), and also writes the face's line
+in `docs/watches-data.js`; `--svg FILE` writes a preview at 10:08:36, and `--text` fills the badge and the upper
+text with sample words. It is measured in the pixels of a reference photo, with the hands' pivot as the centre.
 The analog generators share `tools/dialkit.py` (colour layers, hand parts, glyph outlines as paths,
 Java metadata).
 
@@ -408,6 +430,11 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Chrono: `WR 100M`, `MINUTE`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 600 | as above |
 | Chrono: date | Michroma | as above |
 | Chrono: bezel and subdial numerals | this project's own outlines (`tools/gen_chrono.py`) | drawn in the dial |
+| Circuit: badge letter, upper text (slanted), line below it, `RESET`, `LIGHT`, `MODE`, `START`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 700 | as above |
+| Circuit: `WR 10BAR`, `SAPPHIRE`, `SPL`, `LAP`, `DST`, `RCVD` | Archivo, width 125, weight 600 | as above |
+| Circuit: bezel numerals | Archivo, width 125, weight 700, slanted | drawn in the dial |
+| Circuit: subdial numerals | Archivo, width 100, weight 600 | drawn in the dial |
+| Circuit: day and date, seconds | this project's own dots and segments (`tools/gen_circuit.py`) | `CircuitGeometry.java`, `circuit_sec_*.xml` |
 
 The Archivo, Tinos and Michroma files are static instances of the variable fonts, cut down to Latin
 characters; Pinyon Script is cut down the same way. The Dial LCD fonts are this project's own.

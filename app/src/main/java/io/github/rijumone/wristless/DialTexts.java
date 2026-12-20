@@ -35,6 +35,7 @@ public final class DialTexts {
     private static final String REEF = "reef_dial_text";
     private static final String CHRONO = "chrono_dial_text";
     private static final String SUNSET = "sunset_dial_text";
+    private static final String CIRCUIT = "circuit_dial_text";
 
     public static final Slot DIVER_BRAND = new Slot(DIVER, "brand", R.string.default_brand, R.string.label_brand);
     public static final Slot DIVER_LOWER = new Slot(DIVER, "lower", R.string.default_lower, R.string.label_lower);
@@ -138,6 +139,25 @@ public final class DialTexts {
     public static final Slot SUNSET_WR = new Slot(SUNSET, "wr", R.string.octagon_default_wr, R.string.label_reef_wr);
     public static final Slot SUNSET_DEPTH = new Slot(SUNSET, "depth", R.string.reef_default_depth, R.string.label_reef_depth);
     static final Slot[] SUNSET_SLOTS = {SUNSET_BRAND, SUNSET_AUTO, SUNSET_WR, SUNSET_DEPTH};
+
+    public static final Slot CIRCUIT_BADGE = new Slot(CIRCUIT, "badge", R.string.default_brand, R.string.label_badge);
+    public static final Slot CIRCUIT_BRAND = new Slot(CIRCUIT, "brand", R.string.default_brand, R.string.label_brand);
+    public static final Slot CIRCUIT_SUB = new Slot(CIRCUIT, "sub", R.string.default_brand, R.string.label_solar_sub);
+    public static final Slot CIRCUIT_RESET = new Slot(CIRCUIT, "reset", R.string.circuit_default_reset, R.string.label_circuit_reset);
+    public static final Slot CIRCUIT_LIGHT = new Slot(CIRCUIT, "light", R.string.retro_default_light, R.string.label_circuit_light);
+    public static final Slot CIRCUIT_MODE = new Slot(CIRCUIT, "mode", R.string.retro_default_mode, R.string.label_circuit_mode);
+    public static final Slot CIRCUIT_START = new Slot(CIRCUIT, "start", R.string.circuit_default_start, R.string.label_circuit_start);
+    public static final Slot CIRCUIT_WR = new Slot(CIRCUIT, "wr", R.string.circuit_default_wr, R.string.label_circuit_wr);
+    public static final Slot CIRCUIT_SAPPHIRE = new Slot(CIRCUIT, "sapphire", R.string.circuit_default_sapphire, R.string.label_circuit_sapphire);
+    public static final Slot CIRCUIT_SPL = new Slot(CIRCUIT, "spl", R.string.circuit_default_spl, R.string.label_circuit_spl);
+    public static final Slot CIRCUIT_LAP = new Slot(CIRCUIT, "lap", R.string.circuit_default_lap, R.string.label_circuit_lap);
+    public static final Slot CIRCUIT_DST = new Slot(CIRCUIT, "dst", R.string.circuit_default_dst, R.string.label_circuit_dst);
+    public static final Slot CIRCUIT_RCVD = new Slot(CIRCUIT, "rcvd", R.string.solar_default_rcvd, R.string.label_circuit_rcvd);
+    public static final Slot CIRCUIT_LEFT6 = new Slot(CIRCUIT, "left6", R.string.default_left6, R.string.label_left6);
+    public static final Slot CIRCUIT_RIGHT6 = new Slot(CIRCUIT, "right6", R.string.default_right6, R.string.label_right6);
+    static final Slot[] CIRCUIT_SLOTS = {CIRCUIT_BADGE, CIRCUIT_BRAND, CIRCUIT_SUB, CIRCUIT_RESET, CIRCUIT_LIGHT,
+            CIRCUIT_MODE, CIRCUIT_START, CIRCUIT_WR, CIRCUIT_SAPPHIRE, CIRCUIT_SPL, CIRCUIT_LAP, CIRCUIT_DST, CIRCUIT_RCVD,
+            CIRCUIT_LEFT6, CIRCUIT_RIGHT6};
 
     private DialTexts() {
     }

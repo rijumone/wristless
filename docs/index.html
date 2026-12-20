@@ -22,7 +22,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://wristless.riju.tech/">
   <meta property="og:title" content="Wristless — Watch Faces for Your Android Home Screen">
-  <meta property="og:description" content="Fourteen analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta property="og:description" content="Fifteen analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
   <meta property="og:image" content="https://wristless.riju.tech/assets/og.png">
   <meta property="og:image:secure_url" content="https://wristless.riju.tech/assets/og.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +33,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Wristless — Watch Faces for Your Android Home Screen">
-  <meta name="twitter:description" content="Fourteen analog and digital watch faces as live Android 12+ home-screen widgets. Zero ads, zero tracking.">
+  <meta name="twitter:description" content="Fifteen analog and digital watch faces as live Android 12+ home-screen widgets. Zero ads, zero tracking.">
   <meta name="twitter:image" content="https://wristless.riju.tech/assets/og.png">
   <meta name="twitter:image:alt" content="Wristless — Diver, World Time, and 5 Sports live Android home-screen watch widgets">
 
@@ -108,6 +108,7 @@
             <button type="button" class="hero-pill" data-face="reef" role="tab" aria-selected="false">Reef</button>
             <button type="button" class="hero-pill" data-face="chrono" role="tab" aria-selected="false">Chrono</button>
             <button type="button" class="hero-pill" data-face="sunset" role="tab" aria-selected="false">Sunset</button>
+            <button type="button" class="hero-pill" data-face="circuit" role="tab" aria-selected="false">Circuit</button>
           </div>
         </div>
 
@@ -118,11 +119,11 @@
           </div>
           <h2 class="heading-1">Real watch craft.<br>On your phone.</h2>
           <p class="hero-lead">
-            Fourteen analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
+            Fifteen analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
           </p>
           <div class="hero-actions">
             <a href="#faces" class="cta-outline cta-outline--accent">
-              <span>Explore 14 Faces</span>
+              <span>Explore 15 Faces</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4v12l-5.5-5.5-1.42 1.42L12 19.84l7.92-7.92-1.42-1.42L13 16V4z"/></svg>
             </a>
             <button type="button" class="cta-outline" id="heroCustomizeBtn">
@@ -145,7 +146,7 @@
           <!-- Left Stage: Live Watch + Interactive Controls (Desktop) -->
           <div class="deck-stage-left">
             <div class="stage-top-bar">
-              <span class="stage-counter" id="stageCounter">01 / 14 — DIVER</span>
+              <span class="stage-counter" id="stageCounter">01 / 15 — DIVER</span>
               <button type="button" class="stage-sweep-toggle is-sweep" id="sweepToggleBtn" aria-pressed="true" title="Toggle between a 1Hz tick and a 6Hz automatic sweep" hidden>
                 <span id="sweepToggleLabel">Smooth seconds: on</span>
               </button>
@@ -173,6 +174,7 @@
                 <button type="button" class="stage-dot" data-index="11" data-color="red" aria-label="Reef"></button>
                 <button type="button" class="stage-dot" data-index="12" data-color="yellow" aria-label="Chrono"></button>
                 <button type="button" class="stage-dot" data-index="13" data-color="ice" aria-label="Sunset"></button>
+                <button type="button" class="stage-dot" data-index="14" data-color="red" aria-label="Circuit"></button>
               </div>
               <div class="stage-nav-arrows">
                 <button type="button" class="stage-arrow-btn" id="prevFaceBtn" aria-label="Previous watch face">
@@ -690,6 +692,42 @@
                 </div>
               </div>
             </article>
+
+            <!-- Card 14: Circuit -->
+            <article class="cards-item theme-dark" data-index="14" data-face="circuit" data-color="red" id="card-circuit">
+              <div class="cards-item-surface has-grain">
+                <button type="button" class="card-tab-trigger" data-jump="14" aria-label="Show Circuit face">
+                  <span class="card-tab-num">15</span>
+                  <span class="card-tab-label">Circuit</span>
+                </button>
+                <div class="cards-item-inner">
+                  <div class="cards-item-meta">
+                    <span class="cards-item-badge">15 · Racing Chronograph</span>
+                    <button type="button" class="cards-item-round-btn js-open-customizer" data-face="circuit" aria-label="Customize Circuit colours and dial text" title="Customize Circuit">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99a1.5 1.5 0 0 1 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8z"/></svg>
+                    </button>
+                  </div>
+                  <h3 class="cards-item-title">Circuit</h3>
+                  <p class="cards-item-subtitle">Analog-digital, live LCD seconds</p>
+                  <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="circuit"></div></div>
+                  <p class="cards-item-desc">
+                    Black faceted case with grey side inserts and two pushers, a bezel numbered every five minutes, a cream minute ring, a honeycomb dial with red-edged steel panels, a gauge subdial at 9, the day and date in leaning dots, and the seconds counting in LCD digits. An optional badge and upper text, empty until you type them.
+                  </p>
+                  <hr class="cards-item-sep">
+                  <div class="cards-item-specs">
+                    <span>14 colour sections</span>
+                    <span>15 editable dial lines</span>
+                    <span>Live LCD seconds</span>
+                  </div>
+                  <div class="cards-item-actions">
+                    <button type="button" class="cards-item-button js-open-customizer" data-face="circuit">
+                      <span>Customize Circuit</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -710,6 +748,7 @@
         <button type="button" class="cards-mobile-nav__item" data-target="card-reef" data-color="red" aria-label="Reef"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-chrono" data-color="yellow" aria-label="Chrono"></button>
         <button type="button" class="cards-mobile-nav__item" data-target="card-sunset" data-color="ice" aria-label="Sunset"></button>
+        <button type="button" class="cards-mobile-nav__item" data-target="card-circuit" data-color="red" aria-label="Circuit"></button>
       </nav>
     </section>
 

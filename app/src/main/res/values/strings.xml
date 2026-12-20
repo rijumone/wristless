@@ -33,6 +33,8 @@
     <string name="face_chrono_description">Rose-gold chronograph: dark 60-minute bezel, cream sunray dial with three subdials, a 24-hour hand at 3, date at 4:30 and a ticking seconds hand.</string>
     <string name="face_sunset">Sunset</string>
     <string name="face_sunset_description">Automatic dive watch: angular steel case, black and orange bezel, an orange dial that fades to black, framed lume dots, day and date at 3 and a sweeping seconds hand.</string>
+    <string name="face_circuit">Circuit</string>
+    <string name="face_circuit_description">Racing chronograph, analog and digital: black faceted case, bezel numbered every five minutes, cream minute ring, honeycomb dial with red-edged steel panels, a gauge at 9, the day and date in dots and the seconds in LCD digits.</string>
     <string name="world_map_description">World map showing %1$s</string>
     <string name="exact_title">LCD-style time</string>
     <string name="exact_body">To draw the time in LCD digits, the app redraws it each minute, which needs permission to set alarms. Without it, the time shows in your phone\'s font. Seconds and the date work either way.</string>
@@ -76,6 +78,8 @@
     <string name="preset_lagoon">Lagoon</string>
     <string name="preset_ember">Ember</string>
     <string name="preset_kelp">Kelp</string>
+    <string name="preset_blue_line">Blue Line</string>
+    <string name="preset_lime">Lime</string>
     <string name="preset_steel_black">Steel &amp; Black</string>
     <string name="dial_text">Dial text</string>
     <string name="colors">Colours</string>
@@ -105,6 +109,10 @@
     <string name="color_moon">Moon</string>
     <string name="color_sky">Night sky</string>
     <string name="color_seconds_tip">Seconds hand tip</string>
+    <string name="color_side_inserts">Side inserts</string>
+    <string name="color_panels">Dial panels</string>
+    <string name="color_accents">Accents</string>
+    <string name="color_subdial_hand">Subdial hand</string>
     <string name="label_brand">Upper text</string>
     <string name="label_lower">Bottom</string>
     <string name="label_left6">Beside 6, left</string>
@@ -201,10 +209,28 @@
     <string name="label_solar_lower">Above the display, lower</string>
     <string name="label_solar_wt">Display label, left</string>
     <string name="label_solar_rcvd">Display label, right</string>
+    <string name="label_badge">Badge</string>
+    <string name="label_circuit_reset">Upper left</string>
+    <string name="label_circuit_light">Upper right</string>
+    <string name="label_circuit_mode">Lower left</string>
+    <string name="label_circuit_start">Lower right</string>
+    <string name="label_circuit_wr">Middle, upper left</string>
+    <string name="label_circuit_sapphire">Middle, lower left</string>
+    <string name="label_circuit_spl">Middle, top right</string>
+    <string name="label_circuit_lap">Middle, upper right</string>
+    <string name="label_circuit_dst">Middle, lower right</string>
+    <string name="label_circuit_rcvd">Below the day and date</string>
     <string name="label_solar_ring">Letters on the minute ring, from 44 to 47 minutes</string>
     <string name="solar_default_upper" translatable="false">RADIO SYNC</string>
     <string name="solar_default_lower" translatable="false">SOLAR POWERED</string>
     <string name="solar_default_wt" translatable="false">WT</string>
     <string name="solar_default_rcvd" translatable="false">RCVD</string>
     <string name="solar_default_ring" translatable="false">RIMW</string>
+    <string name="circuit_default_reset" translatable="false">RESET</string>
+    <string name="circuit_default_start" translatable="false">START</string>
+    <string name="circuit_default_wr" translatable="false">WR 10BAR</string>
+    <string name="circuit_default_sapphire" translatable="false">SAPPHIRE</string>
+    <string name="circuit_default_spl" translatable="false">SPL</string>
+    <string name="circuit_default_lap" translatable="false">LAP</string>
+    <string name="circuit_default_dst" translatable="false">DST</string>
 </resources>

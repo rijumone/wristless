@@ -32,7 +32,9 @@ enum Face {
     CHRONO(R.string.face_chrono, R.string.face_chrono_description, ChronoWidgetProvider.class,
             DialTexts.CHRONO_SLOTS, 1f),
     SUNSET(R.string.face_sunset, R.string.face_sunset_description, SunsetWidgetProvider.class,
-            DialTexts.SUNSET_SLOTS, 1f);
+            DialTexts.SUNSET_SLOTS, 1f),
+    CIRCUIT(R.string.face_circuit, R.string.face_circuit_description, CircuitWidgetProvider.class,
+            DialTexts.CIRCUIT_SLOTS, 1f);
 
     final int nameRes;
     final int descriptionRes;
@@ -72,6 +74,8 @@ enum Face {
                 return ChronoFace.build(context, widthDp);
             case SUNSET:
                 return SunsetFace.build(context, widthDp);
+            case CIRCUIT:
+                return CircuitFace.build(context, widthDp);
             default:
                 return buildLcd(context, widthDp, widthDp * aspect, LcdWidgetProvider.lcdTime(context));
         }
@@ -133,6 +137,8 @@ enum Face {
                 return ChronoFace.colors(context);
             case SUNSET:
                 return SunsetFace.colors(context);
+            case CIRCUIT:
+                return CircuitFace.colors(context);
             default:
                 return null;
         }

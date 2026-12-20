@@ -289,6 +289,29 @@ final class Presets {
                     "seconds", 0xFFE3B549),
     };
 
+    private static final Preset[] CIRCUIT = {
+            new Preset(R.string.preset_default),
+            new Preset(R.string.preset_blue_line,
+                    "accent", 0xFF2F80E4,
+                    "subdial_hand", 0xFF4FA3FF,
+                    "lcd_ink", 0xFFBFD9F2),
+            new Preset(R.string.preset_black_gold,
+                    "bezel_print", 0xFFE6CB86,
+                    "ring", 0xFFEDE0BF,
+                    "accent", 0xFFD2A13A,
+                    "dial_print", 0xFFEBD9A8,
+                    "indices", 0xFFE2C37A,
+                    "hands", 0xFFE2C37A,
+                    "subdial_hand", 0xFFE2B84E,
+                    "lcd_ink", 0xFFE8D3A0),
+            new Preset(R.string.preset_lime,
+                    "inserts", 0xFF6E7378,
+                    "accent", 0xFFA6D93A,
+                    "subdial_hand", 0xFFB8E84A,
+                    "lcd_ink", 0xFFCFEFA0,
+                    "ring", 0xFFF2F4EE),
+    };
+
     private Presets() {
     }
 
@@ -315,6 +338,8 @@ final class Presets {
                 return CHRONO;
             case SUNSET:
                 return SUNSET;
+            case CIRCUIT:
+                return CIRCUIT;
             default:
                 return new Preset[0];
         }

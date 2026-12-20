@@ -4,7 +4,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DATA = window.WRISTLESS_SVG_DATA || { analog: {}, digital: {} };
 
-  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retro', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono', 'sunset'];
+  const FACE_ORDER = ['diver', 'world', 'octagon', 'sports', 'databank', 'retro', 'retroblack', 'roman', 'solar', 'duo', 'moon', 'reef', 'chrono', 'sunset', 'circuit'];
 
   // The faces with an automatic's sweep, as in the app
   const SWEEP_FACES = ['sports', 'reef', 'sunset'];
@@ -193,6 +193,34 @@
         { name: 'Deep Navy', colors: { bezel: '#0e1a33', bezel_quarter: '#7fb2e5', dial: '#4c86c8', seconds: '#8cc0f0' } },
         { name: 'Oxblood', colors: { bezel: '#1a1314', bezel_quarter: '#c2483e', dial: '#c2413a', seconds: '#e0574a' } },
         { name: 'Kelp', colors: { bezel: '#0e2219', bezel_quarter: '#d9b45b', bezel_print: '#f0e6cc', dial: '#4e9468', dial_print: '#f3ecd8', lume: '#f1ead2', seconds: '#e3b549' } },
+      ],
+    },
+    circuit: {
+      name: 'Circuit',
+      date: null,
+      // The positions come from tools/gen_circuit.py, with the artwork; the badge is drawn only when it has text
+      texts: [
+        { key: 'badge', label: 'Badge', defaultVal: '' },
+        { key: 'brand', label: 'Upper text', defaultVal: '' },
+        { key: 'sub', label: 'Below the upper text', defaultVal: '' },
+        { key: 'reset', label: 'Upper left', defaultVal: 'RESET' },
+        { key: 'light', label: 'Upper right', defaultVal: 'LIGHT' },
+        { key: 'mode', label: 'Lower left', defaultVal: 'MODE' },
+        { key: 'start', label: 'Lower right', defaultVal: 'START' },
+        { key: 'wr', label: 'Middle, upper left', defaultVal: 'WR 10BAR' },
+        { key: 'sapphire', label: 'Middle, lower left', defaultVal: 'SAPPHIRE' },
+        { key: 'spl', label: 'Middle, top right', defaultVal: 'SPL' },
+        { key: 'lap', label: 'Middle, upper right', defaultVal: 'LAP' },
+        { key: 'dst', label: 'Middle, lower right', defaultVal: 'DST' },
+        { key: 'rcvd', label: 'Below the day and date', defaultVal: 'RCVD' },
+        { key: 'left6', label: 'Beside 6, left', defaultVal: 'JAPAN' },
+        { key: 'right6', label: 'Beside 6, right', defaultVal: "MOV'T" },
+      ].map((t) => ({ ...t, ...DATA.analog.circuit?.texts.find((p) => p.key === t.key) })),
+      presets: [
+        { name: 'Default', colors: {} },
+        { name: 'Blue Line', colors: { accent: '#2f80e4', subdial_hand: '#4fa3ff', lcd_ink: '#bfd9f2' } },
+        { name: 'Black & Gold', colors: { bezel_print: '#e6cb86', ring: '#ede0bf', accent: '#d2a13a', dial_print: '#ebd9a8', indices: '#e2c37a', hands: '#e2c37a', subdial_hand: '#e2b84e', lcd_ink: '#e8d3a0' } },
+        { name: 'Lime', colors: { inserts: '#6e7378', accent: '#a6d93a', subdial_hand: '#b8e84a', lcd_ink: '#cfefa0', ring: '#f2f4ee' } },
       ],
     },
   };
@@ -420,7 +448,47 @@
     }
 
     // Dot-matrix day and date, and the letters on the minute ring (Solar)
-    if (faceData.lcd) svg.appendChild(createSvgEl('path', { fill: faceData.lcd.ink, 'data-role': 'dot-lcd' }));
+    if (faceData.lcd) {
+      svg.appendChild(createSvgEl('path', {
+        fill: faceData.lcd.ink, 'data-role': 'dot-lcd', ...(faceData.lcd.section ? { 'data-text-sec': faceData.lcd.section } : {}),
+      }));
+    }
+
+    // Seconds in segment digits, redrawn every second (Circuit)
+    if (faceData.seg) {
+      const g = createSvgEl('g', { 'data-role': 'seg-sec' });
+      for (const x of faceData.seg.x) {
+        g.appendChild(createSvgEl('path', { transform: `translate(${x} ${faceData.seg.y})`, 'data-text-sec': faceData.seg.section }));
+      }
+      svg.appendChild(g);
+    }
+
+    // A badge with a letter, shown only when it has text (CircuitFace.drawBadge)
+    if (faceData.badge) {
+      const b = faceData.badge;
+      const g = createSvgEl('g', { 'data-role': 'badge' });
+      const box = (dx, dy, dw, dh, dr, attrs) => g.appendChild(createSvgEl('rect', {
+        x: b.x + dx - dw / 2, y: b.y + dy - dh / 2, width: dw, height: dh, rx: Math.max(0, dr), ...attrs,
+      }));
+      const inner = [b.w - 2 * b.rim, b.h - 2 * b.rim, b.r - b.rim];
+      box(0.7, 1.4, b.w, b.h, b.r, { fill: '#000000', 'fill-opacity': 0.4 });
+      box(0, 0, b.w, b.h, b.r, { fill: '#7d8288' });
+      box(0, -0.35, b.w - 1, b.h - 1, b.r - 0.5, { fill: '#e8ebee' });
+      box(0, 0, inner[0], inner[1], inner[2], { 'data-text-sec': 'accent-' });
+      box(0, -0.5, inner[0] - 1, inner[1] - 1.7, inner[2] - 0.35, { 'data-text-sec': 'accent' });
+      const letter = (dx, dy, attrs) => {
+        const el = createSvgEl('text', {
+          x: b.x + dx, y: b.y + dy + b.cap / 2, 'text-anchor': 'middle', 'font-family': b.font, 'font-size': b.size,
+          'data-arc-fit': (inner[0] - 2 * b.rim).toFixed(2), 'data-text-key': 'badge', ...attrs,
+        });
+        el.textContent = state.texts[faceKey].badge || '';
+        g.appendChild(el);
+      };
+      letter(0.5, 0.7, { fill: '#000000', 'fill-opacity': 0.53 });
+      letter(0, 0, { fill: '#f4f6f8' });
+      svg.appendChild(g);
+      syncBadge(svg, faceKey);
+    }
     if (faceData.ring) {
       svg.appendChild(createSvgEl('g', { 'data-role': 'ring-text', 'data-text-sec': 'dial_print' }));
       drawRingText(svg, faceKey);
@@ -489,6 +557,9 @@
         fill: resolveSectionColor(faceKey, sec),
         'data-text-sec': sec,
         'data-text-key': t.key,
+        // Turned or slanted lines, narrowed to their room (Circuit)
+        ...(t.transform ? { transform: t.transform } : {}),
+        ...(t.section ? { 'data-arc-fit': t.maxW } : {}),
       });
       el.textContent = state.texts[faceKey][t.key] || '';
       svg.appendChild(el);
@@ -560,7 +631,21 @@
     }
   }
 
-  // The day in two letters and the day of the month, in dots (SolarFace.showDate)
+  // The badge shows only when it has a letter or two
+  function syncBadge(svg, faceKey) {
+    const g = svg.querySelector('[data-role="badge"]');
+    if (g) g.style.display = (state.texts[faceKey].badge || '').trim() ? '' : 'none';
+  }
+
+  // The seconds in segment digits (CircuitFace.showSeconds)
+  function drawSegSeconds(g, seg, sec) {
+    const text = String(sec).padStart(2, '0');
+    if (g.dataset.text === text) return;
+    g.dataset.text = text;
+    [...g.children].forEach((p, i) => p.setAttribute('d', seg.digits[text[i]]));
+  }
+
+  // The day in two letters and the day of the month, in dots, each row leaning left by lcd.lean (SolarFace.showDate)
   function drawDotLcd(path, lcd, text) {
     if (path.dataset.text === text) return;
     path.dataset.text = text;
@@ -569,7 +654,7 @@
       (lcd.chars[ch] || []).forEach((row, r) => {
         for (let c = 0; c < 5; c++) {
           if (row & (1 << (4 - c))) {
-            const x = (200 + lcd.x[i] + c * lcd.pitch[0]).toFixed(2);
+            const x = (200 + lcd.x[i] + c * lcd.pitch[0] - r * (lcd.lean || 0)).toFixed(2);
             const y = (200 + lcd.y + r * lcd.pitch[1]).toFixed(2);
             d += `M${x},${y}h${lcd.dot[0]}v${lcd.dot[1]}h${-lcd.dot[0]}z`;
           }
@@ -1017,6 +1102,8 @@
     }
     const dotEl = svg.querySelector('[data-role="dot-lcd"]');
     if (dotEl) drawDotLcd(dotEl, DATA.analog[faceKey].lcd, DAYS_2[now.getDay()] + dStr.padStart(2, ' '));
+    const segEl = svg.querySelector('[data-role="seg-sec"]');
+    if (segEl) drawSegSeconds(segEl, DATA.analog[faceKey].seg, rawSec);
     const lcdEl = svg.querySelector('[data-role="lcd-day"]');
     const lcdDate = `${now.getMonth() + 1}/${dStr}`;
     if (lcdEl && lcdEl.dataset.date !== lcdDate) {
@@ -1054,6 +1141,7 @@
           el.textContent = state.texts[faceKey][k] || '';
         }
         drawRingText(custSvg, faceKey);
+        syncBadge(custSvg, faceKey);
         for (const el of custSvg.querySelectorAll('[data-arc-fit]')) fitArcText(el);
       }
     }
