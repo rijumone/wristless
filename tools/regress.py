@@ -453,7 +453,10 @@ def web(out):
                                  f"scrollTo({{top:t+{i}*(r.offsetHeight-innerHeight)/{max(n - 1, 1)},behavior:'instant'}})}})"
                                  "</script><img src=slow?3 style='position:fixed;width:1px'></body>")
             open(os.path.join(site, f"deck{i}.html"), "w").write(page)
-            shot(f"card_{i + 1:02d}.png", f"deck{i}.html")
+            # Firefox's screenshot of a top-level page is taken from the top; inside a frame the scroll holds
+            open(os.path.join(site, f"card{i}.html"), "w").write(
+                f"<body style=margin:0><iframe src=deck{i}.html style='width:1440px;height:900px;border:0'></iframe>")
+            shot(f"card_{i + 1:02d}.png", f"card{i}.html")
         shots = [os.path.join(out, f"card_{i + 1:02d}.png") for i in range(n)]
         check("website: every card screenshot taken", all(os.path.exists(s) for s in shots), f"{n} cards in {out}")
     finally:
