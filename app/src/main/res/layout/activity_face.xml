@@ -184,6 +184,35 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/badge_flip_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="#FF1E2024"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <Switch
+                android:id="@+id/badge_flip_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:saveEnabled="false"
+                android:text="@string/badge_flip_title"
+                android:textColor="#FFEDEDED"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/badge_flip_body"
+                android:textColor="#FF9EA2A8"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/colors_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

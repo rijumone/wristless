@@ -145,6 +145,8 @@ public class FaceActivity extends Activity {
             setUpSweepCard(ReefFace.sweepSetting(this), R.string.sweep_body_reef, on -> ReefFace.setSweep(this, on));
         } else if (face == Face.SUNSET) {
             setUpSweepCard(SunsetFace.sweepSetting(this), R.string.sweep_body_sunset, on -> SunsetFace.setSweep(this, on));
+        } else if (face == Face.CIRCUIT) {
+            setUpBadgeFlipCard();
         }
         findViewById(R.id.allow_exact).setOnClickListener(v -> startActivity(ExactAlarmActivity.settingsIntent(this)));
     }
@@ -194,6 +196,18 @@ public class FaceActivity extends Activity {
         sweep.setChecked(checked);
         sweep.setOnCheckedChangeListener((v, on) -> {
             setting.accept(on);
+            face.updateAll(this);
+            showPreview();
+        });
+    }
+
+    /** Circuit: whether the badge's letters are drawn upside down. */
+    private void setUpBadgeFlipCard() {
+        findViewById(R.id.badge_flip_card).setVisibility(View.VISIBLE);
+        Switch flip = findViewById(R.id.badge_flip_switch);
+        flip.setChecked(CircuitFace.badgeFlipSetting(this));
+        flip.setOnCheckedChangeListener((v, on) -> {
+            CircuitFace.setBadgeFlip(this, on);
             face.updateAll(this);
             showPreview();
         });

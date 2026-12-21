@@ -39,7 +39,8 @@ final class CircuitGeometry {
                     4.08f, 25.84f, -12.0f, 0.0f, "dial_print"),
     };
 
-    /** The badge: its middle, size, corner radius, rim and letter height. */
+    /** The badge: its middle, size, corner radius, rim and letter height, and how much of the letter's
+     * cap height is cut from each side of its strokes. */
     static final float BADGE_X = 0.00f;
     static final float BADGE_Y = -71.57f;
     static final float BADGE_W = 41.14f;
@@ -47,6 +48,7 @@ final class CircuitGeometry {
     static final float BADGE_R = 6.46f;
     static final float BADGE_RIM = 2.04f;
     static final float BADGE_CAP = 17.00f;
+    static final float BADGE_THIN = 0.03f;
 
     /** The day and date in dots: each character's first column, the top row, pitch, dot size and lean. */
     static final float[] DOT_X = {59.84f, 74.36f, 84.32f, 93.84f};

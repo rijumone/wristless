@@ -134,7 +134,8 @@ the day and date in leaning dots at 3, and the seconds in LCD digits above 6. A 
 framed lume hands and indices (a double one at 12) tell the time. Its printed text is editable: a badge above the
 middle and the upper text with a smaller line below it (all three empty by default: the badge is drawn only when it
 has a letter or two), `RESET`, `LIGHT`, `MODE`, `START`, `WR 10BAR`, `SAPPHIRE`, `SPL`, `LAP`, `DST`, `RCVD`, `JAPAN`
-and `MOV'T`. The seconds run on their own ([see below](#circuit)), and the day and date are redrawn at midnight.
+and `MOV'T`. The badge's letters are drawn upside down unless the "Upside-down badge letter" switch on its page is
+turned off. The seconds run on their own ([see below](#circuit)), and the day and date are redrawn at midnight.
 
 ### Colours
 
@@ -211,7 +212,10 @@ drawn into the dial's bitmap. The widget picker shows one static picture, `solar
 displays. The day and date are dots drawn into a bitmap at midnight, as on Solar. The seconds use World Time's
 wheel ([below](#world-time)): a second `AnalogClock`, whose seconds hand carries all 60 numbers in segment digits
 (`circuit_sec_wheel.xml`), turns in a small window that clips the rest. So the seconds need no alarm, no service and
-no permission. The badge, upper text and the line below it are bitmaps too, and drawn only when they have text.
+no permission. The badge, upper text and the line below it are bitmaps too, and drawn only when they have text. The
+badge's letters are thinned: each is filled on a layer of its own, then a stroke along its outline in `DST_OUT`
+cuts 3% of the cap height from inside every edge (the website does the same with an SVG mask). They are mirrored top
+to bottom round the badge's middle by default (`CircuitFace.badgeFlipSetting`); changing the switch redraws the widgets.
 
 ### World Time
 
@@ -315,7 +319,8 @@ of dark rings, each a little more opaque than the last.
 `CircuitArt.java`, the seconds digits and their wheel, the still picture for the widget picker, and
 `CircuitGeometry.java` with the places of its text, badge, dots and seconds window), and also writes the face's line
 in `docs/watches-data.js`; `--svg FILE` writes a preview at 10:08:36, and `--text` fills the badge and the upper
-text with sample words. It is measured in the pixels of a reference photo, with the hands' pivot as the centre.
+text with sample words (the badge's letter upside down, or upright with `--upright`). It is measured in the pixels
+of a reference photo, with the hands' pivot as the centre.
 The analog generators share `tools/dialkit.py` (colour layers, hand parts, glyph outlines as paths,
 Java metadata).
 
@@ -430,14 +435,16 @@ All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/
 | Chrono: `WR 100M`, `MINUTE`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 600 | as above |
 | Chrono: date | Michroma | as above |
 | Chrono: bezel and subdial numerals | this project's own outlines (`tools/gen_chrono.py`) | drawn in the dial |
-| Circuit: badge letter, upper text (slanted), line below it, `RESET`, `LIGHT`, `MODE`, `START`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 700 | as above |
+| Circuit: badge letter | Krona One, thinned, upside down by default | `res/font/krona_one.ttf` |
+| Circuit: upper text (slanted), line below it, `RESET`, `LIGHT`, `MODE`, `START`, `JAPAN`, `MOV'T` | Archivo, width 125, weight 700 | `res/font/archivo_expanded_bold.ttf` |
 | Circuit: `WR 10BAR`, `SAPPHIRE`, `SPL`, `LAP`, `DST`, `RCVD` | Archivo, width 125, weight 600 | as above |
 | Circuit: bezel numerals | Archivo, width 125, weight 700, slanted | drawn in the dial |
 | Circuit: subdial numerals | Archivo, width 100, weight 600 | drawn in the dial |
 | Circuit: day and date, seconds | this project's own dots and segments (`tools/gen_circuit.py`) | `CircuitGeometry.java`, `circuit_sec_*.xml` |
 
 The Archivo, Tinos and Michroma files are static instances of the variable fonts, cut down to Latin
-characters; Pinyon Script is cut down the same way. The Dial LCD fonts are this project's own.
+characters; Pinyon Script is cut down the same way. Krona One is the unchanged upstream file. The Dial LCD fonts are
+this project's own.
 
 ## Build
 

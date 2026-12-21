@@ -3,12 +3,17 @@ package io.github.rijumone.wristless;
 import static io.github.rijumone.wristless.CircuitGeometry.*;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
 import android.util.TypedValue;
 import android.view.View;
@@ -25,7 +30,7 @@ import java.time.LocalDate;
  * <p>The seconds display needs no app work: its digits ride on a wheel, the second hand of an AnalogClock far
  * larger than the face, behind a small window that clips the rest (as on World Time). The day and date are dots
  * drawn here and, like the analog faces' date windows, redrawn at midnight, so the face needs no exact alarms.
- * The badge is drawn only when it has text.
+ * The badge is drawn only when it has text, its letters thinned and, unless the user turns it off, upside down.
  */
 public final class CircuitFace {
 
@@ -55,6 +60,9 @@ public final class CircuitFace {
     private static final String[] DAYS = {"MO", "TU", "WE", "TH", "FR", "SA", "SU"};
     /** Leave a little room in each text box so rounding never clips the last letter. */
     private static final float FIT = 0.94f;
+
+    private static final String PREFS = "circuit_settings";
+    private static final String KEY_BADGE_FLIP = "badge_flip";
 
     private CircuitFace() {
     }
@@ -118,7 +126,7 @@ public final class CircuitFace {
         FaceText.showImage(views, label.viewId, bitmap, text, boxW * u, boxH * u, label.x * u, label.y * u);
     }
 
-    /** The badge: a red rounded square in a steel rim, with the text in bold white letters. */
+    /** The badge: a red rounded square in a steel rim, with the text in white letters. */
     private static void drawBadge(Context context, RemoteViews views, int red, float u, float density) {
         String text = DialTexts.get(context, DialTexts.CIRCUIT_BADGE);
         if (text.isEmpty()) {
@@ -152,8 +160,9 @@ public final class CircuitFace {
         paint.setColor(0x26FFFFFF);
         canvas.drawRoundRect(-w + rim + 1f, -h + rim + 0.6f, w - rim - 1f, -h * 0.05f, rf, rf, paint);
 
-        // The letters: white to pale steel, over a soft dark shadow, narrowed to fit.
-        Paint letter = FaceText.paint(context, R.font.archivo_expanded_bold, Color.WHITE);
+        // The letters: white to pale steel, over a soft dark shadow, narrowed to fit, thinned, and mirrored top to
+        // bottom round the badge's middle unless the user turned that off. The light still comes from above.
+        Paint letter = FaceText.paint(context, R.font.krona_one, Color.WHITE);
         float capRatio = FaceText.capRatio(letter);
         letter.setTextSize(BADGE_CAP / capRatio);
         letter.setTextAlign(Paint.Align.CENTER);
@@ -163,12 +172,48 @@ public final class CircuitFace {
             letter.setTextScaleX(room / textW);
         }
         float base = BADGE_CAP / 2f;
+        Path glyphs = new Path();
+        letter.getTextPath(text, 0, text.length(), 0f, base, glyphs);
+        if (badgeFlipSetting(context)) {
+            Matrix flip = new Matrix();
+            flip.setScale(1f, -1f);
+            glyphs.transform(flip);
+        }
+        float thin = 2 * BADGE_THIN * BADGE_CAP;
+        Path shadow = new Path(glyphs);
+        shadow.offset(0.5f, 1.2f);
         letter.setColor(0x80000000);
-        canvas.drawText(text, 0.5f, base + 1.2f, letter);
+        drawThinned(canvas, shadow, letter, thin);
         letter.setShader(new LinearGradient(0, -base, 0, base, new int[]{0xFFFFFFFF, 0xFFE9ECEF, 0xFFB9BEC4},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawText(text, 0f, base, letter);
+        drawThinned(canvas, glyphs, letter, thin);
         FaceText.showImage(views, R.id.badge, bitmap, text, boxW * u, boxH * u, BADGE_X * u, BADGE_Y * u);
+    }
+
+    /** Fills the outline on a layer of its own, then cuts away a band of half the stroke width inside its edges. */
+    private static void drawThinned(Canvas canvas, Path outline, Paint fill, float stroke) {
+        int layer = canvas.saveLayer(null, null);
+        canvas.drawPath(outline, fill);
+        Paint cut = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cut.setStyle(Paint.Style.STROKE);
+        cut.setStrokeWidth(stroke);
+        cut.setStrokeJoin(Paint.Join.MITER);
+        cut.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+        canvas.drawPath(outline, cut);
+        canvas.restoreToCount(layer);
+    }
+
+    /** Whether the badge's letters are drawn upside down: on by default. */
+    static boolean badgeFlipSetting(Context context) {
+        return prefs(context).getBoolean(KEY_BADGE_FLIP, true);
+    }
+
+    static void setBadgeFlip(Context context, boolean flip) {
+        prefs(context).edit().putBoolean(KEY_BADGE_FLIP, flip).apply();
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     private static int darken(int color, float k) {

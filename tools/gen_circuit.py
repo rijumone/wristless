@@ -17,7 +17,8 @@ The seconds are digits on a wheel that an AnalogClock's second hand turns behind
 Time (see gen_world.py), so they run with no app work. The day and date are redrawn at midnight. The dial is
 split into colour layers and the hands into colour parts (see dialkit.py). Also writes the website's copy, the
 face's line of docs/watches-data.js. Run from the repo root (pass --svg FILE to also write a preview at
-10:08:36; --text to fill the badge and the upper lines with sample words in it):
+10:08:36; --text to fill the badge and the upper lines with sample words in it, its letter upside down as the
+app's setting is by default, or upright with --upright):
 
     python3 tools/gen_circuit.py
 """
@@ -161,9 +162,10 @@ SLOTS = {"brand": "CIRCUIT_BRAND", "sub": "CIRCUIT_SUB", "reset": "CIRCUIT_RESET
 BADGE = (0.0, -210.5, 121.0, 97.0, 19.0)  # centre x, y, width, height, corner radius
 BADGE_RIM = 6.0
 BADGE_CAP = 50.0
-BADGE_FONT = "archivo_expanded_bold"
+BADGE_FONT = "krona_one"
+BADGE_THIN = 0.03   # the letter is thinned by this much of its cap height on each side of every stroke
 WEB_FONTS = {"archivo_expanded_semibold": "ArchivoExpandedSemibold", "archivo_expanded_bold": "ArchivoExpandedBold",
-             "archivo_semibold": "ArchivoSemibold"}
+             "archivo_semibold": "ArchivoSemibold", "krona_one": "KronaOne"}
 
 
 def shade(colour, k):
@@ -282,9 +284,9 @@ def font(name):
     return _fonts[name]
 
 
-def text_path(name, text, cx, cy, cap, rot=0.0, skew=0.0, squeeze=1.0, width=None):
+def text_path(name, text, cx, cy, cap, rot=0.0, skew=0.0, squeeze=1.0, width=None, flip=False):
     """Text centred on (cx, cy) pixels at a cap height, turned rot degrees and slanted by skew (as Paint's
-    setTextSkewX), narrowed to fit width."""
+    setTextSkewX), narrowed to fit width; with flip, mirrored top to bottom round its middle."""
     n = font(name)
     k = cap * K / (n.y_max - n.y_min)
     names = [n.cmap[ord(c)] for c in text]
@@ -295,7 +297,8 @@ def text_path(name, text, cx, cy, cap, rot=0.0, skew=0.0, squeeze=1.0, width=Non
     base = Transform().translate(C + cx * K, C + cy * K).rotate(math.radians(rot)).transform((1, 0, skew, 1, 0, 0))
     x = -total * squeeze / 2
     for g in names:
-        n.glyphs[g].draw(TransformPen(pen, base.translate(x, cap * K / 2).scale(k * squeeze, -k)))
+        n.glyphs[g].draw(TransformPen(pen, base.translate(x, -cap * K / 2).scale(k * squeeze, k) if flip
+                                      else base.translate(x, cap * K / 2).scale(k * squeeze, -k)))
         x += n.glyphs[g].width * k * squeeze
     return pen.getCommands()
 
@@ -788,7 +791,9 @@ def sec_digits_path(text):
 
 # --- Badge (only drawn by the app and the website when it has text; here for the sample preview) -------------
 
-def badge_body(letter):
+def badge_body(letter, flip=True):
+    """The badge with its letter upside down (the app's default) or upright. The letter is thinned by stroking its
+    edges in the badge's red, which is close enough for a preview; the app and the website cut the edges away."""
     cx, cy, w, h, r = BADGE
     body = dialkit.path_xml(poly(rounded_rect(cx + 2, cy + 4, w, h, r)), "#66000000")
     body += dialkit.path_xml(poly(rounded_rect(cx, cy, w, h, r)), "#FF7D8288")
@@ -796,8 +801,11 @@ def badge_body(letter):
     body += dialkit.path_xml(poly(rounded_rect(cx, cy, w - 2 * BADGE_RIM, h - 2 * BADGE_RIM, r - BADGE_RIM)), "#FF8E1220")
     body += dialkit.path_xml(poly(rounded_rect(cx, cy - 1.5, w - 2 * BADGE_RIM - 3, h - 2 * BADGE_RIM - 5, r - BADGE_RIM - 1)),
                              ACCENT)
-    body += dialkit.path_xml(text_path(BADGE_FONT, letter, cx + 1.5, cy + 2, BADGE_CAP), "#88000000")
-    body += dialkit.path_xml(text_path(BADGE_FONT, letter, cx, cy, BADGE_CAP), "#FFF4F6F8")
+    thin = f(2 * BADGE_THIN * BADGE_CAP * K)
+    shadow = text_path(BADGE_FONT, letter, cx + 1.5, cy + 2, BADGE_CAP, flip=flip)
+    body += dialkit.path_xml(shadow, "#88000000") + dialkit.path_xml(shadow, stroke=ACCENT, stroke_w=thin, join_round=False)
+    face = text_path(BADGE_FONT, letter, cx, cy, BADGE_CAP, flip=flip)
+    body += dialkit.path_xml(face, "#FFF4F6F8") + dialkit.path_xml(face, stroke=ACCENT, stroke_w=thin, join_round=False)
     return body
 
 
@@ -812,7 +820,7 @@ def preview_body(layers, parts, cap_body, at=(304.3, 51.6), day="SU30", sec="36"
     texts = {k: v for k, v, *_ in TEXT}
     if sample:
         texts.update(SAMPLE)
-        body += badge_body(SAMPLE["badge"])
+        body += badge_body(SAMPLE["badge"], flip="--upright" not in sys.argv)
     for key, _, name, capv, (x, y), width, rot, skew, section in TEXT:
         if texts[key]:
             body += dialkit.path_xml(text_path(name, texts[key], x, y, capv, rot, skew, width=width), DEFAULTS[section])
@@ -866,7 +874,8 @@ def web(layers, parts, cap_grey):
             "texts": texts,
             "badge": {"x": round(C + cx * K, 2), "y": round(C + cy * K, 2), "w": round(w * K, 2), "h": round(h * K, 2),
                       "r": round(r * K, 2), "rim": round(BADGE_RIM * K, 2), "font": WEB_FONTS[BADGE_FONT],
-                      "size": round(BADGE_CAP * K / cap_ratio(BADGE_FONT), 2), "cap": round(BADGE_CAP * K, 2)},
+                      "size": round(BADGE_CAP * K / cap_ratio(BADGE_FONT), 2), "cap": round(BADGE_CAP * K, 2),
+                      "thin": round(BADGE_THIN * BADGE_CAP * K, 3)},
             "lcd": {"x": [round(x * K, 2) for x in DOT_X], "y": round(DOT_TOP * K, 2),
                     "pitch": [round(v * K, 3) for v in DOT_PITCH], "dot": [round(v * K, 3) for v in DOT_SIZE],
                     "lean": round(DOT_LEAN * K, 3), "section": "lcd_ink", "ink": "#" + LCD_INK[3:].lower(),
@@ -895,11 +904,13 @@ def java_geometry(path, wheel_size):
         rows.append(f"                    {units(capv)}, {units(width)}, {rot:.1f}f, {skew}f, \"{section}\"),")
     cx, cy, w, h, r = BADGE
     rows += ["    };", "",
-             "    /** The badge: its middle, size, corner radius, rim and letter height. */",
+             "    /** The badge: its middle, size, corner radius, rim and letter height, and how much of the letter's",
+             "     * cap height is cut from each side of its strokes. */",
              f"    static final float BADGE_X = {units(cx)};", f"    static final float BADGE_Y = {units(cy)};",
              f"    static final float BADGE_W = {units(w)};", f"    static final float BADGE_H = {units(h)};",
              f"    static final float BADGE_R = {units(r)};", f"    static final float BADGE_RIM = {units(BADGE_RIM)};",
-             f"    static final float BADGE_CAP = {units(BADGE_CAP)};", "",
+             f"    static final float BADGE_CAP = {units(BADGE_CAP)};",
+             f"    static final float BADGE_THIN = {BADGE_THIN}f;", "",
              "    /** The day and date in dots: each character's first column, the top row, pitch, dot size and lean. */",
              "    static final float[] DOT_X = {" + ", ".join(units(x) for x in DOT_X) + "};",
              f"    static final float DOT_TOP = {units(DOT_TOP)};",

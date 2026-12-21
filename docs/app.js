@@ -198,6 +198,8 @@
     circuit: {
       name: 'Circuit',
       date: null,
+      // Switches, as on the face's page in the app (CircuitFace.badgeFlipSetting)
+      toggles: [{ key: 'badgeFlip', label: 'Upside-down badge letter', defaultVal: true }],
       // The positions come from tools/gen_circuit.py, with the artwork; the badge is drawn only when it has text
       texts: [
         { key: 'badge', label: 'Badge', defaultVal: '' },
@@ -301,6 +303,7 @@
     customizerFace: null,
     colors: {}, // faceKey -> { sectionKey: '#rrggbb' }
     texts: {},  // faceKey -> { textKey: 'value' }
+    toggles: {}, // faceKey -> { toggleKey: true/false }
   };
 
   function initDefaultState() {
@@ -312,6 +315,10 @@
       state.texts[key] = {};
       for (const t of ANALOG_META[key].texts) {
         state.texts[key][t.key] = t.defaultVal;
+      }
+      state.toggles[key] = {};
+      for (const t of ANALOG_META[key].toggles || []) {
+        state.toggles[key][t.key] = t.defaultVal;
       }
     }
     for (const key of Object.keys(DIGITAL_META)) {
@@ -398,6 +405,8 @@
 
   // Each copy of the Moon face needs its own clip path id, and each copy of Chrono its own arc for the text
   let moonWindows = 0;
+  // and each copy of Circuit its own mask for the badge letter
+  let badgeMasks = 0;
   let arcPaths = 0;
 
   // Render an analog watch into a container
@@ -476,16 +485,32 @@
       box(0, -0.35, b.w - 1, b.h - 1, b.r - 0.5, { fill: '#e8ebee' });
       box(0, 0, inner[0], inner[1], inner[2], { 'data-text-sec': 'accent-' });
       box(0, -0.5, inner[0] - 1, inner[1] - 1.7, inner[2] - 0.35, { 'data-text-sec': 'accent' });
+      // The letter is drawn through a mask: white text with black text stroked over it, so a band of b.thin is cut
+      // from inside its edges (the app strokes it out on a layer). Mirrored top to bottom when the switch is on.
+      const maskId = `badge-letter-${++badgeMasks}`;
+      const area = { x: b.x - b.w, y: b.y - b.h, width: 2 * b.w, height: 2 * b.h };
+      const mask = createSvgEl('mask', { id: maskId, maskUnits: 'userSpaceOnUse', ...area });
+      const flip = createSvgEl('g', { 'data-role': 'badge-flip' });
+      const letterAttrs = {
+        x: b.x, y: b.y + b.cap / 2, 'text-anchor': 'middle', 'font-family': b.font, 'font-size': b.size, 'data-text-key': 'badge',
+      };
+      const fill = createSvgEl('text', { ...letterAttrs, fill: '#ffffff' });
+      const cut = createSvgEl('text', { ...letterAttrs, fill: 'none', stroke: '#000000', 'stroke-width': 2 * b.thin });
+      // Measured to narrow the letters to fit (syncBadge); never shown
+      const measure = createSvgEl('text', { ...letterAttrs, visibility: 'hidden', 'data-role': 'badge-measure' });
+      for (const el of [fill, cut, measure]) el.textContent = state.texts[faceKey].badge || '';
+      flip.append(fill, cut);
+      mask.appendChild(flip);
+      g.append(mask, measure);
+      // The shadow, then the letter, each a box painted through the mask; the shadow's shifts the mask with it
       const letter = (dx, dy, attrs) => {
-        const el = createSvgEl('text', {
-          x: b.x + dx, y: b.y + dy + b.cap / 2, 'text-anchor': 'middle', 'font-family': b.font, 'font-size': b.size,
-          'data-arc-fit': (inner[0] - 2 * b.rim).toFixed(2), 'data-text-key': 'badge', ...attrs,
-        });
-        el.textContent = state.texts[faceKey].badge || '';
-        g.appendChild(el);
+        const shift = createSvgEl('g', { transform: `translate(${dx} ${dy})` });
+        shift.appendChild(createSvgEl('rect', { ...area, mask: `url(#${maskId})`, 'data-role': 'badge-paint', ...attrs }));
+        g.appendChild(shift);
       };
       letter(0.5, 0.7, { fill: '#000000', 'fill-opacity': 0.53 });
       letter(0, 0, { fill: '#f4f6f8' });
+      document.fonts?.load(`1em ${b.font}`);   // text only in a mask may not fetch it
       svg.appendChild(g);
       syncBadge(svg, faceKey);
     }
@@ -631,10 +656,36 @@
     }
   }
 
-  // The badge shows only when it has a letter or two
+  // The badge shows only when it has a letter or two, upside down unless that is switched off, and narrowed to fit
+  // (CircuitFace.drawBadge). The mask's letters are narrowed by a transform, not textLength, which Firefox doesn't
+  // redraw in a mask when it changes. Measured again once the font is in.
   function syncBadge(svg, faceKey) {
     const g = svg.querySelector('[data-role="badge"]');
-    if (g) g.style.display = (state.texts[faceKey].badge || '').trim() ? '' : 'none';
+    if (!g) return;
+    const text = state.texts[faceKey].badge || '';
+    g.style.display = text.trim() ? '' : 'none';
+    const flipOn = Boolean(state.toggles[faceKey]?.badgeFlip);
+    const b = DATA.analog[faceKey].badge;
+    const key = `${text} ${flipOn} ${document.fonts?.check(`1em ${b.font}`)}`;
+    if (g.dataset.synced === key) return;
+    const width = text.trim() ? g.querySelector('[data-role="badge-measure"]').getComputedTextLength() : 0;
+    const measured = width > 0 || !text.trim();   // a hidden copy measures nothing: try again once it shows
+    if (g.dataset.tried === `${key} ${measured}`) return;
+    g.dataset.tried = `${key} ${measured}`;
+    // Firefox doesn't always redraw a mask whose text changes or whose font arrives late: use a fresh copy
+    const old = g.querySelector('mask');
+    const mask = old.cloneNode(true);
+    mask.id = `badge-letter-${++badgeMasks}`;
+    old.replaceWith(mask);
+    for (const paint of g.querySelectorAll('[data-role="badge-paint"]')) paint.setAttribute('mask', `url(#${mask.id})`);
+    const room = b.w - 4 * b.rim;
+    const parts = [];
+    if (flipOn) parts.push(`translate(0 ${2 * b.y}) scale(1 -1)`);
+    if (width > room) parts.push(`translate(${b.x} 0) scale(${(room / width).toFixed(4)} 1) translate(${-b.x} 0)`);
+    const flip = g.querySelector('[data-role="badge-flip"]');
+    if (parts.length) flip.setAttribute('transform', parts.join(' '));
+    else flip.removeAttribute('transform');
+    if (measured) g.dataset.synced = key;
   }
 
   // The seconds in segment digits (CircuitFace.showSeconds)
@@ -1091,6 +1142,7 @@
       sub24El.setAttribute('transform', `rotate(${((dayMin / 1440) * 360).toFixed(2)} 200 200)`);
     }
     for (const el of svg.querySelectorAll('[data-arc-fit]')) fitArcText(el);
+    syncBadge(svg, faceKey);
     const discEl = svg.querySelector('[data-role="moon-disc"]');
     const today = now.toDateString();
     if (discEl && discEl.dataset.date !== today) {
@@ -1356,6 +1408,28 @@
       wrap.appendChild(lbl);
       wrap.appendChild(inp);
       textFieldsEl.appendChild(wrap);
+    }
+
+    // Switches, such as Circuit's upside-down badge letter
+    const togglesEl = document.getElementById('custToggles');
+    togglesEl.innerHTML = '';
+    for (const t of meta.toggles || []) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stage-sweep-toggle';
+      const show = () => {
+        const on = Boolean(state.toggles[faceKey][t.key]);
+        btn.classList.toggle('is-sweep', on);
+        btn.setAttribute('aria-pressed', String(on));
+        btn.textContent = `${t.label}: ${on ? 'on' : 'off'}`;
+      };
+      btn.addEventListener('click', () => {
+        state.toggles[faceKey][t.key] = !state.toggles[faceKey][t.key];
+        show();
+        refreshFaceInstances(faceKey);
+      });
+      show();
+      togglesEl.appendChild(btn);
     }
 
     // Color Pickers (Analog only)
