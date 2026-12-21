@@ -1,4 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon: Diver showing 10:10, with its seconds hand at 35. The hands are drawn for the whole dial (472
+     units across) and centred on it, so each is inset to its own size, then turned about the middle. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/diver_dial_full"
-    android:inset="20%" />
+    android:inset="20%">
+    <layer-list>
+        <item android:drawable="@drawable/diver_dial_full" />
+        <!-- Hour hand, 164 units: 10:10 is 305 degrees. -->
+        <item>
+            <inset android:inset="32.627%">
+                <rotate
+                    android:drawable="@drawable/diver_hour_full"
+                    android:fromDegrees="305"
+                    android:pivotX="50%"
+                    android:pivotY="50%"
+                    android:toDegrees="305" />
+            </inset>
+        </item>
+        <!-- Minute hand, 252 units. -->
+        <item>
+            <inset android:inset="23.305%">
+                <rotate
+                    android:drawable="@drawable/diver_minute_full"
+                    android:fromDegrees="60"
+                    android:pivotX="50%"
+                    android:pivotY="50%"
+                    android:toDegrees="60" />
+            </inset>
+        </item>
+        <!-- Seconds hand, 250 units. -->
+        <item>
+            <inset android:inset="23.517%">
+                <rotate
+                    android:drawable="@drawable/diver_second_full"
+                    android:fromDegrees="210"
+                    android:pivotX="50%"
+                    android:pivotY="50%"
+                    android:toDegrees="210" />
+            </inset>
+        </item>
+        <!-- The cap over the hands, 16 units. -->
+        <item>
+            <inset
+                android:drawable="@drawable/diver_cap_full"
+                android:inset="48.305%" />
+        </item>
+    </layer-list>
+</inset>

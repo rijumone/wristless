@@ -384,6 +384,10 @@ concentric outlines whose corners are fitted to the photo, from a straight chamf
 one. The squeeze of each line of print is worked out so the default text is as wide as on the photo.
 It reuses `gen_world.py`'s drawing helpers and accepts `--svg FILE`.
 
+The app's launcher icon (`res/drawable/ic_launcher_foreground.xml`) is Diver at 10:10, built from
+Diver's drawables. `tools/gen_favicon.py` writes the website's matching icon, `docs/assets/favicon.svg`,
+from the same drawables; `favicon.png` and `apple-touch-icon.png` are 180 px pictures of it.
+
 ## Fonts
 
 All fonts are under the SIL Open Font License 1.1; the licenses ship in `assets/licenses/`.
