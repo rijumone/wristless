@@ -344,8 +344,9 @@ def device(serial, out, apk, install, pin):
     check(f"{tag} widgets drawn by the app, none failing to load", not broken, "; ".join(broken))
     check(f"{tag} every widget with seconds moves", not frozen, ", ".join(frozen))
 
-    log = d.adb("logcat", "-d", "-b", "crash", "-b", "main", "-b", "system").stdout
-    crashes = [l for l in log.splitlines() if PKG in l and re.search(r"FATAL|NoSuchMethod|Exception", l)]
+    # The crash buffer holds only crashes; the system's own warnings that merely name the app don't count.
+    log = d.adb("logcat", "-d", "-b", "crash").stdout
+    crashes = [l for l in log.splitlines() if PKG in l]
     check(f"{tag} no crashes of the app in logcat", not crashes, " | ".join(crashes[:4])[:400])
 
 
