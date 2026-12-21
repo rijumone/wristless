@@ -1161,6 +1161,20 @@ button {
   display: none;
 }
 
+/* A setting with a few values, such as World Time's backlight */
+.cust-choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cust-choice-label {
+  margin-right: 0.2rem;
+  font-size: 0.82rem;
+  color: rgba(239, 252, 252, 0.72);
+}
+
 .cust-field {
   display: flex;
   flex-direction: column;

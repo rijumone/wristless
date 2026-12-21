@@ -18,7 +18,7 @@ Outputs (paths relative to the repo root):
   res/drawable/world_land.xml        land outlines for the map (Natural Earth, public domain)
   assets/zones.tsv                   time-zone id -> city name, latitude, longitude (tzdata)
   java/.../WorldGeometry.java        positions shared with WorldFace.java
-  docs/watches-data.js, docs/assets/watches/world.webp   the website's copy
+  docs/watches-data.js, docs/assets/watches/world.webp and world_lit.webp   the website's copy
 
 The seconds wheel: AnalogClock turns its second hand in whole-second steps. The wheel carries the
 60 two-digit numbers on a large circle, each pre-rotated so that the one turned into the seconds
@@ -636,6 +636,7 @@ def java(wheel_size, letters):
 
 def web(letters):
     """The website's copy of the numbers; docs/app.js draws the live parts from them."""
+    import world_art
     return {
         "viewBox": " ".join(f(v) for v in FACE_BOX), "image": "./assets/watches/world.webp",
         "ink": "#" + LCD_INK[3:], "shadow": SEG_SHADOW,
@@ -651,6 +652,11 @@ def web(letters):
         "map": {"win": MAP_WIN, "lon": sorted(MAP_LON), "lat": sorted(MAP_LAT), "land": land_path(), "grid": dots_grid(),
                 "landFill": "#" + LAND_INK[3:], "gridFill": "#" + GRID_INK[3:], "lcd": "#bef2dd"},
         "dial": {"c": DIAL_C, "hands": {k: dial_hand_path(v, DIAL_C) for k, v in DIAL_HANDS.items()}},
+        # With the backlight on, as WorldFace draws it: the lit picture (with the seconds', day's and date's ghosts),
+        # dark segments, the map in the light's colours, and the time's ghosts at this opacity.
+        "lit": {"image": "./assets/watches/world_lit.webp", "ink": world_art.LIT_INK.upper(), "ghost": world_art.GHOST,
+                "landFill": "#" + LIT_LAND[3:], "gridFill": "#" + LIT_GRID[3:], "gridOpacity": round(int(LIT_GRID[1:3], 16) / 255, 3),
+                "lcd": "#" + LIT_LCD[3:]},
     }
 
 
@@ -692,7 +698,9 @@ def main():
     painter, lit = world_art.paint_face(FACE_BOX, PAINT_SCALE, letters, ghosts=ghosts())
     full = preview(painter, letters)
     save_bitmaps("world", painter.image(), full)
-    lit.image().save(os.path.join(BITMAPS, "world_face_lit.webp"), quality=92, method=6)
+    lit_face = lit.image()
+    lit_face.save(os.path.join(BITMAPS, "world_face_lit.webp"), quality=92, method=6)
+    lit_face.save(os.path.join(DOCS, "assets", "watches", "world_lit.webp"), quality=92, method=6)
     if "--png" in sys.argv:
         full.save(sys.argv[sys.argv.index("--png") + 1])
 

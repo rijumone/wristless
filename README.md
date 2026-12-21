@@ -247,7 +247,8 @@ LCD's back plate as on a real one.
   it applies them, so switching between light and dark needs no work from the app. `gen_world.py` paints the lit
   watch too (`world_face_lit.webp`), with the faint ghosts of the seconds, day and date segments; `WorldFace` draws
   the time (with its ghosts), day, date, city and map both ways, and tints the hands, the seconds wheel and the
-  fallback `TextClock`.
+  fallback `TextClock`. The website's World Time has the same setting in its customiser, with Auto following the
+  device's dark mode as it changes (`world_lit.webp` and the `lit` colours in `watches-data.js`).
 
 ### Data Bank
 
@@ -350,7 +351,7 @@ pixels of the photos. This needs numpy,
 scipy, Pillow and cairocffi as well as fontTools.
 
 `tools/gen_world.py` writes World Time: the watch (`res/drawable-nodpi/world_face.webp`, lit `world_face_lit.webp`, the picker's
-`world_preview.webp` and the website's copy), and the small dial's hands, the seconds wheel and the map as vector
+`world_preview.webp` and the website's copies of both), and the small dial's hands, the seconds wheel and the map as vector
 drawables (`res/drawable/world_*.xml`). It also writes
 `assets/zones.tsv` from the tzdata in `/usr/share/zoneinfo`, the shared positions in
 `WorldGeometry.java`, and the map from `tools/ne_110m_land.geojson` (Natural Earth 1:110m land,
