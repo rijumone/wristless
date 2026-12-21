@@ -3,10 +3,21 @@
 The photo was taken from slightly off centre. The watch is drawn dead centre: its left half is painted
 and repeated on the right (Painter.square_on), then the display goes on top. It has no strap.
 """
+import copy
+
+import numpy as np
+from scipy.ndimage import gaussian_filter
+
 from paint import Linear, Painter, Radial, bar, both_sides, circle, curve, polar, poly, rpoly
 
 INK = "#0b1210"
 LCD = "#bef2dd"
+# With the backlight on (gen_world.py's lit face): the glow, from the middle of a window to its edges, and the dark
+# segments, as on a photo of the lit display.
+GLOW = [(0, "#f6a302"), (0.55, "#f38b01"), (1, "#e46c06")]     # from the middle out
+LIT_INK = "#5c1a04"
+LIT_SHADE = "#6a2000"                  # the frame's shadow on the lit LCD
+GHOST = 0.04                           # how faintly unlit segments show against the backlight
 AXIS = 637.3                           # the watch's centre line
 FLANK_EDGE, FLANK_STRETCH = 404.0, 1.22   # what lies outside the bezel is shown a little wider than on the photo's left
 PRINT = "#f1f2f6"
@@ -339,36 +350,62 @@ def paint_ring_print(p, letters):
     p.line(text, PRINT, 0.75, blur=0.1)
 
 
-def paint_window(p, d, frame, light=1.0):
+def glow(p, d, reach):
+    """The backlight: brightest in the middle of the window d, warmer and darker towards its edges."""
+    m = p.mask(d)
+    edge = 1 - np.clip(gaussian_filter(m, reach * p.s) * 2 - 1, 0, 1)      # 1 at the edge, 0 well inside
+    p.lay(m, GLOW[-1][1])
+    for (t0, colour), (t1, _) in reversed(list(zip(GLOW, GLOW[1:]))):
+        p.lay(m * np.clip((t1 - edge) / (t1 - t0), 0, 1), colour)
+
+
+def paint_window(p, d, frame, light=1.0, lit=False):
     """An LCD behind a black frame: the frame's shadow falls on it from the upper left."""
     p.line(frame, "#34374a", 1.4, 0.55, blur=0.6)
     p.fill(frame, "#020203")
+    m = p.mask(d)
+    if lit:
+        glow(p, d, 16)
+        p.inner_shadow(d, 2.6, 2.2, 2.2, LIT_SHADE, 0.45 * light)
+        p.line(d, "#ffc45a", 1.5, 0.5, blur=0.35, clip=m * p.mask(d, blur=0.2))
+        p.inner_shadow(d, 0.9, 0.8, 0.6, LIT_SHADE, 0.45 * light)
+        return
     p.fill(d, Linear(0, 340, 0, 620, [(0, "#bdf2dc"), (1, "#bff4df")]))
     p.inner_shadow(d, 2.6, 2.2, 2.2, "#1d3a33", 0.62 * light)
-    m = p.mask(d)
     p.line(d, "#eafff7", 1.5, 0.85, blur=0.35, clip=m * p.mask(d, blur=0.2))
     p.inner_shadow(d, 0.9, 0.8, 0.6, "#16302a", 0.5 * light)
 
 
-def paint_windows(p):
+def paint_windows(p, lit=False, ghosts=None):
+    """The LCDs, unlit or with the backlight on; lit, with the faint ghosts of their segments (a path)."""
     c = DIAL_C
+    ink, line = (LIT_INK, LIT_INK) if lit else (INK, "#0d1f1a")
     lcd = circle(*c, DIAL_LCD_R)
     p.fill(circle(*c, DIAL_LCD_R + 1.6), "#020203")
-    p.fill(lcd, LCD)
-    p.inner_shadow(lcd, 3.6, 3.4, 2.6, "#1d3a33", 0.8)
-    p.line(circle(*c, DIAL_LCD_R - 0.5), "#eafff7", 1.1, 0.7, blur=0.3, clip=p.mask(poly([(552, 421), (640, 340), (640, 500), (490, 500)])))
-    p.line(circle(*c, DIAL_RING_R), INK, 1.15, 0.92, blur=0.08)
-    p.fill(" ".join(bar(c, a, DIAL_DISC_R, DIAL_LCD_R, 1.25) for a in (0, 90, 180, 270)), INK, 0.9, blur=0.08)
-    p.fill(circle(*c, DIAL_DISC_R), "#07090a")
+    if lit:
+        glow(p, lcd, 20)
+        p.inner_shadow(lcd, 3.6, 3.4, 2.6, LIT_SHADE, 0.6)
+    else:
+        p.fill(lcd, LCD)
+        p.inner_shadow(lcd, 3.6, 3.4, 2.6, "#1d3a33", 0.8)
+        p.line(circle(*c, DIAL_LCD_R - 0.5), "#eafff7", 1.1, 0.7, blur=0.3,
+               clip=p.mask(poly([(552, 421), (640, 340), (640, 500), (490, 500)])))
+    p.line(circle(*c, DIAL_RING_R), ink, 1.15, 0.92, blur=0.08)
+    p.fill(" ".join(bar(c, a, DIAL_DISC_R, DIAL_LCD_R, 1.25) for a in (0, 90, 180, 270)), ink, 0.9, blur=0.08)
+    p.fill(circle(*c, DIAL_DISC_R), "#261410" if lit else "#07090a")
 
-    paint_window(p, STATUS, rpoly(grow([(650.3, 348.8, 15), (789.6, 348.8, 15), (789.6, 384.2, 15), (650.3, 384.2, 15)], STATUS_WIN, 6.2)))
-    paint_window(p, MAP, rpoly(grow([(649.2, 397.4, 16), (789.6, 397.4, 16), (789.6, 477, 16), (649.2, 477, 16)], MAP_WIN, 6.2)), 0.7)
+    paint_window(p, STATUS, rpoly(grow([(650.3, 348.8, 15), (789.6, 348.8, 15), (789.6, 384.2, 15), (650.3, 384.2, 15)], STATUS_WIN, 6.2)),
+                 lit=lit)
+    paint_window(p, MAP, rpoly(grow([(649.2, 397.4, 16), (789.6, 397.4, 16), (789.6, 477, 16), (649.2, 477, 16)], MAP_WIN, 6.2)), 0.7,
+                 lit=lit)
     paint_window(p, MAIN, rpoly([(480, 525, 16), (608, 525, 13), (640, 485, 13), (796, 485, 17), (796, 612.5, 8), (781.5, 627, 8), (497, 627, 8),
-                                 (480, 610.5, 8)]))
+                                 (480, 610.5, 8)]), lit=lit)
     main = p.mask(MAIN)
-    p.line(f"M{DIVIDER_X},491 V{TAB_LINE_Y}", "#0d1f1a", 1.3, 0.95, clip=main, blur=0.1)
-    p.line(f"M632,{TAB_LINE_Y + 0.3} L790,{TAB_LINE_Y - 0.3}", "#0d1f1a", 1.25, 0.95, clip=main, blur=0.1)
-    p.line(f"M650,{STATUS_LINE_Y} H790", "#0d1f1a", 1.2, 0.95, clip=p.mask(STATUS), blur=0.1)
+    if lit and ghosts:
+        p.fill(ghosts, LIT_INK, GHOST, clip=main)
+    p.line(f"M{DIVIDER_X},491 V{TAB_LINE_Y}", line, 1.3, 0.95, clip=main, blur=0.1)
+    p.line(f"M632,{TAB_LINE_Y + 0.3} L790,{TAB_LINE_Y - 0.3}", line, 1.25, 0.95, clip=main, blur=0.1)
+    p.line(f"M650,{STATUS_LINE_Y} H790", line, 1.2, 0.95, clip=p.mask(STATUS), blur=0.1)
 
 
 # Fixed print by the pushers: text, centre, turn, cap height, length.
@@ -376,7 +413,8 @@ SIDE_PRINT = [("ADJUST", 460.4, 432.3, -90, 8.6, 80.0), ("MODE", 464.6, 567.3, -
               ("LIGHT", 809.8, 399.6, 90, 8.7, 63.5), ("SEARCH", 809.8, 555.4, 90, 8.4, 90.0)]
 
 
-def paint_face(box, scale, letters, seed=11):
+def paint_face(box, scale, letters, seed=11, ghosts=None):
+    """The watch twice, as Painters: unlit, and with its LCDs backlit, showing the ghosts of their segments (a path)."""
     p = Painter(box, scale, seed=seed)
     paint_case(p)
     paint_sides(p)
@@ -392,8 +430,13 @@ def paint_face(box, scale, letters, seed=11):
         p.line(d, "#15191a", 1.8, 0.9, clip=solid)
     paint_panel(p)
     paint_ring_print(p, letters)
-    paint_windows(p)
     side = " ".join(letters.path(t, x, y, cap, width=w, deg=deg, tracking=1.5) for t, x, y, deg, cap, w in SIDE_PRINT)
-    p.fill(side, PRINT, blur=0.1)
-    p.line(side, PRINT, 0.9, blur=0.1, join="miter")
-    return p
+    faces = []
+    for lit in (False, True):
+        face = copy.copy(p)
+        face.px = p.px.copy()
+        paint_windows(face, lit, ghosts)
+        face.fill(side, PRINT, blur=0.1)
+        face.line(side, PRINT, 0.9, blur=0.1, join="miter")
+        faces.append(face)
+    return faces

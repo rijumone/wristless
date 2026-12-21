@@ -24,6 +24,9 @@ import java.util.Locale;
  * the launcher: the small dial's LCD hands, and the seconds, whose digits ride on a wheel turned
  * by a second hand behind a clipping window. Everything else (time, day and date, city, map and
  * the printed text) is drawn here into bitmaps.
+ *
+ * <p>With the backlight on, the LCDs glow amber: the watch is the lit picture, the segments and the hands are dark
+ * brown, and the ghosts of the time's unlit segments show faintly (the lit picture has the other ones).
  */
 public final class WorldFace extends LcdFace {
 
@@ -33,8 +36,14 @@ public final class WorldFace extends LcdFace {
     /** Corner radius of the map's window and of the colon's dots. */
     private static final float MAP_RADIUS = 9f, COLON_RADIUS = 2.2f;
 
+    /** The digits each place of the time can show, for the ghosts of their segments. */
+    private static final String[] TIME_GHOSTS = {"12", "0123456789", "012345", "0123456789"};
+
+    private static final String[] HAND_TINTS = {"setHourHandTintList", "setMinuteHandTintList", "setSecondHandTintList"};
+
     private WorldFace(Context context, float widthDp, float heightDp) {
-        super(context, R.layout.widget_world, FACE_X, FACE_Y, FACE_W, FACE_H, scaleFor(widthDp, heightDp));
+        super(context, R.layout.widget_world, FACE_X, FACE_Y, FACE_W, FACE_H, scaleFor(widthDp, heightDp),
+                Backlight.get(context, Face.WORLD));
     }
 
     /** dp per reference pixel for a widget of the given size. */
@@ -50,6 +59,7 @@ public final class WorldFace extends LcdFace {
         WorldFace face = new WorldFace(context, widthDp, heightDp);
         ZonedDateTime now = displayTime();
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
+        face.showWatch(R.id.face, R.drawable.world_face_smooth, R.drawable.world_face_lit_smooth);
         for (Label label : LABELS) {
             face.drawLabel(label);
         }
@@ -61,9 +71,15 @@ public final class WorldFace extends LcdFace {
             face.views.setViewVisibility(R.id.time_text, View.GONE);
         } else {
             face.placeTextClock(TIME_BOX[0], SEC_WIN[0] - 3f, TIME_TOP, TIME_BOTTOM);
+            face.setLcdColor(R.id.time_text, "setTextColor", INK, LIT_INK);
         }
         face.setBox(R.id.dial, DIAL_BOX);
         face.placeSecondsWheel(SEC_WIN, SEC_WHEEL_R, SEC_WHEEL_SIZE);
+        // The hands' drawables are in INK; a tint in its place keeps their shadows' opacity.
+        for (String tint : HAND_TINTS) {
+            face.setLcdTint(R.id.dial, tint, INK, LIT_INK);
+        }
+        face.setLcdTint(R.id.sec_wheel, "setSecondHandTintList", INK, LIT_INK);
         return face.views;
     }
 
@@ -92,49 +108,83 @@ public final class WorldFace extends LcdFace {
 
     private void drawTime(ZonedDateTime t) {
         Clock clock = new Clock(context, t);
+        showLcd(R.id.time, lit -> timeBitmap(clock, lit), clock.spoken, TIME_BOX);
+    }
+
+    private Bitmap timeBitmap(Clock clock, boolean lit) {
+        int ink = lit ? LIT_INK : INK;
         Bitmap bitmap = bitmap(TIME_BOX);
         Canvas canvas = canvas(bitmap, TIME_BOX);
-        drawLit(canvas, INK, SEG_SHADOW, (c, ink) -> {
-            drawDigits(c, ink, R.font.dial_lcd_bold, clock.digits, TIME_X, TIME_TOP, TIME_BOTTOM, 1f);
+        Paint pm = printPaint(R.font.michroma, ink, PM_CAP, PM_SQUEEZE, 0f);
+        if (lit) {
+            // Every segment once, in a layer that is faint as a whole.
+            canvas.saveLayerAlpha(null, Math.round(GHOST * 255f));
+            Paint ghost = paint(null, ink);
+            for (int i = 0; i < TIME_GHOSTS.length; i++) {
+                for (char digit : TIME_GHOSTS[i].toCharArray()) {
+                    drawDigits(canvas, ghost, R.font.dial_lcd_bold, String.valueOf(digit), new float[]{TIME_X[i]},
+                            TIME_TOP, TIME_BOTTOM, 1f);
+                }
+            }
+            drawPrint(canvas, pm, "PM", PM_CX, PM_CY, PM_CAP, TIME_BOX[2], PM_BOLD);
+            canvas.restore();
+        }
+        drawLit(canvas, ink, SEG_SHADOW, (c, paint) -> {
+            drawDigits(c, paint, R.font.dial_lcd_bold, clock.digits, TIME_X, TIME_TOP, TIME_BOTTOM, 1f);
             for (float[] dot : COLON) {
-                c.drawRoundRect(dot[0], dot[1], dot[2], dot[3], COLON_RADIUS, COLON_RADIUS, ink);
+                c.drawRoundRect(dot[0], dot[1], dot[2], dot[3], COLON_RADIUS, COLON_RADIUS, paint);
             }
         });
         if (clock.pm) {
-            Paint print = printPaint(R.font.michroma, INK, PM_CAP, PM_SQUEEZE, 0f);
-            drawPrint(canvas, print, "PM", PM_CX, PM_CY, PM_CAP, TIME_BOX[2], PM_BOLD);
+            drawPrint(canvas, pm, "PM", PM_CX, PM_CY, PM_CAP, TIME_BOX[2], PM_BOLD);
         }
-        showImage(R.id.time, bitmap, clock.spoken, TIME_BOX);
+        return bitmap;
     }
 
     private void drawDayDate(ZonedDateTime t) {
-        Bitmap bitmap = bitmap(DAY_BOX);
-        Canvas canvas = canvas(bitmap, DAY_BOX);
-        Paint ink = paint(null, INK);
         // The watch shows the day in English and the date month first, as here.
         String day = t.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US).toUpperCase(Locale.US);
+        showLcd(R.id.day_date, lit -> dayDateBitmap(t, day, lit),
+                day + " " + t.getMonthValue() + "-" + t.getDayOfMonth(), DAY_BOX);
+    }
+
+    private Bitmap dayDateBitmap(ZonedDateTime t, String day, boolean lit) {
+        Bitmap bitmap = bitmap(DAY_BOX);
+        Canvas canvas = canvas(bitmap, DAY_BOX);
+        Paint ink = paint(null, lit ? LIT_INK : INK);
         float[] xs = {DAY_X, DAY_X + DAY_PITCH, DAY_X + 2 * DAY_PITCH};
         drawDigits(canvas, ink, R.font.dial_lcd, day, xs, DAY_TOP, DAY_BOTTOM, 1f);
         drawDigits(canvas, ink, R.font.dial_lcd_bold, monthDay(t), DATE_X, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE);
         canvas.drawRect(DATE_DASH[0], DATE_DASH[1], DATE_DASH[2], DATE_DASH[3], ink);
-        showImage(R.id.day_date, bitmap, day + " " + t.getMonthValue() + "-" + t.getDayOfMonth(), DAY_BOX);
+        return bitmap;
     }
 
     /** City of the device's time zone and its UTC offset, in the window above the map. */
     private void drawCity(ZonedDateTime t) {
         Zones.Place place = Zones.current(context);
         String offset = Zones.offsetLabel(t.getOffset());
+        showLcd(R.id.city, lit -> cityBitmap(place, offset, lit), place.name + ", " + offset, CITY_WIN);
+    }
+
+    private Bitmap cityBitmap(Zones.Place place, String offset, boolean lit) {
         Bitmap bitmap = bitmap(CITY_WIN);
         Canvas canvas = canvas(bitmap, CITY_WIN);
-        Paint paint = printPaint(R.font.michroma, INK, CITY_CAP, CITY_SQUEEZE, CITY_TRACKING);
+        Paint paint = printPaint(R.font.michroma, lit ? LIT_INK : INK, CITY_CAP, CITY_SQUEEZE, CITY_TRACKING);
         float cx = (CITY_WIN[0] + CITY_WIN[2]) / 2f;
         drawPrint(canvas, paint, place.name.toUpperCase(Locale.ROOT), cx, CITY_Y[0], CITY_CAP, CITY_MAX_W, CITY_BOLD);
         drawPrint(canvas, paint, offset, cx, CITY_Y[1], CITY_CAP, CITY_MAX_W, CITY_BOLD);
-        showImage(R.id.city, bitmap, place.name + ", " + offset, CITY_WIN);
+        return bitmap;
     }
 
     /** Land in grey, the time zone's band of it dark, a dotted grid, and the city marked. */
     private void drawMap(ZonedDateTime t) {
+        Zones.Place place = Zones.current(context);
+        showLcd(R.id.map, lit -> mapBitmap(t, place, lit), context.getString(R.string.world_map_description, place.name),
+                MAP_WIN);
+    }
+
+    private Bitmap mapBitmap(ZonedDateTime t, Zones.Place place, boolean lit) {
+        int ink = lit ? LIT_INK : INK;
         float l = MAP_WIN[0], top = MAP_WIN[1], r = MAP_WIN[2], b = MAP_WIN[3];
         Bitmap bitmap = bitmap(MAP_WIN);
         Canvas canvas = canvas(bitmap, MAP_WIN);
@@ -146,10 +196,10 @@ public final class WorldFace extends LcdFace {
         Drawable land = context.getDrawable(R.drawable.world_land).mutate();
         land.setBounds(new Rect(0, 0, bitmap.getWidth(), bitmap.getHeight()));
         float zone = t.getOffset().getTotalSeconds() / 240f;        // degrees
-        drawLand(canvas, land, LAND, l, r);
-        drawLand(canvas, land, INK, along(MAP_LON, zone - 7.5f), along(MAP_LON, zone + 7.5f));
+        drawLand(canvas, land, lit ? LIT_LAND : LAND, l, r);
+        drawLand(canvas, land, ink, along(MAP_LON, zone - 7.5f), along(MAP_LON, zone + 7.5f));
 
-        Paint grid = paint(null, GRID);
+        Paint grid = paint(null, lit ? LIT_GRID : GRID);
         for (float x : MAP_GRID_X) {
             for (float y = top + 2f; y < b - 1f; y += 2.1f) {
                 canvas.drawRect(x - 0.4f, y, x + 0.4f, y + 0.9f, grid);
@@ -162,13 +212,12 @@ public final class WorldFace extends LcdFace {
         }
         canvas.drawRect(l, EQUATOR_Y - 0.5f, r, EQUATOR_Y + 0.5f, grid);
 
-        Zones.Place place = Zones.current(context);
         if (place.hasLocation) {
             float x = along(MAP_LON, place.lon), y = along(MAP_LAT, place.lat);
-            canvas.drawRect(x - 2f, y - 2f, x + 2f, y + 2f, paint(null, INK));
-            canvas.drawRect(x - 1f, y - 1f, x + 1f, y + 1f, paint(null, LCD));
+            canvas.drawRect(x - 2f, y - 2f, x + 2f, y + 2f, paint(null, ink));
+            canvas.drawRect(x - 1f, y - 1f, x + 1f, y + 1f, paint(null, lit ? LIT_LCD : LCD));
         }
-        showImage(R.id.map, bitmap, context.getString(R.string.world_map_description, place.name), MAP_WIN);
+        return bitmap;
     }
 
     private void drawLand(Canvas canvas, Drawable land, int color, float left, float right) {

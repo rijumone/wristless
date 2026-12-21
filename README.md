@@ -240,6 +240,14 @@ LCD's back plate as on a real one.
   each one comes with an inexact backup a few minutes after it, which the next tick pushes back
   (`Alarms.java`). It never fires while the ticks run; if they stop, the face switches to the
   `TextClock` within about a quarter of an hour. 5 Sports' GMT hand and Chrono's 24-hour hand use the same.
+- **Backlight.** The face's page has a *Backlight* setting, for all its widgets: *Auto* (the default) lights the
+  LCDs amber with dark segments, as the watch's light does, while the phone is in dark mode; *On* and *Off* keep it
+  so. For Auto the face hands the launcher both looks as the day and night variants of RemoteViews (`setIcon`,
+  `setColorInt` and `setColorStateList` with two values), and the launcher picks the one for its own mode whenever
+  it applies them, so switching between light and dark needs no work from the app. `gen_world.py` paints the lit
+  watch too (`world_face_lit.webp`), with the faint ghosts of the seconds, day and date segments; `WorldFace` draws
+  the time (with its ghosts), day, date, city and map both ways, and tints the hands, the seconds wheel and the
+  fallback `TextClock`.
 
 ### Data Bank
 
@@ -341,7 +349,7 @@ grain) that works in the pixels of the reference photo; `tools/world_art.py`, `t
 pixels of the photos. This needs numpy,
 scipy, Pillow and cairocffi as well as fontTools.
 
-`tools/gen_world.py` writes World Time: the watch (`res/drawable-nodpi/world_face.webp`, the picker's
+`tools/gen_world.py` writes World Time: the watch (`res/drawable-nodpi/world_face.webp`, lit `world_face_lit.webp`, the picker's
 `world_preview.webp` and the website's copy), and the small dial's hands, the seconds wheel and the map as vector
 drawables (`res/drawable/world_*.xml`). It also writes
 `assets/zones.tsv` from the tzdata in `/usr/share/zoneinfo`, the shared positions in

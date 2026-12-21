@@ -31,6 +31,7 @@ final class WorldGeometry {
     static final float DATE_TOP = 496.8f;
     static final float DATE_BOTTOM = 525.6f;
     static final float DATE_SQUEEZE = 0.91f;
+    static final float GHOST = 0.04f;
 
     static final float[] DIAL_BOX = {494.7f, 364.2f, 609.7f, 479.2f};
     static final float[] SEC_WIN = {711.5f, 559.5f, 784f, 616f};
@@ -89,6 +90,10 @@ final class WorldGeometry {
     static final int LAND = 0xFF526A60;
     static final int GRID = 0xCC20352E;
     static final int LCD = 0xFFBEF2DD;
+    static final int LIT_INK = 0xFF5C1A04;
+    static final int LIT_LAND = 0xFFB4470A;
+    static final int LIT_GRID = 0xB0702204;
+    static final int LIT_LCD = 0xFFF59D04;
 
     /** The editable print, in DialTexts.WORLD_SLOTS' order. */
     static final LcdFace.Label[] LABELS = {

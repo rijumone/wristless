@@ -1,11 +1,13 @@
 package io.github.rijumone.wristless;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.Icon;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.View;
@@ -62,14 +64,21 @@ abstract class LcdFace {
     private final float centerX, centerY;
     final float k;        // dp per unit
     final float density;
+    /** The backlight to draw for; a face without the setting stays unlit. */
+    final Backlight.Mode backlight;
 
     LcdFace(Context context, int layout, float x, float y, float width, float height, float k) {
+        this(context, layout, x, y, width, height, k, Backlight.Mode.OFF);
+    }
+
+    LcdFace(Context context, int layout, float x, float y, float width, float height, float k, Backlight.Mode backlight) {
         this.context = context;
         this.views = new RemoteViews(context.getPackageName(), layout);
         this.centerX = x + width / 2f;
         this.centerY = y + height / 2f;
         this.k = k;
         this.density = context.getResources().getDisplayMetrics().density;
+        this.backlight = backlight;
     }
 
     // --- Print ------------------------------------------------------------------------------------
@@ -214,6 +223,54 @@ abstract class LcdFace {
         float h = bottom - top;
         setBox(R.id.time_text, left, top - 0.3f * h, right, bottom + 0.33f * h);
         views.setTextViewTextSize(R.id.time_text, TypedValue.COMPLEX_UNIT_DIP, h * 1.36f * k);
+    }
+
+    // --- Backlight --------------------------------------------------------------------------------
+    //
+    // Lit or unlit as the setting asks. For Auto the views get both, as RemoteViews' day and night variants, and
+    // whoever shows them (the launcher, the app's preview) picks by its own dark mode when it applies them.
+
+    /** An LCD picture, drawn unlit or lit. */
+    interface Lcd {
+        Bitmap draw(boolean lit);
+    }
+
+    final void showLcd(int id, Lcd lcd, String description, float[] box) {
+        if (backlight == Backlight.Mode.AUTO) {
+            views.setViewVisibility(id, View.VISIBLE);
+            views.setIcon(id, "setImageIcon", Icon.createWithBitmap(lcd.draw(false)), Icon.createWithBitmap(lcd.draw(true)));
+            views.setContentDescription(id, description);
+            setBox(id, box);
+        } else {
+            showImage(id, lcd.draw(backlight == Backlight.Mode.ON), description, box);
+        }
+    }
+
+    /** The painted watch, unlit or lit. */
+    final void showWatch(int id, int unlit, int lit) {
+        if (backlight == Backlight.Mode.AUTO) {
+            views.setIcon(id, "setImageIcon", Icon.createWithResource(context, unlit), Icon.createWithResource(context, lit));
+        } else {
+            views.setImageViewResource(id, backlight == Backlight.Mode.ON ? lit : unlit);
+        }
+    }
+
+    /** A colour set with a view's method that takes one, such as setTextColor. */
+    final void setLcdColor(int id, String method, int unlit, int lit) {
+        if (backlight == Backlight.Mode.AUTO) {
+            views.setColorInt(id, method, unlit, lit);
+        } else {
+            views.setInt(id, method, backlight == Backlight.Mode.ON ? lit : unlit);
+        }
+    }
+
+    /** A tint set with a view's method that takes a ColorStateList, such as an AnalogClock's hand tints. */
+    final void setLcdTint(int id, String method, int unlit, int lit) {
+        if (backlight == Backlight.Mode.AUTO) {
+            views.setColorStateList(id, method, ColorStateList.valueOf(unlit), ColorStateList.valueOf(lit));
+        } else {
+            views.setColorStateList(id, method, ColorStateList.valueOf(backlight == Backlight.Mode.ON ? lit : unlit));
+        }
     }
 
     // --- Helpers ----------------------------------------------------------------------------------

@@ -11,6 +11,7 @@ writes to WorldGeometry.java, and the website (docs/app.js) uses the same number
 
 Outputs (paths relative to the repo root):
   res/drawable-nodpi/world_face.webp     the watch, without its editable print and live parts
+  res/drawable-nodpi/world_face_lit.webp the watch with its backlight on
   res/drawable-nodpi/world_preview.webp  the same with everything showing, for the widget picker
   res/drawable/world_dial_*.xml      LCD hands for the small dial (an AnalogClock)
   res/drawable/world_sec_*.xml       seconds digits on a wheel turned by an AnalogClock's second hand
@@ -63,6 +64,12 @@ PAINT_SCALE = 2.1
 LCD_INK = "#FF0A0F0E"                    # active segments
 LAND_INK = "#FF526A60"                   # land outside the time zone's band
 GRID_INK = "#CC20352E"
+# With the backlight on (world_art.py paints the glow, with its segments in world_art.LIT_INK): land, grid and the
+# light, as on a photo of it lit.
+LIT_LAND = "#FFB4470A"
+LIT_GRID = "#B0702204"
+LIT_LCD = "#FFF59D04"
+DAY_NAMES = ("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
 # A lit segment's soft shadow on the LCD's back plate, as a few faint copies: x, y, opacity.
 SEG_SHADOW = [(2.6, 0.9, 0.09), (3.5, 1.3, 0.09), (4.4, 1.7, 0.08)]
 
@@ -470,6 +477,21 @@ def seg_text(font_path, text, xs, top, bottom, squeeze=1.0):
     return pen.getCommands()
 
 
+def ghost(font_path, chars, x, top, bottom, squeeze=1.0):
+    """Every segment that the characters light at one place."""
+    return seg_text(font_path, chars, [x] * len(chars), top, bottom, squeeze)
+
+
+def ghosts():
+    """The segments of the seconds, day and date, for their faint ghosts on the lit face. WorldFace adds the time's."""
+    digits = "0123456789"
+    parts = [ghost(SEG_FONT, chars, x, SEC_TOP, SEC_BOTTOM) for chars, x in zip(("012345", digits), SEC_X)]
+    parts += [ghost(DAY_FONT, "".join(name[i] for name in DAY_NAMES), DAY_X + i * DAY_PITCH, DAY_TOP, DAY_BOTTOM) for i in range(3)]
+    parts += [ghost(SEG_FONT, chars, x, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE) for chars, x in zip(("1", digits, "0123", digits), DATE_X)]
+    parts.append(poly([DATE_DASH[:2], (DATE_DASH[2], DATE_DASH[1]), DATE_DASH[2:], (DATE_DASH[0], DATE_DASH[3])]))
+    return " ".join(parts)
+
+
 def shadowed(p, d, ink=LCD_INK, shadow=SEG_SHADOW):
     """Paints LCD segments with their shadow."""
     for dx, dy, op in shadow:
@@ -572,6 +594,7 @@ def java_end(cls, lines):
 
 
 def java(wheel_size, letters):
+    import world_art
     x0, y0, w, h = FACE_BOX
     floats = {
         "FACE_X": x0, "FACE_Y": y0, "FACE_W": w, "FACE_H": h,
@@ -583,6 +606,7 @@ def java(wheel_size, letters):
         "PM_CX": PM_CX, "PM_CY": PM_CY, "PM_CAP": PM_CAP, "PM_BOLD": PM_BOLD, "PM_SQUEEZE": PM_W / letters.width("PM", PM_CAP),
         "DAY_TOP": DAY_TOP, "DAY_BOTTOM": DAY_BOTTOM, "DAY_X": DAY_X, "DAY_PITCH": DAY_PITCH,
         "DATE_TOP": DATE_TOP, "DATE_BOTTOM": DATE_BOTTOM, "DATE_SQUEEZE": DATE_SQUEEZE,
+        "GHOST": world_art.GHOST,
     }
     r = DIAL_LCD_R
     arrays = {
@@ -594,7 +618,9 @@ def java(wheel_size, letters):
         "SEG_SHADOW": SEG_SHADOW,
     }
     lines = java_constants("WorldGeometry", "tools/gen_world.py", floats, arrays,
-                           {"INK": LCD_INK, "LAND": LAND_INK, "GRID": GRID_INK, "LCD": "#FFBEF2DD"})
+                           {"INK": LCD_INK, "LAND": LAND_INK, "GRID": GRID_INK, "LCD": "#FFBEF2DD",
+                            "LIT_INK": "#FF" + world_art.LIT_INK[1:].upper(), "LIT_LAND": LIT_LAND, "LIT_GRID": LIT_GRID,
+                            "LIT_LCD": LIT_LCD})
     lines += ["", "    /** The editable print, in DialTexts.WORLD_SLOTS' order. */",
               "    static final LcdFace.Label[] LABELS = {"]
     ids = {"top": "text_top", "brand": "text_brand", "alarms": "text_alarms", "wr": "text_wr", "battery": "text_battery",
@@ -663,9 +689,10 @@ def main():
     write(os.path.join(JAVA, "WorldGeometry.java"), java(wheel_size, letters))
     write_web_face(os.path.join(DOCS, "watches-data.js"), "world", web(letters), kind="digital")
 
-    painter = world_art.paint_face(FACE_BOX, PAINT_SCALE, letters)
+    painter, lit = world_art.paint_face(FACE_BOX, PAINT_SCALE, letters, ghosts=ghosts())
     full = preview(painter, letters)
     save_bitmaps("world", painter.image(), full)
+    lit.image().save(os.path.join(BITMAPS, "world_face_lit.webp"), quality=92, method=6)
     if "--png" in sys.argv:
         full.save(sys.argv[sys.argv.index("--png") + 1])
 

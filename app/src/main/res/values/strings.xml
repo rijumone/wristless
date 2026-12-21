@@ -165,6 +165,11 @@
     <string name="sweep_body_sunset">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. Turn it off for all your Sunset widgets to save some battery while your home screen is showing.</string>
     <string name="badge_flip_title">Upside-down badge letter</string>
     <string name="badge_flip_body">Mirrors the badge\'s text top to bottom on all your Circuit widgets.</string>
+    <string name="backlight_title">Backlight</string>
+    <string name="backlight_body">Lights the display amber. Auto turns it on while your phone is in dark mode.</string>
+    <string name="backlight_auto">Auto</string>
+    <string name="backlight_on">On</string>
+    <string name="backlight_off">Off</string>
 
     <string name="default_brand" translatable="false"></string>
     <string name="world_default_top" translatable="false">WORLD TIME</string>

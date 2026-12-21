@@ -183,6 +183,74 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- An LCD face's backlight: Auto, On or Off. -->
+        <LinearLayout
+            android:id="@+id/backlight_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="#FF1E2024"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/backlight_title"
+                android:textColor="#FFEDEDED"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/backlight_body"
+                android:textColor="#FF9EA2A8"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/backlight_choice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/backlight_auto"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:text="@string/backlight_auto"
+                    android:textColor="#FFEDEDED"
+                    android:textSize="15sp" />
+
+                <RadioButton
+                    android:id="@+id/backlight_on"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:text="@string/backlight_on"
+                    android:textColor="#FFEDEDED"
+                    android:textSize="15sp" />
+
+                <RadioButton
+                    android:id="@+id/backlight_off"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:text="@string/backlight_off"
+                    android:textColor="#FFEDEDED"
+                    android:textSize="15sp" />
+            </RadioGroup>
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/badge_flip_card"
             android:layout_width="match_parent"

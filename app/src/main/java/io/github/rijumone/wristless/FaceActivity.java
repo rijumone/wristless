@@ -17,6 +17,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -148,6 +149,9 @@ public class FaceActivity extends Activity {
         } else if (face == Face.CIRCUIT) {
             setUpBadgeFlipCard();
         }
+        if (Backlight.has(face)) {
+            setUpBacklightCard();
+        }
         findViewById(R.id.allow_exact).setOnClickListener(v -> startActivity(ExactAlarmActivity.settingsIntent(this)));
     }
 
@@ -208,6 +212,23 @@ public class FaceActivity extends Activity {
         flip.setChecked(CircuitFace.badgeFlipSetting(this));
         flip.setOnCheckedChangeListener((v, on) -> {
             CircuitFace.setBadgeFlip(this, on);
+            face.updateAll(this);
+            showPreview();
+        });
+    }
+
+    /** An LCD face's backlight, for all its widgets: Auto (with the phone's dark mode), On or Off. */
+    private void setUpBacklightCard() {
+        findViewById(R.id.backlight_card).setVisibility(View.VISIBLE);
+        int[] ids = {R.id.backlight_auto, R.id.backlight_on, R.id.backlight_off};      // as Backlight.Mode
+        RadioGroup choice = findViewById(R.id.backlight_choice);
+        choice.check(ids[Backlight.get(this, face).ordinal()]);
+        choice.setOnCheckedChangeListener((group, id) -> {
+            for (int i = 0; i < ids.length; i++) {
+                if (ids[i] == id) {
+                    Backlight.set(this, face, Backlight.Mode.values()[i]);
+                }
+            }
             face.updateAll(this);
             showPreview();
         });
