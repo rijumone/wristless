@@ -59,7 +59,7 @@ with a box at 6, gold lance hours and minutes, and a thin seconds hand. Its prin
 the upper text (empty by default), `WR 50M`, and `JAPAN` and `MOV'T` in the box at 6.
 
 The seventh face is **Retro**: a classic steel digital watch with a chamfered octagonal case,
-polished end faces and three pushers, a dark grey bevel, and a black dial with a
+three pushers, a dark grey bevel, and a black dial with a
 blue border line. The LCD shows the day in two segment letters, the date, `PM` in the afternoon (in
 12-hour mode; nothing in the morning), the time and smaller seconds; the time-signal and alarm marks
 are fixed print. Its printed text is editable: the upper text (empty by default), `ALARM CHRONO`, the blue

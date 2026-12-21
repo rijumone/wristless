@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the artwork and data for the "Retro" face.
 
-A classic, unbranded steel digital watch seen square on: a chamfered octagonal case with polished
-end faces, three pushers, a dark grey inner bevel, and a black dial with a blue border line and a thin
-white line inside it. It has no bracelet. The dial carries a blue band with an arrow end, coloured
+A classic, unbranded steel digital watch seen square on: a chamfered octagonal case with three
+pushers, a dark grey inner bevel, and a black dial with a blue border line and a thin white line inside
+it. It has no bracelet, nor the end faces a bracelet would hang from. The dial carries a blue band with an arrow end, coloured
 print, red dots by the pusher labels, and an LCD with the day and date on top and a big time with
 smaller seconds below.
 
@@ -55,7 +55,7 @@ SMALL_SEG_FONT = os.path.join(FONTS, "dial_lcd_classic_small.ttf")   # the day a
 TOOL = "tools/gen_retro.py"
 
 # The face, in ref px: x, y, width, height.
-FACE_BOX = (184.0, 167.0, 304.0, 312.0)
+FACE_BOX = (184.0, 189.5, 304.0, 264.0)
 CX = 336.0
 
 
@@ -66,7 +66,6 @@ def mx(x):
 
 # Colours, sampled from the photo and evened out.
 OUTLINE = "#FF56616A"
-END_FACE = "#FFDFE6EF"       # the polished faces at 12 and 6
 RIM = "#FF8FA3AE"            # the blue-grey steel round the bezel
 RIM_HI = "#FFE0E7EB"
 BEVEL = "#FF646767"          # dark grey inner bevel
@@ -97,7 +96,9 @@ BLUE = (225.0, 224.5, 417.5, (48, 67, 0.6), (33, 59, 0.4))
 BLUE_W = 3.6
 WHITE = (231.0, 230.6, 412.0, (37, 58, 0.5), (31, 56, 0.4))
 WHITE_W = 1.8
-TOP_FACE = ((254.0, 169.0), (243.0, 191.5))     # the end face at 12: top-left, bottom-left corners
+# Where the end faces a strap would hang from met the case, at 12 and 6 (they are left out; a dark seam stays):
+# top-left and bottom-left corners.
+TOP_FACE = ((254.0, 169.0), (243.0, 191.5))
 BOTTOM_FACE = ((242.0, 451.5), (254.0, 477.0))
 GUARDS = [(248.0, 300.0), (348.0, 397.0)]        # side guards round the pushers, y
 GUARD_X = 194.5
@@ -352,16 +353,6 @@ def face(lit=False):
             outer, inner = sx(side, GUARD_X), sx(side, 203.0)
             d.add(Shape(poly(pts), Grad(outer, 0, inner, 0, [(0, "#FF9AABB4"), (0.35, "#FFDDE4E8"),
                                                              (1, "#FF9DAEB7")]), OUTLINE, 0.8))
-
-    # The polished end faces at 12 and 6.
-    (tl, tt), (bl, bt) = TOP_FACE
-    d.add(Shape(poly([(tl, tt), (mx(tl), tt), (mx(bl), bt), (bl, bt)]),
-                Grad(0, tt, 0, bt, [(0, "#FFD4DCE6"), (0.15, END_FACE), (0.85, "#FFE3EAF2"), (1, "#FFEDF2F8")]),
-                OUTLINE, 0.9))
-    (tl, tt), (bl, bt) = BOTTOM_FACE
-    d.add(Shape(poly([(tl, tt), (mx(tl), tt), (mx(bl), bt), (bl, bt)]),
-                Grad(0, tt, 0, bt, [(0, "#FFE9EEF4"), (0.2, END_FACE), (0.9, "#FFDCE3EC"), (1, "#FFC9D1DA")]),
-                OUTLINE, 0.9))
 
     # The steel round the bezel, a bright edge along its inside, then the bevel and the dial.
     l, t, b = CASE[:3]
