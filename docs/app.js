@@ -231,8 +231,6 @@
   const DIGITAL_META = {
     world: {
       name: 'World Time',
-      // As on the face's page in the app (Backlight.java): Auto lights the LCDs while the device is in dark mode
-      toggles: [{ key: 'backlight', label: 'Backlight', defaultVal: 'auto', options: [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']] }],
       texts: [
         { key: 'top', label: 'Top of case', defaultVal: 'WORLD TIME' },
         { key: 'brand', label: 'Upper text', defaultVal: '' },
@@ -329,18 +327,25 @@
         state.texts[key][t.key] = t.defaultVal;
       }
       state.toggles[key] = {};
-      for (const t of DIGITAL_META[key].toggles || []) {
+      for (const t of faceToggles(key)) {
         state.toggles[key][t.key] = t.defaultVal;
       }
     }
   }
 
-  // The device's dark mode, for a backlight set to Auto
+  // An LCD face with a lit look in watches-data.js has a backlight, as on the face's page in the app (Backlight.java):
+  // Auto lights it while the device is in dark mode.
+  const BACKLIGHT = { key: 'backlight', label: 'Backlight', defaultVal: 'auto', options: [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']] };
   const darkScheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function faceToggles(faceKey) {
+    const meta = ANALOG_META[faceKey] || DIGITAL_META[faceKey];
+    return [...(meta.toggles || []), ...(DATA.digital[faceKey]?.lit ? [BACKLIGHT] : [])];
+  }
 
   function backlightLit(faceKey) {
     const mode = state.toggles[faceKey]?.backlight;
-    return mode === 'on' || (mode === 'auto' && Boolean(darkScheme?.matches));
+    return Boolean(DATA.digital[faceKey]?.lit) && (mode === 'on' || (mode === 'auto' && Boolean(darkScheme?.matches)));
   }
 
   // Color helpers matching AnalogFace.java
@@ -916,8 +921,46 @@
     g.innerHTML = (lit ? d.shadow.map(([x, y, op]) => `<g transform="translate(${x} ${y})" opacity="${op}">${html}</g>`).join('') : '') + html;
   }
 
-  function startDigitalWatch(faceKey, label, roles, d = DATA.digital[faceKey]) {
+  // What each face changes with its backlight on, from its lit look in watches-data.js
+  const LIT_LOOKS = {
+    // WorldFace: the lit picture, dark segments and the map in the light's colours
+    world: (d, lit) => ({
+      image: lit.image, ink: lit.ink,
+      map: { ...d.map, landFill: lit.landFill, gridFill: lit.gridFill, gridOpacity: lit.gridOpacity, lcd: lit.lcd },
+    }),
+    databank: (d, lit) => ({ image: lit.image, ink: lit.ink, dst: { ...d.dst, fill: lit.print } }),
+    retro: (d, lit) => ({ art: lit.art, ink: lit.ink }),
+    // The negative display's segments glow: their fill, pale edge and rim, and the PM
+    retroblack: (d, lit) => ({ image: lit.image, ink: lit.ink, edge: lit.edge, rim: lit.rim, pm: { ...d.pm, fill: lit.pm } }),
+  };
+
+  // The face's data, or with its backlight on, its lit look
+  function digitalLook(faceKey) {
+    const d = DATA.digital[faceKey];
+    if (!backlightLit(faceKey)) return d;
+    return { ...d, ...LIT_LOOKS[faceKey](d, d.lit), isLit: true };
+  }
+
+  // With the backlight on, the faint ghosts of the time's segments: every digit each place can show, and the PM
+  // (WorldFace.TIME_GHOSTS, DataBankFace). The lit pictures have the other ghosts.
+  const ALL_DIGITS = '0123456789';
+  const TIME_GHOSTS = ['12', ALL_DIGITS, '012345', ALL_DIGITS];
+
+  function timeGhosts(font, box) {
+    return TIME_GHOSTS.map((digits, i) => [...digits].map((ch) => lcdText(font, ch, { ...box, x: [box.x[i]] })).join('')).join('');
+  }
+
+  const GHOSTS = {
+    world: (d) => timeGhosts('DialLCDBold', d.time) + printText({ ...d.pm, fill: d.ink }, 'PM').outerHTML,
+    databank: (d) => timeGhosts('DialLCDUprightBold', d.time) + lcdText('DialLCDUprightBold', 'P', { ...d.pm, x: [d.pm.x] }),
+  };
+
+  // Painted watches whose print and live LCD parts are drawn over them; looks remembers what each one was drawn with
+  const looks = new WeakMap();
+
+  function startDigitalWatch(faceKey, label, roles, d = digitalLook(faceKey)) {
     const svg = createSvgEl('svg', { viewBox: d.viewBox, 'data-watch-face': faceKey, role: 'img', 'aria-label': label });
+    looks.set(svg, d);
     const [x, y, width, height] = d.viewBox.split(' ');
     if (d.art) {
       const art = createSvgEl('g', {});
@@ -928,6 +971,15 @@
     }
     for (const role of roles) svg.appendChild(createSvgEl('g', { 'data-role': role, fill: d.ink }));
     addLabels(svg, d, faceKey);
+    if (d.isLit) {
+      svg.dataset.lit = 'true';
+      if (GHOSTS[faceKey]) {
+        // Every segment once, faint as a whole, under the live ones
+        const ghosts = createSvgEl('g', { fill: d.ink, opacity: d.lit.ghost });
+        ghosts.innerHTML = GHOSTS[faceKey](d);
+        svg.insertBefore(ghosts, svg.querySelector('[data-role]'));
+      }
+    }
     return svg;
   }
 
@@ -941,37 +993,11 @@
     return a[1] + ((b[1] - a[1]) * (v - a[0])) / (b[0] - a[0]);
   }
 
-  // With the backlight on (WorldFace): the lit picture, dark segments and the map in the light's colours
-  function worldLook() {
-    const d = DATA.digital.world;
-    if (!d.lit || !backlightLit('world')) return d;
-    const { lit } = d;
-    return {
-      ...d, image: lit.image, ink: lit.ink,
-      map: { ...d.map, landFill: lit.landFill, gridFill: lit.gridFill, gridOpacity: lit.gridOpacity, lcd: lit.lcd },
-    };
-  }
-
-  // The digits each place of the time can show, for the faint ghosts of their segments (WorldFace.TIME_GHOSTS)
-  const WORLD_TIME_GHOSTS = ['12', '0123456789', '012345', '0123456789'];
-
   function renderWorldWatch(container) {
     if (!DATA.digital.world) return;
-    const d = worldLook();
+    const d = digitalLook('world');
     const zone = getZoneInfo();
     const svg = startDigitalWatch('world', 'World Time live digital watch face', ['time', 'sec', 'pm', 'day', 'date'], d);
-    if (d !== DATA.digital.world) {
-      // Lit: every segment of the time and the PM, faint as a whole, under the live digits
-      svg.dataset.lit = 'true';
-      let html = '';
-      WORLD_TIME_GHOSTS.forEach((digits, i) => {
-        for (const ch of digits) html += lcdText('DialLCDBold', ch, { ...d.time, x: [d.time.x[i]] });
-      });
-      html += printText({ ...d.pm, fill: d.ink }, 'PM').outerHTML;
-      const ghosts = createSvgEl('g', { fill: d.ink, opacity: d.lit.ghost });
-      ghosts.innerHTML = html;
-      svg.insertBefore(ghosts, svg.querySelector('[data-role="time"]'));
-    }
 
     // Map: land in grey, the time zone's band of it dark, a dotted grid, and the city marked
     const { map } = d;
@@ -1003,9 +1029,9 @@
   }
 
   function renderDataBankWatch(container) {
-    const d = DATA.digital.databank;
-    if (!d) return;
-    const svg = startDigitalWatch('databank', 'Data Bank live digital watch face', ['day', 'time', 'sec', 'date']);
+    if (!DATA.digital.databank) return;
+    const d = digitalLook('databank');
+    const svg = startDigitalWatch('databank', 'Data Bank live digital watch face', ['day', 'time', 'sec', 'date'], d);
     if (getZoneInfo().isDst) svg.appendChild(printText(d.dst, 'DST'));
     container.innerHTML = '';
     container.appendChild(svg);
@@ -1035,7 +1061,7 @@
   }
 
   function negativePm(d) {
-    const p = { ...d.pm, fill: d.edge };
+    const p = { ...d.pm, fill: d.pm.fill || d.edge };
     return printText(p, 'PM', p.y, [0, 0, p.bold + d.rim.width, d.rim.colour, d.rim.opacity]).outerHTML + printText(p, 'PM').outerHTML;
   }
 
@@ -1110,7 +1136,7 @@
     const hrDeg = hr * 30;
 
     if (DIGITAL_META[faceKey]) {
-      const d = DATA.digital[faceKey];
+      const d = looks.get(svg) || DATA.digital[faceKey];
       const pad = (v) => String(v).padStart(2, ' ');
       const h24 = now.getHours();
       const pm = h24 >= 12;
@@ -1125,8 +1151,7 @@
         }
         setLcd(svg, 'time', hm, d, () => lcdText('DialLCDBold', hm, d.time) + lcdRects(d.colon, 2.2));
         setLcd(svg, 'sec', secStr, d, () => lcdText('DialLCDBold', secStr, d.sec));
-        const ink = svg.dataset.lit ? d.lit.ink : d.ink;
-        setLcd(svg, 'pm', String(pm), d, () => (pm ? printText({ ...d.pm, fill: ink }, 'PM').outerHTML : ''), false);
+        setLcd(svg, 'pm', String(pm), d, () => (pm ? printText({ ...d.pm, fill: d.ink }, 'PM').outerHTML : ''), false);
         setLcd(svg, 'day', day, d, () => lcdText('DialLCD', day, d.day), false);
         setLcd(svg, 'date', date, d, () => lcdText('DialLCDBold', date, d.date) + lcdRects([d.date.dash]), false);
       } else if (faceKey === 'retro') {
@@ -1453,7 +1478,7 @@
     // Switches, such as Circuit's upside-down badge letter
     const togglesEl = document.getElementById('custToggles');
     togglesEl.innerHTML = '';
-    for (const t of meta.toggles || []) {
+    for (const t of faceToggles(faceKey)) {
       if (t.options) {
         togglesEl.appendChild(choiceControl(faceKey, t));
         continue;
@@ -1599,7 +1624,9 @@
         if (state.toggles[key]?.backlight === 'auto') refreshFaceInstances(key);
       }
     });
-    if (DATA.digital.world?.lit) new Image().src = DATA.digital.world.lit.image;
+    for (const d of Object.values(DATA.digital)) {
+      if (d.lit?.image) new Image().src = d.lit.image;
+    }
 
     // Lettering is fitted by its width, which needs the fonts: draw the digital faces again once they're in
     document.fonts?.ready.then(() => Object.keys(DIGITAL_META).forEach(refreshFaceInstances));

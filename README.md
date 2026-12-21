@@ -251,9 +251,9 @@ LCD's back plate as on a real one.
   fallback `TextClock`. Data Bank and Retro Black do the same with their own lit pictures (`databank_face_lit.webp`,
   with ghosts like World Time's, and `retroblack_face_lit.webp`); Retro has a lit vector face (`retro_face_lit.xml`).
   Retro Black's lit seconds are a wheel of their own (`retroblack_lit_sec_wheel.xml`), swapped in with
-  `AnalogClock.setSecondHand`, because a tint can't recolour its two-colour segments. The website's World Time has the
-  same setting in its customiser, with Auto following the
-  device's dark mode as it changes (`world_lit.webp` and the `lit` colours in `watches-data.js`).
+  `AnalogClock.setSecondHand`, because a tint can't recolour its two-colour segments. On the website, the four faces
+  have the same setting in their customisers, with Auto following the device's dark mode as it changes (each face's
+  `lit` look in `watches-data.js`).
 
 ### Data Bank
 
