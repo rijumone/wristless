@@ -166,7 +166,7 @@
     <string name="badge_flip_title">Upside-down badge letter</string>
     <string name="badge_flip_body">Mirrors the badge\'s text top to bottom on all your Circuit widgets.</string>
     <string name="backlight_title">Backlight</string>
-    <string name="backlight_body">Lights the display amber. Auto turns it on while your phone is in dark mode.</string>
+    <string name="backlight_body">Lights the display, as the watch\'s own light does. Auto turns it on while your phone is in dark mode.</string>
     <string name="backlight_auto">Auto</string>
     <string name="backlight_on">On</string>
     <string name="backlight_off">Off</string>

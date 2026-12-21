@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the artwork and data for the "Retro Black" face.
 
-A gunmetal digital watch: an eight-sided shell with sloping end faces, a clear resin middle with three
+A gunmetal digital watch: an eight-sided shell, a clear resin middle with three
 grooved pushers, black glass with a pale border, and a negative LCD (pale segments on near-black)
 with the day, the date, and the time with seconds.
 
@@ -11,11 +11,13 @@ RetroBlackFace.java places the live parts over it.
 
 Outputs (paths relative to the repo root):
   res/drawable-nodpi/retroblack_face.webp     the watch, without its editable print and live parts
+  res/drawable-nodpi/retroblack_face_lit.webp the watch with its backlight on
   res/drawable-nodpi/retroblack_preview.webp  the same with everything showing, for the widget picker
   res/drawable/retroblack_sec_*.xml           seconds digits on a wheel turned by an AnalogClock (see
                                               gen_world.py for how the wheel works)
+  res/drawable/retroblack_lit_sec_*.xml       the same, lit
   java/.../RetroBlackGeometry.java            positions shared with RetroBlackFace.java
-  docs/watches-data.js, docs/assets/watches/retroblack.webp   the website's copy
+  docs/watches-data.js, docs/assets/watches/retroblack.webp and retroblack_lit.webp   the website's copy
 
 Requires fontTools, numpy, scipy, Pillow and cairocffi. Run from the repo root (pass --png FILE to
 also write the preview as a PNG):
@@ -38,7 +40,7 @@ SEG_FONT = os.path.join(FONTS, "dial_lcd_negative.ttf")          # tools/gen_lcd
 DATE_FONT = os.path.join(FONTS, "dial_lcd_negative_small.ttf")
 
 # The face, in photo pixels: x, y, width, height.
-FACE_BOX = (1.0, 185.0, 598.0, 619.0)
+FACE_BOX = (1.0, 277.0, 598.0, 462.0)
 PAINT_SCALE = 2.0
 
 # --- Geometry (photo pixels) ----------------------------------------------------------------------
@@ -46,6 +48,7 @@ PAINT_SCALE = 2.0
 # A lit segment is a greyish shape with a pale line round it, on a dark rim (see retroblack_art.py).
 LCD_INK, LCD_EDGE = "#FF" + art.INK[1:].upper(), "#FF" + art.INK_EDGE[1:].upper()
 LCD_RIM = f"#{round(art.RIM_OPACITY * 255):02X}" + art.INK_RIM[1:].upper()
+LIT_INK, LIT_EDGE = "#FF" + art.LIT_INK[1:].upper(), "#FF" + art.LIT_EDGE[1:].upper()      # with the backlight on
 EDGE_SHARE, RIM = 0.028, 2.6             # the line's width, as a share of the digits' height; how much wider the rim is
 
 # Font -> its Android resource and its name in docs/styles.css.
@@ -95,13 +98,13 @@ def edge_width(height):
     return max(height * EDGE_SHARE, 1.45)
 
 
-def seconds_digits():
+def seconds_digits(ink=LCD_INK, line=LCD_EDGE):
     """One square drawable per digit, as gen_world.py's but with the segments' line and rim."""
     height, edge = SEC_BOTTOM - SEC_TOP, edge_width(SEC_BOTTOM - SEC_TOP)
-    plain = gw.seconds_digits(SEG_FONT, height, 1.0, EIGHT_W, SEC_CELL, SEC_UNIT_DP, LCD_INK, [])
+    plain = gw.seconds_digits(SEG_FONT, height, 1.0, EIGHT_W, SEC_CELL, SEC_UNIT_DP, ink, [])
     for drawable in plain.values():
         (digit,) = drawable.shapes
-        drawable.shapes = [gw.Shape(digit.d, None, LCD_RIM, edge + RIM), gw.Shape(digit.d, LCD_INK, LCD_EDGE, edge)]
+        drawable.shapes = [gw.Shape(digit.d, None, LCD_RIM, edge + RIM), gw.Shape(digit.d, ink, line, edge)]
     return plain
 
 
@@ -142,7 +145,8 @@ def java(wheel_size, types):
               "PM_SQUEEZE": PM_W / types["semibold"].width("PM", PM_CAP)}
     arrays = {"SEC_WIN": SEC_WIN, "DAY_BOX": DAY_BOX, "DATE_BOX": DATE_BOX, "PM_BOX": PM_BOX, "TIME_BOX": TIME_BOX, "TIME_X": TIME_X, "COLON": COLON,
               "DAY_X": DAY_X, "DATE_X": DATE_X}
-    lines = gw.java_constants("RetroBlackGeometry", TOOL, floats, arrays, {"INK": LCD_INK, "INK_EDGE": LCD_EDGE, "INK_RIM": LCD_RIM})
+    lines = gw.java_constants("RetroBlackGeometry", TOOL, floats, arrays, {"INK": LCD_INK, "INK_EDGE": LCD_EDGE, "INK_RIM": LCD_RIM,
+                                                                           "LIT_INK": LIT_INK, "LIT_EDGE": LIT_EDGE})
     lines += ["", "    /** The editable print, in DialTexts.RETRO_BLACK_SLOTS' order. */", "    static final LcdFace.Label[] LABELS = {"]
     for row in LABELS:
         key, _, font, cx, cy, cap, _, max_w, slant, tracking, bold, colour, _ = row
@@ -166,6 +170,9 @@ def web(types):
         "date": {"x": DATE_X, "top": DATE_TOP, "bottom": DATE_BOTTOM, "edge": round(edge_width(DATE_BOTTOM - DATE_TOP), 2)},
         "pm": {"font": TYPES["semibold"][1], "x": PM_CX, "y": PM_CY, "cap": PM_CAP, "size": types["semibold"].size(PM_CAP), "bold": PM_BOLD,
                "squeeze": round(PM_W / types["semibold"].width("PM", PM_CAP), 3)},
+        # With the backlight on, as RetroBlackFace draws it: the lit picture, and the segments' and PM's colours.
+        "lit": {"image": "./assets/watches/retroblack_lit.webp", "ink": art.LIT_INK, "edge": art.LIT_EDGE,
+                "rim": {"colour": art.INK_RIM, "opacity": art.RIM_OPACITY, "width": RIM}, "pm": art.LIT_EDGE},
     }
 
 
@@ -179,6 +186,12 @@ def main():
         write(os.path.join(DRAWABLE, f"retroblack_sec_{n}.xml"), v.xml())
     wheel, size = gw.seconds_wheel("retroblack", SEC_X, EIGHT_W * (SEC_BOTTOM - SEC_TOP), SEC_WIN, (SEC_TOP + SEC_BOTTOM) / 2, SEC_WHEEL_R, SEC_CELL, SEC_UNIT_DP, TOOL)
     write(os.path.join(DRAWABLE, "retroblack_sec_wheel.xml"), wheel)
+    # The same wheel lit, a second hand the face swaps in (a tint can't recolour the segments' two colours).
+    for n, v in seconds_digits(LIT_INK, LIT_EDGE).items():
+        write(os.path.join(DRAWABLE, f"retroblack_lit_sec_{n}.xml"), v.xml())
+    wheel, _ = gw.seconds_wheel("retroblack_lit", SEC_X, EIGHT_W * (SEC_BOTTOM - SEC_TOP), SEC_WIN, (SEC_TOP + SEC_BOTTOM) / 2, SEC_WHEEL_R, SEC_CELL, SEC_UNIT_DP,
+                                TOOL)
+    write(os.path.join(DRAWABLE, "retroblack_lit_sec_wheel.xml"), wheel)
     write(os.path.join(DRAWABLE, "retroblack_sec_frame.xml"), gw.frame_shape(round(size * SEC_UNIT_DP)))
     write(os.path.join(JAVA, "RetroBlackGeometry.java"), java(size, types))
     write_web_face(os.path.join(DOCS, "watches-data.js"), "retroblack", web(types), kind="digital")
@@ -186,6 +199,9 @@ def main():
     painter = art.paint_face(FACE_BOX, PAINT_SCALE)
     full = preview(painter, types)
     gw.save_bitmaps("retroblack", painter.image(), full)
+    lit = art.paint_face(FACE_BOX, PAINT_SCALE, lit=True).image()
+    lit.save(os.path.join(gw.BITMAPS, "retroblack_face_lit.webp"), quality=92, method=6)
+    lit.save(os.path.join(DOCS, "assets", "watches", "retroblack_lit.webp"), quality=92, method=6)
     if "--png" in sys.argv:
         full.save(sys.argv[sys.argv.index("--png") + 1])
 

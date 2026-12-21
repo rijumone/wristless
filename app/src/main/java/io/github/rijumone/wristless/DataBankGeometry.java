@@ -4,9 +4,9 @@ package io.github.rijumone.wristless;
 final class DataBankGeometry {
 
     static final float FACE_X = 409.5f;
-    static final float FACE_Y = 294f;
+    static final float FACE_Y = 430.5f;
     static final float FACE_W = 1062f;
-    static final float FACE_H = 1221f;
+    static final float FACE_H = 957f;
     static final float SEC_WHEEL_R = 1260f;
     static final float DAY_Y = 686.4f;
     static final float DOT_PITCH_X = 19.95f;
@@ -29,6 +29,7 @@ final class DataBankGeometry {
     static final float DST_SQUEEZE = 0.94f;
     static final float SEC_WHEEL_SIZE = 2796f;
     static final float SEC_UNIT_DP = 0.6f;
+    static final float GHOST = 0.05f;
 
     static final float[] SEC_WIN = {1072.8f, 817.8f, 1198.2f, 955.2f};
     static final float[] DAY_BOX = {768f, 675f, 1195.5f, 763.5f};
@@ -57,6 +58,8 @@ final class DataBankGeometry {
 
     static final int INK = 0xFF11161A;
     static final int LCD_PRINT = 0xFF2C302D;
+    static final int LIT_INK = 0xFF1B2618;
+    static final int LIT_PRINT = 0xFF2C3B29;
     static final int[] EMBOSS_COLORS = {0x401B2427, 0x8C1B2427, 0xFFFFFFFF, 0xE6566368};
 
     /** The day's letters, and for each its five rows of five dots as bits, leftmost highest. */

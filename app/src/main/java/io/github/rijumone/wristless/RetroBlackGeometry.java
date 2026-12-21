@@ -4,9 +4,9 @@ package io.github.rijumone.wristless;
 final class RetroBlackGeometry {
 
     static final float FACE_X = 1f;
-    static final float FACE_Y = 185f;
+    static final float FACE_Y = 277f;
     static final float FACE_W = 598f;
-    static final float FACE_H = 619f;
+    static final float FACE_H = 462f;
     static final float SEC_WHEEL_R = 760f;
     static final float SEC_WHEEL_SIZE = 1676f;
     static final float SEC_UNIT_DP = 1.5f;
@@ -41,6 +41,8 @@ final class RetroBlackGeometry {
     static final int INK = 0xFFB6B9A9;
     static final int INK_EDGE = 0xFFE7E8DD;
     static final int INK_RIM = 0x99000000;
+    static final int LIT_INK = 0xFF4FD3E2;
+    static final int LIT_EDGE = 0xFFB6F6FB;
 
     /** The editable print, in DialTexts.RETRO_BLACK_SLOTS' order. */
     static final LcdFace.Label[] LABELS = {

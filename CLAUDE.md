@@ -77,7 +77,8 @@ In `app/src/main/java/io/github/rijumone/wristless/`:
   permission when such a widget is added, unless it's granted or was declined in the last 2 minutes.
   It always returns `RESULT_OK`, so the widget is added either way. `FaceActivity`'s "Add to home
   screen" asks the same question before pinning, and its own card links to the setting.
-- `Backlight`: World Time's backlight setting (Auto, On, Off); `LcdFace.showLcd` and friends draw for it.
+- `Backlight`: the backlight setting (Auto, On, Off) of World Time, Data Bank, Retro and Retro Black, and the helpers that
+  set a view lit, unlit or both (day and night variants); `LcdFace.showLcd` and friends, and `RetroFace`, use them.
 - `DialTexts`, `FaceColors`: the user's text and colours. `Presets`: the analog faces' palettes, kept the
   same as the website's in `docs/app.js`. Palette names are unbranded too, except
   5 Sports' Pepsi, Batman, Cola and Midnight, which the owner chose to keep.

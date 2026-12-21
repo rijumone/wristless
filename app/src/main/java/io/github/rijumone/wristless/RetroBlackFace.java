@@ -20,6 +20,8 @@ import java.util.Locale;
  * turned by an AnalogClock's second hand behind a clipping window, as on World Time, so they run by
  * themselves in the launcher. The day, date, PM and time, and the printed text, are drawn here into
  * bitmaps.
+ *
+ * <p>With the backlight on, the watch is the lit picture, whose LCD glows blue-grey, and the segments glow cyan.
  */
 public final class RetroBlackFace extends LcdFace {
 
@@ -27,7 +29,8 @@ public final class RetroBlackFace extends LcdFace {
     private static final float MAX_K = SEC_UNIT_DP * 0.99f;
 
     private RetroBlackFace(Context context, float widthDp, float heightDp) {
-        super(context, R.layout.widget_retroblack, FACE_X, FACE_Y, FACE_W, FACE_H, scaleFor(widthDp, heightDp));
+        super(context, R.layout.widget_retroblack, FACE_X, FACE_Y, FACE_W, FACE_H, scaleFor(widthDp, heightDp),
+                Backlight.get(context, Face.RETRO_BLACK));
     }
 
     static float scaleFor(float widthDp, float heightDp) {
@@ -42,6 +45,7 @@ public final class RetroBlackFace extends LcdFace {
         RetroBlackFace face = new RetroBlackFace(context, widthDp, heightDp);
         ZonedDateTime now = WorldFace.displayTime();
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
+        face.showWatch(R.id.face, R.drawable.retroblack_face_smooth, R.drawable.retroblack_face_lit_smooth);
         for (int i = 0; i < LABELS.length; i++) {
             if (TURNS[i] == 0f) {
                 face.drawLabel(LABELS[i]);
@@ -56,8 +60,12 @@ public final class RetroBlackFace extends LcdFace {
         } else {
             // A little smaller than the digits, so that a wide system font keeps clear of the seconds.
             face.placeTextClock(TIME_BOX[0], SEC_WIN[0] - 13f, TIME_TOP + 6f, TIME_BOTTOM);
+            face.setLcdColor(R.id.time_text, "setTextColor", INK_EDGE, LIT_EDGE);
         }
         face.placeSecondsWheel(SEC_WIN, SEC_WHEEL_R, SEC_WHEEL_SIZE);
+        if (face.backlight != Backlight.Mode.OFF) {
+            face.showSecondsWheel(R.drawable.retroblack_sec_wheel, R.drawable.retroblack_lit_sec_wheel);
+        }
         return face.views;
     }
 
@@ -74,57 +82,68 @@ public final class RetroBlackFace extends LcdFace {
 
     /** The day in two letters, the day of the month and PM. */
     private void drawDate(ZonedDateTime t) {
-        Bitmap bitmap = bitmap(DAY_BOX);
         // The watch shows the day in English: SU, MO, TU, WE, TH, FR, SA.
         String day = t.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US).toUpperCase(Locale.US).substring(0, 2);
-        drawNegative(canvas(bitmap, DAY_BOX), EDGE_SMALL,
-                (c, ink) -> drawDigits(c, ink, R.font.dial_lcd_negative_small, day, DAY_X, DAY_TOP, DAY_BOTTOM, 1f));
-        showImage(R.id.day, bitmap, t.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.getDefault()), DAY_BOX);
+        showLcd(R.id.day, lit -> {
+            Bitmap bitmap = bitmap(DAY_BOX);
+            drawNegative(canvas(bitmap, DAY_BOX), EDGE_SMALL, lit,
+                    (c, ink) -> drawDigits(c, ink, R.font.dial_lcd_negative_small, day, DAY_X, DAY_TOP, DAY_BOTTOM, 1f));
+            return bitmap;
+        }, t.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.getDefault()), DAY_BOX);
 
-        bitmap = bitmap(DATE_BOX);
         String date = String.format(Locale.ROOT, "%2d", t.getDayOfMonth());
-        drawNegative(canvas(bitmap, DATE_BOX), EDGE_SMALL,
-                (c, ink) -> drawDigits(c, ink, R.font.dial_lcd_negative_small, date, DATE_X, DATE_TOP, DATE_BOTTOM, 1f));
-        showImage(R.id.date, bitmap, date.trim(), DATE_BOX);
+        showLcd(R.id.date, lit -> {
+            Bitmap bitmap = bitmap(DATE_BOX);
+            drawNegative(canvas(bitmap, DATE_BOX), EDGE_SMALL, lit,
+                    (c, ink) -> drawDigits(c, ink, R.font.dial_lcd_negative_small, date, DATE_X, DATE_TOP, DATE_BOTTOM, 1f));
+            return bitmap;
+        }, date.trim(), DATE_BOX);
 
         if (!new Clock(context, t).pm) {
             views.setViewVisibility(R.id.pm, View.GONE);
             return;
         }
-        bitmap = bitmap(PM_BOX);
-        Canvas canvas = canvas(bitmap, PM_BOX);
-        Paint print = printPaint(R.font.archivo_semibold, INK_RIM, PM_CAP, PM_SQUEEZE, 0f);
-        drawPrint(canvas, print, "PM", PM_CX, PM_CY, PM_CAP, PM_BOX[2] - PM_BOX[0], PM_BOLD + RIM);
-        print.setColor(INK_EDGE);
-        drawPrint(canvas, print, "PM", PM_CX, PM_CY, PM_CAP, PM_BOX[2] - PM_BOX[0], PM_BOLD);
-        showImage(R.id.pm, bitmap, "PM", PM_BOX);
+        showLcd(R.id.pm, lit -> {
+            Bitmap bitmap = bitmap(PM_BOX);
+            Canvas canvas = canvas(bitmap, PM_BOX);
+            Paint print = printPaint(R.font.archivo_semibold, INK_RIM, PM_CAP, PM_SQUEEZE, 0f);
+            drawPrint(canvas, print, "PM", PM_CX, PM_CY, PM_CAP, PM_BOX[2] - PM_BOX[0], PM_BOLD + RIM);
+            print.setColor(lit ? LIT_EDGE : INK_EDGE);
+            drawPrint(canvas, print, "PM", PM_CX, PM_CY, PM_CAP, PM_BOX[2] - PM_BOX[0], PM_BOLD);
+            return bitmap;
+        }, "PM", PM_BOX);
     }
 
     /** Hours and minutes, and the colon's round dots. */
     private void drawTime(ZonedDateTime t) {
         Clock clock = new Clock(context, t);
-        Bitmap bitmap = bitmap(TIME_BOX);
-        drawNegative(canvas(bitmap, TIME_BOX), EDGE, (c, ink) -> {
-            drawDigits(c, ink, R.font.dial_lcd_negative, clock.digits, TIME_X, TIME_TOP, TIME_BOTTOM, 1f);
-            for (float[] dot : COLON) {
-                c.drawOval(dot[0], dot[1], dot[2], dot[3], ink);
-            }
-        });
-        showImage(R.id.time, bitmap, clock.spoken, TIME_BOX);
+        showLcd(R.id.time, lit -> {
+            Bitmap bitmap = bitmap(TIME_BOX);
+            drawNegative(canvas(bitmap, TIME_BOX), EDGE, lit, (c, ink) -> {
+                drawDigits(c, ink, R.font.dial_lcd_negative, clock.digits, TIME_X, TIME_TOP, TIME_BOTTOM, 1f);
+                for (float[] dot : COLON) {
+                    c.drawOval(dot[0], dot[1], dot[2], dot[3], ink);
+                }
+            });
+            return bitmap;
+        }, clock.spoken, TIME_BOX);
     }
 
-    /** Segments of a negative display: a greyish middle with a pale line of the given width round it, on a dark rim. */
-    private static void drawNegative(Canvas canvas, float edge, Segments segments) {
+    /**
+     * Segments of a negative display: a middle with a pale line of the given width round it, on a dark rim. Unlit the
+     * middle is greyish; lit, both glow cyan.
+     */
+    private static void drawNegative(Canvas canvas, float edge, boolean lit, Segments segments) {
         Paint paint = paint(null, INK_RIM);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setStrokeWidth(edge + RIM);
         segments.draw(canvas, paint);
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(INK);
+        paint.setColor(lit ? LIT_INK : INK);
         segments.draw(canvas, paint);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(INK_EDGE);
+        paint.setColor(lit ? LIT_EDGE : INK_EDGE);
         paint.setStrokeWidth(edge);
         segments.draw(canvas, paint);
     }

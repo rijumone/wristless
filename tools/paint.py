@@ -138,6 +138,15 @@ class Type:
         return pen.getCommands()
 
 
+def glow(p, d, reach, stops):
+    """A backlit LCD in the window d: stops run from its middle (0) to its edges (1), reach is how far in the edge goes."""
+    m = p.mask(d)
+    edge = 1 - np.clip(gaussian_filter(m, reach * p.s) * 2 - 1, 0, 1)      # 1 at the edge, 0 well inside
+    p.lay(m, stops[-1][1])
+    for (t0, colour), (t1, _) in reversed(list(zip(stops, stops[1:]))):
+        p.lay(m * np.clip((t1 - edge) / (t1 - t0), 0, 1), colour)
+
+
 def both_sides(left, axis):
     """A closed outline from its left half: (x, y[, r]) points from the bottom up, repeated on the right."""
     return left + [(2 * axis - x, y, *r) for x, y, *r in reversed(left)]

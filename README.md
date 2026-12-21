@@ -66,7 +66,7 @@ are fixed print. Its printed text is editable: the upper text (empty by default)
 band (`ELECTRO LUMINESCENCE`, the first letter of each word large), `ILLUMINATOR` between red
 arrowheads, `WATER RESIST`, and the pusher labels `LIGHT`, `MODE` and `START/STOP`.
 
-The eighth face is **Retro Black**: a gunmetal digital watch with grey end faces, two pushers on the left and
+The eighth face is **Retro Black**: a gunmetal digital watch with two pushers on the left and
 one on the right, and black glass with two pale border lines. Its LCD is a negative one, light segments on
 near-black: the day in two segment letters, the date, `PM` in the afternoon (in 12-hour mode), the time and smaller
 seconds; the time-signal and alarm marks are fixed. Its printed text is editable: the upper text (empty by default),
@@ -240,14 +240,19 @@ LCD's back plate as on a real one.
   each one comes with an inexact backup a few minutes after it, which the next tick pushes back
   (`Alarms.java`). It never fires while the ticks run; if they stop, the face switches to the
   `TextClock` within about a quarter of an hour. 5 Sports' GMT hand and Chrono's 24-hour hand use the same.
-- **Backlight.** The face's page has a *Backlight* setting, for all its widgets: *Auto* (the default) lights the
-  LCDs amber with dark segments, as the watch's light does, while the phone is in dark mode; *On* and *Off* keep it
-  so. For Auto the face hands the launcher both looks as the day and night variants of RemoteViews (`setIcon`,
+- **Backlight.** World Time, Data Bank, Retro and Retro Black have a *Backlight* setting on their page, for all
+  the face's widgets: *Auto* (the default) lights the LCD as the watch's light does while the phone is in dark mode;
+  *On* and *Off* keep it so. Lit, World Time glows amber and Data Bank green, both with dark segments; Retro glows
+  light blue with navy segments; Retro Black's negative LCD turns blue-grey and its segments glow cyan. For Auto the face hands the launcher both looks as the day and night variants of RemoteViews (`setIcon`,
   `setColorInt` and `setColorStateList` with two values), and the launcher picks the one for its own mode whenever
   it applies them, so switching between light and dark needs no work from the app. `gen_world.py` paints the lit
   watch too (`world_face_lit.webp`), with the faint ghosts of the seconds, day and date segments; `WorldFace` draws
   the time (with its ghosts), day, date, city and map both ways, and tints the hands, the seconds wheel and the
-  fallback `TextClock`. The website's World Time has the same setting in its customiser, with Auto following the
+  fallback `TextClock`. Data Bank and Retro Black do the same with their own lit pictures (`databank_face_lit.webp`,
+  with ghosts like World Time's, and `retroblack_face_lit.webp`); Retro has a lit vector face (`retro_face_lit.xml`).
+  Retro Black's lit seconds are a wheel of their own (`retroblack_lit_sec_wheel.xml`), swapped in with
+  `AnalogClock.setSecondHand`, because a tint can't recolour its two-colour segments. The website's World Time has the
+  same setting in its customiser, with Auto following the
   device's dark mode as it changes (`world_lit.webp` and the `lit` colours in `watches-data.js`).
 
 ### Data Bank
@@ -362,16 +367,17 @@ public domain), bent to the watch's own stylised one. Pass `--png FILE` to also 
 python3 tools/gen_world.py
 ```
 
-`tools/gen_databank.py` does the same for Data Bank (`databank_face.webp`, `res/drawable/databank_sec_*.xml`,
+`tools/gen_databank.py` does the same for Data Bank (`databank_face.webp`, lit `databank_face_lit.webp`, `res/drawable/databank_sec_*.xml`,
 `DataBankGeometry.java`, which also carries the 5x5 dot-matrix letters for the day, and
 `res/font/dial_print.ttf`). It accepts `--png FILE`. The website keeps its own copies of the fonts in
 `docs/assets/fonts/`: copy any that change.
 
-`tools/gen_retroblack.py` does the same for Retro Black (`retroblack_face.webp`, `res/drawable/retroblack_sec_*.xml` and
+`tools/gen_retroblack.py` does the same for Retro Black (`retroblack_face.webp`, lit `retroblack_face_lit.webp`,
+`res/drawable/retroblack_sec_*.xml` and `retroblack_lit_sec_*.xml`, and
 `RetroBlackGeometry.java`), measured in the pixels of a 605 px wide reference photo. The outlines are halves mirrored
 about the middle, so the watch is seen square-on although the photo isn't. It accepts `--png FILE`.
 
-`tools/gen_retro.py` does the same for Retro (`res/drawable/retro_*.xml` and `RetroGeometry.java`), and also
+`tools/gen_retro.py` does the same for Retro (`res/drawable/retro_*.xml`, with the lit `retro_face_lit.xml`, and `RetroGeometry.java`), and also
 writes the face's line in `docs/watches-data.js` (the static face as SVG, with the places of its print and LCD),
 measured in the pixels of a 679 px reference photo. The case, bevel, dial and border lines are
 concentric outlines whose corners are fitted to the photo, from a straight chamfer to a rounded

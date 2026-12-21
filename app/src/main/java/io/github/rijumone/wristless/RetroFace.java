@@ -26,6 +26,8 @@ import java.util.Locale;
  * AnalogClock's second hand behind a clipping window, as on World Time and Data Bank, so they run by
  * themselves in the launcher. The day, date, PM and time, and the printed text, are drawn here into
  * bitmaps, because the launcher can't load the app's fonts.
+ *
+ * <p>With the backlight on, the static face is the lit one, whose LCD glows light blue, and the segments are navy.
  */
 public final class RetroFace {
 
@@ -98,12 +100,14 @@ public final class RetroFace {
     private final RemoteViews views;
     private final float k;        // dp per reference pixel
     private final float density;
+    private final Backlight.Mode backlight;
 
     private RetroFace(Context context, RemoteViews views, float k) {
         this.context = context;
         this.views = views;
         this.k = k;
         this.density = context.getResources().getDisplayMetrics().density;
+        this.backlight = Backlight.get(context, Face.RETRO);
     }
 
     static float scaleFor(float widthDp, float heightDp) {
@@ -119,6 +123,8 @@ public final class RetroFace {
         RetroFace face = new RetroFace(context, views, scaleFor(widthDp, heightDp));
         ZonedDateTime now = WorldFace.displayTime();
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
+        Backlight.setDrawable(context, views, face.backlight, R.id.face, "setImageIcon", R.drawable.retro_face,
+                R.drawable.retro_face_lit);
         for (Label label : LABELS) {
             face.drawLabel(label);
         }
@@ -131,8 +137,11 @@ public final class RetroFace {
         } else {
             views.setViewVisibility(R.id.time, View.GONE);
             face.placeTextClock();
+            Backlight.setColor(views, face.backlight, R.id.time_text, "setTextColor", LCD_INK, LIT_INK);
         }
         face.placeSecondsWheel();
+        // The digits' drawables are in LCD_INK; a tint in its place keeps them as they are.
+        Backlight.setTint(views, face.backlight, R.id.sec_wheel, "setSecondHandTintList", LCD_INK, LIT_INK);
         return views;
     }
 
@@ -153,29 +162,33 @@ public final class RetroFace {
     /** The day as two segment letters, in English as on the watch: SU, MO, TU, WE, TH, FR, SA. */
     private void drawDay(ZonedDateTime t) {
         float[] box = DAY_BOX;
-        Bitmap bitmap = bitmap(box);
-        Canvas canvas = canvas(bitmap, box);
-        Paint seg = paint(Fonts.get(context, R.font.dial_lcd_classic_small), LCD_INK);
         String day = t.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.US).toUpperCase(Locale.US);
-        float[] xs = {DAY_X0, DAY_X1};
-        for (int i = 0; i < 2 && i < day.length(); i++) {
-            drawSeg(canvas, seg, day.substring(i, i + 1), xs[i], DAY_TOP, DAY_BOTTOM, DAY_SQUEEZE);
-        }
-        showImage(R.id.day, bitmap, t.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.getDefault()), box);
+        showLcd(R.id.day, lit -> {
+            Bitmap bitmap = bitmap(box);
+            Canvas canvas = canvas(bitmap, box);
+            Paint seg = paint(Fonts.get(context, R.font.dial_lcd_classic_small), ink(lit));
+            float[] xs = {DAY_X0, DAY_X1};
+            for (int i = 0; i < 2 && i < day.length(); i++) {
+                drawSeg(canvas, seg, day.substring(i, i + 1), xs[i], DAY_TOP, DAY_BOTTOM, DAY_SQUEEZE);
+            }
+            return bitmap;
+        }, t.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.getDefault()), box);
     }
 
     /** The day of the month, with no leading zero. */
     private void drawDate(ZonedDateTime t) {
         float[] box = DATE_BOX;
-        Bitmap bitmap = bitmap(box);
-        Canvas canvas = canvas(bitmap, box);
-        Paint seg = paint(Fonts.get(context, R.font.dial_lcd_classic_small), LCD_INK);
         int dom = t.getDayOfMonth();
-        if (dom >= 10) {
-            drawSeg(canvas, seg, Integer.toString(dom / 10), DATE_X0, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE);
-        }
-        drawSeg(canvas, seg, Integer.toString(dom % 10), DATE_X1, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE);
-        showImage(R.id.date, bitmap, Integer.toString(dom), box);
+        showLcd(R.id.date, lit -> {
+            Bitmap bitmap = bitmap(box);
+            Canvas canvas = canvas(bitmap, box);
+            Paint seg = paint(Fonts.get(context, R.font.dial_lcd_classic_small), ink(lit));
+            if (dom >= 10) {
+                drawSeg(canvas, seg, Integer.toString(dom / 10), DATE_X0, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE);
+            }
+            drawSeg(canvas, seg, Integer.toString(dom % 10), DATE_X1, DATE_TOP, DATE_BOTTOM, DATE_SQUEEZE);
+            return bitmap;
+        }, Integer.toString(dom), box);
     }
 
     /** PM in the afternoon in 12-hour mode; nothing in the morning, as on the watch. */
@@ -185,16 +198,18 @@ public final class RetroFace {
             return;
         }
         float[] box = PM_BOX;
-        Bitmap bitmap = bitmap(box);
-        Canvas canvas = canvas(bitmap, box);
-        Paint p = paint(Fonts.get(context, R.font.archivo_semibold), LCD_INK);
-        p.setTextAlign(Paint.Align.CENTER);
-        float size = PM_CAP / capRatio(p);
-        p.setTextSize(size);
-        p.setLetterSpacing(0.4f / size);
-        p.setTextScaleX(PM_SQUEEZE);
-        canvas.drawText("PM", PM_CX, PM_CY + PM_CAP / 2f, p);
-        showImage(R.id.pm, bitmap, "PM", box);
+        showLcd(R.id.pm, lit -> {
+            Bitmap bitmap = bitmap(box);
+            Canvas canvas = canvas(bitmap, box);
+            Paint p = paint(Fonts.get(context, R.font.archivo_semibold), ink(lit));
+            p.setTextAlign(Paint.Align.CENTER);
+            float size = PM_CAP / capRatio(p);
+            p.setTextSize(size);
+            p.setLetterSpacing(0.4f / size);
+            p.setTextScaleX(PM_SQUEEZE);
+            canvas.drawText("PM", PM_CX, PM_CY + PM_CAP / 2f, p);
+            return bitmap;
+        }, "PM", box);
     }
 
     /** Hours and minutes, and the colon. */
@@ -205,22 +220,24 @@ public final class RetroFace {
         String digits = (shown < 10 ? " " : Integer.toString(shown / 10)) + shown % 10
                 + t.getMinute() / 10 + t.getMinute() % 10;
         float[] box = TIME_BOX;
-        Bitmap bitmap = bitmap(box);
-        Canvas canvas = canvas(bitmap, box);
-        Paint seg = paint(Fonts.get(context, R.font.dial_lcd_classic), LCD_INK);
-        float[] xs = {TIME_X0, TIME_X1, TIME_X2, TIME_X3};
-        for (int i = 0; i < 4; i++) {
-            char c = digits.charAt(i);
-            if (c != ' ') {
-                drawSeg(canvas, seg, String.valueOf(c), xs[i], TIME_TOP, TIME_BOTTOM, TIME_SQUEEZE);
-            }
-        }
-        Paint ink = paint(null, LCD_INK);
-        canvas.drawCircle(COLON_X, COLON_Y0, COLON_R, ink);
-        canvas.drawCircle(COLON_X, COLON_Y1, COLON_R, ink);
         String spoken = String.format(Locale.ROOT, "%d:%02d%s", shown, t.getMinute(),
                 !h24 && hour >= 12 ? " PM" : "");
-        showImage(R.id.time, bitmap, spoken, box);
+        showLcd(R.id.time, lit -> {
+            Bitmap bitmap = bitmap(box);
+            Canvas canvas = canvas(bitmap, box);
+            Paint seg = paint(Fonts.get(context, R.font.dial_lcd_classic), ink(lit));
+            float[] xs = {TIME_X0, TIME_X1, TIME_X2, TIME_X3};
+            for (int i = 0; i < 4; i++) {
+                char c = digits.charAt(i);
+                if (c != ' ') {
+                    drawSeg(canvas, seg, String.valueOf(c), xs[i], TIME_TOP, TIME_BOTTOM, TIME_SQUEEZE);
+                }
+            }
+            Paint ink = paint(null, ink(lit));
+            canvas.drawCircle(COLON_X, COLON_Y0, COLON_R, ink);
+            canvas.drawCircle(COLON_X, COLON_Y1, COLON_R, ink);
+            return bitmap;
+        }, spoken, box);
     }
 
     /** A segment-font character whose full "8" would be inked from x to the given top and bottom. */
@@ -423,6 +440,18 @@ public final class RetroFace {
         views.setImageViewBitmap(id, bitmap);
         views.setContentDescription(id, description);
         setBox(id, box[0], box[1], box[2], box[3]);
+    }
+
+    /** An LCD picture, unlit or lit as the backlight asks (both for Auto). */
+    private void showLcd(int id, Backlight.Picture picture, String description, float[] box) {
+        views.setViewVisibility(id, View.VISIBLE);
+        Backlight.setBitmap(views, backlight, id, picture);
+        views.setContentDescription(id, description);
+        setBox(id, box[0], box[1], box[2], box[3]);
+    }
+
+    private static int ink(boolean lit) {
+        return lit ? LIT_INK : LCD_INK;
     }
 
     /** Sizes a view to the box and centres it there. */

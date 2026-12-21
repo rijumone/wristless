@@ -1,12 +1,18 @@
 """Paints the Data Bank watch (see gen_databank.py). All coordinates are the reference photo's pixels.
 
 The photo was taken from slightly off centre. The watch is drawn dead centre: its left half is painted
-and repeated on the right (Painter.square_on). It has no bracelet; the long curved ends are part of the
-case.
+and repeated on the right (Painter.square_on). It has no bracelet, and the long curved ends a bracelet would
+hang from are left out too.
 """
-from paint import Linear, Painter, both_sides, circle, curve, poly, rpoly
+from paint import Linear, Painter, circle, curve, glow, poly, rpoly
 
 INK = "#12161a"
+# With the backlight on (gen_databank.py's lit face): the green glow, from the middle of the LCD to its edges, the dark
+# segments and print, and how faintly unlit segments show, as on a photo of the lit watch.
+GLOW = [(0, "#b8f290"), (0.55, "#9ce070"), (1, "#73b24c")]
+LIT_INK = "#1b2618"
+LIT_PRINT = "#2c3b29"
+GHOST = 0.05
 LIGHT_PRINT = "#ccd2c6"
 FRAME_PRINT = "#eef2f3"
 AXIS = 313.5                           # the watch's centre line
@@ -28,88 +34,6 @@ LEFT_FLANK = ("M196,154 L190,163.5 L180,172 L172,182 Q168,190 166.6,204 L165,212
 BUTTON = ("M189,400.4 Q225,400.8 250,402.2 L308,403.8 L308,453.9 Q264,451.8 226,444.4 L197,436.6 Q191,434 189,426 Q186.2,415 186,404 "
           "Q186.2,400.6 189,400.4 Z")
 PLAQUE = "M213,410.4 L302.6,411 Q305,411 305,413.6 L305,436 Q264,433.8 229,429.4 L214,427 Q206.6,424 206.6,417.6 Q207,410.6 213,410.4 Z"
-
-
-# The case's ends are measured on a second, larger photo that shows more of them, and turned into the
-# first one's pixels.
-
-def sx(x):
-    return (x + 105) / 1.985
-
-
-def sy(y):
-    return (y - 88.5) / 2.008
-
-
-def at(*points):
-    return [(sx(p[0]), sy(p[1]), *p[2:]) for p in points]
-
-
-MIDDLE = AXIS * 1.985 - 105            # the centre line, in the second photo's pixels
-
-
-def off(*points):
-    """Points given as a distance from the centre line and a height, both in the second photo's pixels."""
-    return at(*[(MIDDLE + p[0], *p[1:]) for p in points])
-
-
-def steel(level):
-    """A grey level of the second photo, whose light is neutral, in the first one's cooler steel."""
-    k = 1 - ((level - 128) / 128) ** 2
-    return "#" + "".join(f"{round(min(max(level + d * k, 0), 255)):02x}" for d in (-9, 3, 9))
-
-
-def down(levels):
-    """A gradient down the ends from (y, grey level) pairs."""
-    y0, y1 = levels[0][0], levels[-1][0]
-    return Linear(0, sy(y0), 0, sy(y1), [((y - y0) / (y1 - y0), steel(v)) for y, v in levels])
-
-
-def across(x0, x1, stops):
-    """White and black veils that turn a gradient lighter or darker from x0 to x1."""
-    return Linear(sx(x0), 0, sx(x1), 0, stops)
-
-
-def paint_end_pieces(p):
-    """The case's long, curved ends, which a bracelet would hang from. Two cuts run down each."""
-    top = poly(off((-212, 296), (-208, 293), (-190, 291.5), (0, 290.5), (190, 291.5), (208, 293), (212, 296), (221, 330), (231, 360), (243, 398), (246, 440),
-                   (-246, 440), (-243, 398), (-231, 360), (-221, 330)))
-    p.fill(top, down([(290, 244), (299, 240), (310, 228), (324, 204), (338, 180), (345, 168), (352, 160), (362, 157), (372, 162), (440, 164)]), grain=("brush_x", 0.008))
-    m = p.mask(top)
-    cut = [(-93, 290), (-99, 318), (-109, 345), (-124, 372), (-128, 420)]
-    p.fill(poly(off(*cut, (-270, 420), (-270, 285))), down([(290, 214), (310, 196), (330, 170), (350, 146), (372, 140), (420, 138)]), clip=m, blur=0.1)
-    p.fill(top, across(MIDDLE - 246, MIDDLE - 150, [(0, "#3c474b90"), (0.5, "#3c474b20"), (1, "#3c474b00")]), clip=m)
-    bottom = poly(off((-254, 940), (-246, 985), (-237, 1015), (-227, 1048), (-216, 1087), (-212, 1093), (-190, 1096), (0, 1097.5), (190, 1096), (212, 1093),
-                      (216, 1087), (227, 1048), (237, 1015), (246, 985), (254, 940)))
-    p.fill(bottom, down([(950, 146), (1006, 150), (1020, 155), (1034, 163), (1048, 176), (1055, 186), (1062, 199), (1069, 211), (1076, 222), (1083, 230), (1097, 240)]),
-           grain=("brush_x", 0.008))
-    mb = p.mask(bottom)
-    low = [(-126, 985), (-112, 1018), (-101, 1052), (-95, 1099)]
-    p.fill(poly(off(*low, (-270, 1099), (-270, 985))), down([(985, 138), (1034, 148), (1055, 162), (1069, 180), (1083, 198), (1099, 216)]), clip=mb, blur=0.1)
-    p.fill(bottom, across(MIDDLE - 250, MIDDLE - 160, [(0, "#3c474b90"), (0.5, "#3c474b20"), (1, "#3c474b00")]), clip=mb)
-    for d in (cut, low):
-        p.line(curve(off(*d)), "#2c3538", 1.2, 0.9, blur=0.22, clip=m + mb)
-        p.line(curve(off(*[(x + 3.2, y) for x, y in d])), "#ffffff", 1.2, 0.75, blur=0.28, clip=m + mb)
-    for d in (top, bottom):
-        p.line(d, "#4d5a5f", 1.5, 0.85, blur=0.15, clip=m + mb)
-    p.line(poly(off((-205, 295.4), (0, 293), (0, 294)), closed=False), "#ffffff", 0.9, 0.8, blur=0.2, clip=m)
-
-
-def paint_ridge(p):
-    """The stepped ridge where the upper end meets the case."""
-    ridge = both_sides([(195, 150.4), (203, 146.6), (252, 142.2)], AXIS)
-    ridge.insert(3, (AXIS, 140.3))
-
-    def step(dy):
-        return curve([(x, y + dy) for x, y in ridge])
-    p.line(step(3.2), "#8b989c", 8.0, 1.0)
-    p.line(step(0), "#c6d0d4", 1.6, 1.0, blur=0.2)
-    p.line(step(1.9), "#6b7679", 1.8, 0.95, blur=0.3)
-    p.line(step(3.4), "#7f8b8f", 1.2, 0.8, blur=0.3)
-    p.line(step(4.9), "#dde4e7", 1.5, 1.0, blur=0.25)
-    p.line(step(6.4), "#4d585b", 1.2, 0.85, blur=0.3)
-    p.fill(poly([(194.5, 151), (203, 146), (205, 148.5), (198, 153.5)]), "#f6f8f9", blur=0.3)
-    p.fill(circle(252.2, 143.4, 2.0, 1.6), "#ffffff", blur=0.4)
 
 
 def paint_band(p):
@@ -158,7 +82,7 @@ def paint_pushers(p):
         p.line(f"M{148 + dx},{y + 3} Q{146.2 + dx},{y + 12} {149 + dx},{y + 22}", "#465256", 1.6, 0.6, blur=0.6, clip=m)
 
 
-def paint_glass(p, bold, narrow, wide):
+def paint_glass(p, bold, narrow, wide, lit=False, ghosts=None):
     p.line(GLASS, "#06090b", 2.0, 0.95, blur=0.25)
     p.fill(GLASS, "#14181c")
     g = p.mask(GLASS)
@@ -187,19 +111,26 @@ def paint_glass(p, bold, narrow, wide):
     p.fill(PANEL, Linear(217, 205, 410, 380, [(0, "#96a5b0"), (0.5, "#8c9ca8"), (1, "#8798a4")]))
     p.line(PANEL, "#b7c4cb", 0.9, 0.75, blur=0.25)
     p.line(LCD, "#a9b6b7", 1.4, 0.7, blur=0.5)
-    p.fill(LCD, Linear(224, 217, 403, 366, [(0, "#a6aa99"), (0.45, "#a2a697"), (1, "#a3a78f")]), grain=("soft", 0.0012))
-    p.inner_shadow(LCD, 0.8, 0.9, 1.2, "#4a5044", 0.4)
+    if lit:
+        glow(p, LCD, 18, GLOW)
+        p.inner_shadow(LCD, 0.8, 0.9, 1.2, "#35502a", 0.4)
+        if ghosts:
+            p.fill(ghosts, LIT_INK, GHOST, clip=p.mask(LCD))
+    else:
+        p.fill(LCD, Linear(224, 217, 403, 366, [(0, "#a6aa99"), (0.45, "#a2a697"), (1, "#a3a78f")]), grain=("soft", 0.0012))
+        p.inner_shadow(LCD, 0.8, 0.9, 1.2, "#4a5044", 0.4)
+    ink, print_ink = (LIT_INK, LIT_PRINT) if lit else (INK, "#343b36")
 
     # Fixed print on the LCD: the rule, SNZ and SIG, and the alarm bars.
-    p.line(curve([(237.4, 257.8), (290, 258.3), (345, 258.6), (395.8, 258.0)]), "#3d4540", 1.15, 0.9, blur=0.12)
+    p.line(curve([(237.4, 257.8), (290, 258.3), (345, 258.6), (395.8, 258.0)]), LIT_PRINT if lit else "#3d4540", 1.15, 0.9, blur=0.12)
     for text, x in (("SNZ", 250.4), ("SIG", 382.8)):
-        p.fill(wide.path(text, x, 357.5, 4.6, width=18.5, tracking=1.4), "#343b36", 0.95, blur=0.08)
+        p.fill(wide.path(text, x, 357.5, 4.6, width=18.5, tracking=1.4), print_ink, 0.95, blur=0.08)
     bars = []
     for l, r in ((264.4, 279.4), (285.6, 301.2), (307.4, 322.2), (330, 345.2), (351.8, 367.2)):
         bars.append(poly([(l + 1.6, 355.5), (r, 355.5), (r - 1.6, 359.9), (l, 359.9)]))
     for dx, dy, op in ((0.5, 0.35, 0.12), (0.9, 0.7, 0.1)):
-        p.shadow(" ".join(bars), dx, dy, 0.1, INK, op)
-    p.fill(" ".join(bars), INK, blur=0.05)
+        p.shadow(" ".join(bars), dx, dy, 0.1, ink, op)
+    p.fill(" ".join(bars), ink, blur=0.05)
 
     # The alarm number boxes below it.
     boxes = [(224.5, 368.2, 276.4, 377.6), (279.8, 368.8, 297.8, 378.2), (301.9, 369.0, 319.8, 378.4), (324.5, 369.3, 342.2, 378.6), (346.4, 369.5, 364.2, 378.8)]
@@ -234,6 +165,7 @@ def paint_lower_bezel(p):
     p.line("M188,392.6 Q240,396.4 310,397 Q380,396.8 436,393.6", "#05080a", 1.3, 0.9, blur=0.2)
     recess = ("M184.6,399.2 Q240,401 310,402.6 Q380,402 436,399 Q439.8,399.6 439.6,405 L439.4,421 Q438.6,430 429.6,438 Q400,447.4 366,452.4 Q338,456.4 310,457 "
               "Q262,454.4 225,446.6 L195.6,438.8 Q189,436 187,427 Q184.4,415 184.4,403 Z")
+    p.line(recess, "#8a989d", 7.0, 1.0)              # a smooth steel lip under the pushers
     p.line(recess, "#dfe7ea", 2.4, 0.9, blur=0.35)
     p.fill(recess, "#06090b")
 
@@ -279,16 +211,15 @@ def raised(p, d, scale=1.0, bright=1.0):
     p.fill(d, "#f3f6f7")
 
 
-def paint_face(box, scale, bold, narrow, wide, seed=5):
-    """bold: wide bold lettering; narrow: the glass's print; wide: the LCD's and the alarm boxes'."""
+def paint_face(box, scale, bold, narrow, wide, seed=5, lit=False, ghosts=None):
+    """bold: wide bold lettering; narrow: the glass's print; wide: the LCD's and the alarm boxes'. Lit, the LCD is
+    backlit and shows the faint ghosts of its segments (a path)."""
     p = Painter(box, scale, seed=seed)
-    paint_end_pieces(p)
-    paint_ridge(p)
     paint_pushers(p)
     paint_left_flank(p)
     p.square_on(AXIS, FLANK_EDGE, FLANK_STRETCH)
     paint_band(p)
-    paint_glass(p, bold, narrow, wide)
+    paint_glass(p, bold, narrow, wide, lit, ghosts)
     paint_lower_bezel(p)
     paint_button(p)
     p.square_on(AXIS, top=397.5)

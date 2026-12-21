@@ -118,6 +118,7 @@ final class RetroGeometry {
     static final float START_DEG = -90f;
 
     static final int LCD_INK = 0xFF0D1719;
+    static final int LIT_INK = 0xFF0B2233;
     static final int PRINT = 0xFFE6E9EA;
     static final int GOLD = 0xFFD3B67C;
     static final int BAND_TEXT = 0xFFC8DDE7;

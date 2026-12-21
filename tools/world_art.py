@@ -5,9 +5,7 @@ and repeated on the right (Painter.square_on), then the display goes on top. It 
 """
 import copy
 
-import numpy as np
-from scipy.ndimage import gaussian_filter
-
+import paint
 from paint import Linear, Painter, Radial, bar, both_sides, circle, curve, polar, poly, rpoly
 
 INK = "#0b1210"
@@ -352,11 +350,7 @@ def paint_ring_print(p, letters):
 
 def glow(p, d, reach):
     """The backlight: brightest in the middle of the window d, warmer and darker towards its edges."""
-    m = p.mask(d)
-    edge = 1 - np.clip(gaussian_filter(m, reach * p.s) * 2 - 1, 0, 1)      # 1 at the edge, 0 well inside
-    p.lay(m, GLOW[-1][1])
-    for (t0, colour), (t1, _) in reversed(list(zip(GLOW, GLOW[1:]))):
-        p.lay(m * np.clip((t1 - edge) / (t1 - t0), 0, 1), colour)
+    paint.glow(p, d, reach, GLOW)
 
 
 def paint_window(p, d, frame, light=1.0, lit=False):

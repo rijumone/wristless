@@ -5,19 +5,20 @@ A steel databank watch: a curved top band with raised lettering, black-edged gla
 print plate, a big LCD with a dot-matrix day, the time with seconds, and the year and date, four
 side pushers and two large ones below the display.
 
-Everything is measured from a reference photo (the case's long ends from a second one) and kept in its pixel
+Everything is measured from a reference photo and kept in its pixel
 coordinates. The watch itself is painted by databank_art.py, at PAINT_SCALE pixels per photo pixel.
 DataBankFace.java places the live parts over it. The photo is small, so the numbers it gets are UNITS
 times larger: text sizes of a few units would be rounded.
 
 Outputs (paths relative to the repo root):
   res/drawable-nodpi/databank_face.webp     the watch, without its editable print and live parts
+  res/drawable-nodpi/databank_face_lit.webp the watch with its backlight on
   res/drawable-nodpi/databank_preview.webp  the same with everything showing, for the widget picker
   res/drawable/databank_sec_*.xml           seconds digits on a wheel turned by an AnalogClock (see
                                             gen_world.py for how the wheel works)
   res/font/dial_print.ttf                   the bold print font, with an A without its crossbar
   java/.../DataBankGeometry.java            positions shared with DataBankFace.java
-  docs/watches-data.js, docs/assets/watches/databank.webp   the website's copy
+  docs/watches-data.js, docs/assets/watches/databank.webp and databank_lit.webp   the website's copy
 
 Requires fontTools, numpy, scipy, Pillow and cairocffi. Run from the repo root (pass --png FILE to
 also write the preview as a PNG):
@@ -46,7 +47,7 @@ SEG_FONT = os.path.join(FONTS, "dial_lcd_upright_bold.ttf")    # tools/gen_lcd_f
 DATE_FONT = os.path.join(FONTS, "dial_lcd_upright.ttf")
 
 # The face, in photo pixels: x, y, width, height.
-FACE_BOX = (136.5, 98.0, 354.0, 407.0)
+FACE_BOX = (136.5, 143.5, 354.0, 319.0)
 PAINT_SCALE = 3.2
 UNITS = 3.0
 
@@ -142,16 +143,40 @@ def print_font():
 
 def day_dots(day):
     """The day's letters, as one path."""
+    return " ".join(day_dots_from(day, DOTS))
+
+
+def day_dots_from(day, letters):
     half = (DOT_W - DOT_SPLIT) / 2
     out = []
     for ch, x0 in zip(day, DAY_X):
-        for row, line in enumerate(DOTS[ch]):
+        for row, line in enumerate(letters[ch]):
             for col, on in enumerate(line):
                 if on == "#":
                     x, y = x0 + col * DOT_PITCH_X + row * DOT_LEAN, DAY_Y + row * DOT_PITCH_Y
                     for l in (x, x + half + DOT_SPLIT):
                         out.append(poly([(l, y), (l + half, y), (l + half, y + DOT_H), (l, y + DOT_H)]))
-    return " ".join(out)
+    return out
+
+
+def all_dots():
+    """Every dot of the day's three letters, for their faint ghosts on the lit face."""
+    full = {"8": ["#####"] * 5}
+    return " ".join(day_dots_from("888", full))
+
+
+def ghosts(types):
+    """The segments of the seconds, day, DST, year and date, for their faint ghosts on the lit face. DataBankFace adds
+    the time's and P's."""
+    digits = "0123456789"
+    parts = [gw.ghost(SEG_FONT, chars, x, SEC_TOP, SEC_BOTTOM, SEC_SQUEEZE) for chars, x in zip(("012345", digits), SEC_X)]
+    parts += [gw.ghost(DATE_FONT, digits, x, DATE_TOP, DATE_BOTTOM) for x in YEAR_X]
+    parts += [gw.ghost(DATE_FONT, chars, x, DATE_TOP, DATE_BOTTOM) for chars, x in zip(("1", digits, "0123", digits), DATE_X)]
+    l, t, r, b = DATE_DASH
+    parts.append(poly([(l, t), (r, t), (r, b), (l, b)]))
+    parts.append(all_dots())
+    parts.append(types["semibold"].path("DST", DST_X, DST_Y, DST_CAP, width=DST_W, tracking=0.9))
+    return " ".join(parts)
 
 
 def squeeze(types, row):
@@ -195,6 +220,10 @@ def up(v):
     return [up(x) for x in v] if isinstance(v, (list, tuple)) else v * UNITS
 
 
+def lit_colour(c):
+    return "#FF" + c[1:].upper()
+
+
 def java(wheel_size, types):
     x0, y0, w, h = FACE_BOX
     floats = {k: up(v) for k, v in {
@@ -205,12 +234,14 @@ def java(wheel_size, types):
         "DATE_TOP": DATE_TOP, "DATE_BOTTOM": DATE_BOTTOM}.items()}
     floats["DST_SQUEEZE"] = (DST_W - 0.9 * 2) / types["semibold"].width("DST", DST_CAP)
     floats["SEC_WHEEL_SIZE"], floats["SEC_UNIT_DP"] = wheel_size, SEC_UNIT_DP
+    floats["GHOST"] = databank_art.GHOST
     arrays = {k: up(v) for k, v in {
         "SEC_WIN": SEC_WIN, "DAY_BOX": DAY_BOX, "TIME_BOX": TIME_BOX, "DATE_BOX": DATE_BOX, "DAY_X": DAY_X, "TIME_X": TIME_X, "COLON": COLON,
         "YEAR_X": YEAR_X, "DATE_X": DATE_X, "DATE_DASH": DATE_DASH}.items()}
     arrays["SEG_SHADOW"] = [(x * UNITS, y * UNITS, op) for x, y, op in SEG_SHADOW]
     arrays["EMBOSS"] = [(x * UNITS, y * UNITS, line * UNITS) for x, y, line, _ in EMBOSS]
-    lines = gw.java_constants("DataBankGeometry", TOOL, floats, arrays, {"INK": LCD_INK, "LCD_PRINT": LCD_PRINT})
+    lines = gw.java_constants("DataBankGeometry", TOOL, floats, arrays, {"INK": LCD_INK, "LCD_PRINT": LCD_PRINT,
+                                                                         "LIT_INK": lit_colour(databank_art.LIT_INK), "LIT_PRINT": lit_colour(databank_art.LIT_PRINT)})
     lines[2] = f"/** Generated by {TOOL}: do not edit. Reference-photo pixels, times {f(UNITS)}. */"
     lines += ["    static final int[] EMBOSS_COLORS = {" + ", ".join("0x" + c[1:] for *_, c in EMBOSS) + "};", "",
               "    /** The day's letters, and for each its five rows of five dots as bits, leftmost highest. */",
@@ -243,6 +274,10 @@ def web(types):
         "sec": {"x": SEC_X, "top": SEC_TOP, "bottom": SEC_BOTTOM, "squeeze": SEC_SQUEEZE},
         "year": {"x": YEAR_X, "top": DATE_TOP, "bottom": DATE_BOTTOM},
         "date": {"x": DATE_X, "top": DATE_TOP, "bottom": DATE_BOTTOM, "dash": DATE_DASH},
+        # With the backlight on, as DataBankFace draws it: the lit picture (with the ghosts of the seconds, day, DST,
+        # year and date), the segments' and DST's colours, and how faintly the time's and P's ghosts show.
+        "lit": {"image": "./assets/watches/databank_lit.webp", "ink": databank_art.LIT_INK.upper(), "ghost": databank_art.GHOST,
+                "print": databank_art.LIT_PRINT.upper()},
     }
 
 
@@ -268,6 +303,10 @@ def main():
     painter = databank_art.paint_face(FACE_BOX, PAINT_SCALE, types["bold"], types["narrow"], paint.Type(gw.LABEL_FONT))
     full = preview(painter, types)
     gw.save_bitmaps("databank", painter.image(), full)
+    lit = databank_art.paint_face(FACE_BOX, PAINT_SCALE, types["bold"], types["narrow"], paint.Type(gw.LABEL_FONT), lit=True, ghosts=ghosts(types))
+    lit_face = lit.image()
+    lit_face.save(os.path.join(gw.BITMAPS, "databank_face_lit.webp"), quality=92, method=6)
+    lit_face.save(os.path.join(DOCS, "assets", "watches", "databank_lit.webp"), quality=92, method=6)
     if "--png" in sys.argv:
         full.save(sys.argv[sys.argv.index("--png") + 1])
 
