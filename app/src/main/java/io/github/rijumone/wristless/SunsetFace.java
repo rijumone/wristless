@@ -3,7 +3,6 @@ package io.github.rijumone.wristless;
 import static io.github.rijumone.wristless.SunsetGeometry.*;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
@@ -17,13 +16,10 @@ import java.util.Locale;
  * reference photo, and converted to dp for the dial size (SunsetGeometry). The square the face fills is wider
  * than the bezel, so that the crown fits while the dial stays in the middle.
  *
- * <p>The watch is an automatic, so its seconds hand sweeps wherever Android can show that, unless the
- * user turns it off. The day and date are redrawn at midnight.
+ * <p>The watch is an automatic, so its seconds hand sweeps wherever Android can show that. The day and
+ * date are redrawn at midnight.
  */
 public final class SunsetFace {
-
-    private static final String PREFS = "sunset_settings";
-    private static final String KEY_SWEEP = "sweep";
 
     private SunsetFace() {
     }
@@ -41,7 +37,7 @@ public final class SunsetFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, SunsetArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, SunsetArt.HANDS, colors);
-        AnalogFace.showSweep(context, views, SunsetArt.HANDS, colors, sweepSetting(context),
+        AnalogFace.showSweep(context, views, SunsetArt.HANDS, colors, SweepHand.isSupported(),
                 FaceText.px(AnalogFace.SWEEP_DETAIL * SECOND_UNITS * u, density), SECOND_UNITS / VIEW);
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.sunset_cap,
@@ -56,18 +52,5 @@ public final class SunsetFace {
         FaceText.drawWindow(context, views, R.id.date, R.font.archivo_semibold, WINDOW_INK,
                 Integer.toString(today.getDayOfMonth()), DATE_X, DATE_W, WINDOW_H, WINDOW_CAP, DATE_SQUEEZE, u, density);
         return views;
-    }
-
-    /** Whether the seconds hand sweeps: on by default, where the phone can show it. */
-    static boolean sweepSetting(Context context) {
-        return SweepHand.isSupported() && prefs(context).getBoolean(KEY_SWEEP, true);
-    }
-
-    static void setSweep(Context context, boolean sweep) {
-        prefs(context).edit().putBoolean(KEY_SWEEP, sweep).apply();
-    }
-
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 }

@@ -159,10 +159,6 @@
     <string name="gmt_zone_body">The gold hand goes round once a day and reads against the 24-hour bezel. Choose the time zone it shows.</string>
     <string name="gmt_zone_local">This phone\'s time zone</string>
     <string name="gmt_zone_choose">Change</string>
-    <string name="sweep_title">Smooth seconds</string>
-    <string name="sweep_body">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. This applies to all your 5 Sports widgets and uses more battery while your home screen is showing.</string>
-    <string name="sweep_body_reef">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. Turn it off for all your Reef widgets to save some battery while your home screen is showing.</string>
-    <string name="sweep_body_sunset">The seconds hand moves in six small steps a second, as an automatic\'s does, instead of once a second. Turn it off for all your Sunset widgets to save some battery while your home screen is showing.</string>
     <string name="badge_flip_title">Upside-down badge letter</string>
     <string name="badge_flip_body">Mirrors the badge\'s text top to bottom on all your Circuit widgets.</string>
     <string name="backlight_title">Backlight</string>

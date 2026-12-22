@@ -26,7 +26,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.Locale;
 
 /** One face: live preview, its printed text, and adding it to the home screen. */
@@ -142,10 +141,6 @@ public class FaceActivity extends Activity {
                 .show());
         if (face == Face.SPORTS) {
             setUpSportsCards();
-        } else if (face == Face.REEF) {
-            setUpSweepCard(ReefFace.sweepSetting(this), R.string.sweep_body_reef, on -> ReefFace.setSweep(this, on));
-        } else if (face == Face.SUNSET) {
-            setUpSweepCard(SunsetFace.sweepSetting(this), R.string.sweep_body_sunset, on -> SunsetFace.setSweep(this, on));
         } else if (face == Face.CIRCUIT) {
             setUpBadgeFlipCard();
         }
@@ -181,28 +176,11 @@ public class FaceActivity extends Activity {
         showPreview();
     }
 
-    /** 5 Sports: the GMT hand's time zone, and the sweeping seconds hand where Android can show it. */
+    /** 5 Sports: the GMT hand's time zone. */
     private void setUpSportsCards() {
         findViewById(R.id.gmt_card).setVisibility(View.VISIBLE);
         showGmtZone();
         findViewById(R.id.gmt_zone_change).setOnClickListener(v -> chooseGmtZone());
-        setUpSweepCard(SportsFace.sweepSetting(this), R.string.sweep_body, on -> SportsFace.setSweep(this, on));
-    }
-
-    /** An automatic's "Smooth seconds" switch, where Android can show the sweeping hand. */
-    private void setUpSweepCard(boolean checked, int bodyRes, Consumer<Boolean> setting) {
-        if (!SweepHand.isSupported()) {
-            return;
-        }
-        findViewById(R.id.sweep_card).setVisibility(View.VISIBLE);
-        ((TextView) findViewById(R.id.sweep_body)).setText(bodyRes);
-        Switch sweep = findViewById(R.id.sweep_switch);
-        sweep.setChecked(checked);
-        sweep.setOnCheckedChangeListener((v, on) -> {
-            setting.accept(on);
-            face.updateAll(this);
-            showPreview();
-        });
     }
 
     /** Circuit: whether the badge's letters are drawn upside down. */

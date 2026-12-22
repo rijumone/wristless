@@ -112,8 +112,8 @@ belongs on the website (`docs/`).
 
 ## Sweeping seconds
 
-5 Sports, Reef and Sunset have a "Smooth seconds" switch on Android 16+ (off by default on 5 Sports, on by
-default on Reef and Sunset, as the owner asked). `SweepHand` writes a
+5 Sports, Reef and Sunset always sweep on Android 16+; the owner saw no battery cost on their phone and had
+the "Smooth seconds" switch removed. `SweepHand` writes a
 RemoteCompose document by hand, as Google's writer library is in alpha, and `AnalogFace.showSweep` nests
 it over the clock as `RemoteViews(DrawInstructions)`. The README explains the idea. Traps:
 
@@ -122,13 +122,13 @@ it over the clock as `RemoteViews(DrawInstructions)`. The README explains the id
 - Ids and operators are NaN bit patterns. Keep them as ints; a float conversion can change them.
 - Draw the hand's picture at twice its shown size, or turning it blurs the needle.
 - A limit of 20 frames a second gave about 12 redraws on the test VM, also from the neighbouring home
-  page, and none behind another app. The battery cost is unmeasured, so keep 5 Sports opt-in.
+  page, and none behind another app.
 - Below Android 16 the hand ticks. Don't bring back the adb command (`device_config put widget
   AnalogClockFeature__analog_clock_seconds_hand_fps`): it makes every clock on the phone sweep, the quartz
   faces too, and from Android 16 adb can't set it without root.
 - Tested on an Android 17 virtual machine with Launcher3; an earlier standalone version also worked on
   a real Android 17 phone. Android 16 is checked only against its parser's source. Android 15 has the
-  same API but is untested, so the switch is hidden there.
+  same API but is untested, so the hand ticks there.
 
 Only faces inspired by an automatic may sweep, so this is for 5 Sports, Reef and Sunset alone. Diver, Octagon, Roman,
 Solar, Moon, Chrono and Circuit are inspired by quartz watches and must tick (Duo has no seconds hand; Circuit's seconds are LCD digits), on the website too (`SWEEP_FACES` in `docs/app.js`).

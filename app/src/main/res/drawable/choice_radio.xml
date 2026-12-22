@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings' radio buttons, drawn by the app so the chosen one shows clearly on the dark cards
+     whatever the phone's own theme draws. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/choice_radio_on" android:state_checked="true" />
+    <item android:drawable="@drawable/choice_radio_off" />
+</selector>

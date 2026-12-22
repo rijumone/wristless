@@ -41,7 +41,6 @@ public final class SportsFace {
 
     private static final String PREFS = "sports_settings";
     private static final String KEY_GMT_ZONE = "gmt_zone";
-    private static final String KEY_SWEEP = "sweep";
     /** The GMT hand's default zone; an empty setting means the phone's own time zone. */
     static final String DEFAULT_GMT_ZONE = "UTC";
 
@@ -72,7 +71,7 @@ public final class SportsFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, SportsArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, SportsArt.HANDS, colors);
-        AnalogFace.showSweep(context, views, SportsArt.HANDS, colors, sweepSetting(context),
+        AnalogFace.showSweep(context, views, SportsArt.HANDS, colors, SweepHand.isSupported(),
                 FaceText.px(AnalogFace.SWEEP_DETAIL * SECOND_UNITS * u, density), SECOND_UNITS / VIEWPORT);
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderStack(context, colors, FaceText.px(capDp, density), 0f,
@@ -120,15 +119,6 @@ public final class SportsFace {
 
     static void setGmtZone(Context context, String id) {
         prefs(context).edit().putString(KEY_GMT_ZONE, id).apply();
-    }
-
-    /** Whether the seconds hand sweeps; off by default, as it costs some battery. */
-    static boolean sweepSetting(Context context) {
-        return SweepHand.isSupported() && prefs(context).getBoolean(KEY_SWEEP, false);
-    }
-
-    static void setSweep(Context context, boolean sweep) {
-        prefs(context).edit().putBoolean(KEY_SWEEP, sweep).apply();
     }
 
     private static SharedPreferences prefs(Context context) {

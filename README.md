@@ -174,8 +174,8 @@ non-wakeup alarm never wakes a sleeping phone; it runs when the phone next wakes
 hand at 3 works the same way (`ChronoFace`, `ChronoWidgetProvider`).
 
 **Sweeping seconds.** The launcher moves an `AnalogClock`'s seconds hand once a second, and apps can't
-change that. On Android 16 and later, 5 Sports, Reef and Sunset have a *Smooth seconds* switch (off by default
-on 5 Sports, on by default on Reef and Sunset) that makes the hand take 6 steps a second, the beat of a typical automatic. `SweepHand` then replaces the
+change that. On Android 16 and later, the seconds hands of 5 Sports, Reef and Sunset sweep instead, in 6 steps
+a second, the beat of a typical automatic. `SweepHand` replaces the
 ticking hand with draw instructions (`RemoteViews.DrawInstructions`): a tiny RemoteCompose document
 that the launcher runs itself, turning a picture of the hand in the chosen colours by the real time.
 Only these three have it, as the other analog faces are inspired by quartz watches, which tick.

@@ -153,36 +153,6 @@
                 android:text="@string/gmt_zone_choose" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/sweep_card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#FF1E2024"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:visibility="gone">
-
-            <Switch
-                android:id="@+id/sweep_switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:saveEnabled="false"
-                android:text="@string/sweep_title"
-                android:textColor="#FFEDEDED"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/sweep_body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/sweep_body"
-                android:textColor="#FF9EA2A8"
-                android:textSize="14sp" />
-        </LinearLayout>
-
         <!-- An LCD face's backlight: Auto, On or Off. -->
         <LinearLayout
             android:id="@+id/backlight_card"
@@ -221,6 +191,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:button="@drawable/choice_radio"
+                    android:paddingStart="8dp"
                     android:minHeight="48dp"
                     android:saveEnabled="false"
                     android:text="@string/backlight_auto"
@@ -232,6 +204,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:button="@drawable/choice_radio"
+                    android:paddingStart="8dp"
                     android:minHeight="48dp"
                     android:saveEnabled="false"
                     android:text="@string/backlight_on"
@@ -243,6 +217,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:button="@drawable/choice_radio"
+                    android:paddingStart="8dp"
                     android:minHeight="48dp"
                     android:saveEnabled="false"
                     android:text="@string/backlight_off"

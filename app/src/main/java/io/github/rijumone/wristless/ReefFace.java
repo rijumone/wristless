@@ -1,7 +1,6 @@
 package io.github.rijumone.wristless;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Paint;
 import android.widget.RemoteViews;
 
@@ -16,8 +15,7 @@ import java.util.Locale;
  * reference photo, and converted to dp for the dial size. The bezel is 400 units wide; the square the
  * face fills is wider, so that the crown fits while the dial stays in the middle.
  *
- * <p>The watch is an automatic, so its seconds hand sweeps wherever Android can show that, unless the
- * user turns it off.
+ * <p>The watch is an automatic, so its seconds hand sweeps wherever Android can show that.
  */
 public final class ReefFace {
 
@@ -37,9 +35,6 @@ public final class ReefFace {
     private static final float DATE_SQUEEZE = 1.2f;
     private static final float WINDOW_H = 19.4f;
     private static final float WINDOW_CAP = 12.28f;
-
-    private static final String PREFS = "reef_settings";
-    private static final String KEY_SWEEP = "sweep";
 
     private static final FaceText.Line[] LINES = {
             new FaceText.Line(R.id.text_brand, R.font.archivo_expanded_semibold, DialTexts.REEF_BRAND,
@@ -68,7 +63,7 @@ public final class ReefFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, ReefArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, ReefArt.HANDS, colors);
-        AnalogFace.showSweep(context, views, ReefArt.HANDS, colors, sweepSetting(context),
+        AnalogFace.showSweep(context, views, ReefArt.HANDS, colors, SweepHand.isSupported(),
                 FaceText.px(AnalogFace.SWEEP_DETAIL * SECOND_UNITS * u, density), SECOND_UNITS / VIEWPORT);
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.reef_cap,
@@ -83,18 +78,5 @@ public final class ReefFace {
         FaceText.drawWindow(context, views, R.id.date, R.font.michroma, WINDOW_INK, Integer.toString(today.getDayOfMonth()),
                 DATE_CX, DATE_W, WINDOW_H, WINDOW_CAP, DATE_SQUEEZE, u, density);
         return views;
-    }
-
-    /** Whether the seconds hand sweeps: on by default, where the phone can show it. */
-    static boolean sweepSetting(Context context) {
-        return SweepHand.isSupported() && prefs(context).getBoolean(KEY_SWEEP, true);
-    }
-
-    static void setSweep(Context context, boolean sweep) {
-        prefs(context).edit().putBoolean(KEY_SWEEP, sweep).apply();
-    }
-
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 }

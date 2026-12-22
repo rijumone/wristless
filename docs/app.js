@@ -299,7 +299,6 @@
   const state = {
     heroFace: 'diver',
     activeDeckIndex: 0,
-    sweepMode: true, // Smooth seconds: 6Hz vs 1Hz
     customizerFace: null,
     colors: {}, // faceKey -> { sectionKey: '#rrggbb' }
     texts: {},  // faceKey -> { textKey: 'value' }
@@ -1125,7 +1124,7 @@
     const rawSec = now.getSeconds();
     const faceKey = svg.getAttribute('data-watch-face');
     // The automatics can sweep at 6Hz; the quartz-inspired faces tick at 1Hz
-    const sec = state.sweepMode && SWEEP_FACES.includes(faceKey)
+    const sec = SWEEP_FACES.includes(faceKey)
       ? rawSec + Math.floor((ms / 1000) * 6) / 6
       : rawSec;
     const min = now.getMinutes() + rawSec / 60;
@@ -1311,9 +1310,6 @@
     state.activeDeckIndex = clamped;
     const faceKey = FACE_ORDER[clamped];
     const displayName = (ANALOG_META[faceKey] || DIGITAL_META[faceKey]).name.toUpperCase();
-
-    const sweepBtn = document.getElementById('sweepToggleBtn');
-    if (sweepBtn) sweepBtn.hidden = !SWEEP_FACES.includes(faceKey);
 
     const counter = document.getElementById('stageCounter');
     if (counter) {
@@ -1646,16 +1642,6 @@
 
     document.getElementById('heroCustomizeBtn')?.addEventListener('click', () => {
       openCustomizer(state.heroFace);
-    });
-
-    // Sweep toggle (1Hz vs 6Hz), shown with the automatics
-    const sweepBtn = document.getElementById('sweepToggleBtn');
-    const sweepLbl = document.getElementById('sweepToggleLabel');
-    sweepBtn?.addEventListener('click', () => {
-      state.sweepMode = !state.sweepMode;
-      sweepBtn.classList.toggle('is-sweep', state.sweepMode);
-      sweepBtn.setAttribute('aria-pressed', String(state.sweepMode));
-      sweepLbl.textContent = `Smooth seconds: ${state.sweepMode ? 'on' : 'off'}`;
     });
 
     // Stage dots & arrows
