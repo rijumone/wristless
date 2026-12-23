@@ -20,8 +20,8 @@ android {
         // so no background service is needed.
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 5
+        versionName = "0.3.0"
     }
 
     signingConfigs {
