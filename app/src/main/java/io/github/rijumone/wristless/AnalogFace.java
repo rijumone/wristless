@@ -164,6 +164,16 @@ final class AnalogFace {
         }
     }
 
+    /**
+     * Sets the time zone every hand part shows: the face's chosen zone, or null to follow the phone. Set each
+     * time, as a launcher may apply new views to the old ones.
+     */
+    static void setTimeZone(RemoteViews views, HandPart[] parts, String zone) {
+        for (HandPart part : parts) {
+            views.setString(part.viewId, "setTimeZone", zone);
+        }
+    }
+
     /** Sizes and shows a still image centred in the frame. */
     static void showCentred(RemoteViews views, int id, Bitmap bitmap, float sizeDp) {
         views.setImageViewBitmap(id, bitmap);

@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.TextStyle;
 import java.util.Locale;
@@ -57,7 +58,10 @@ public final class WorldFace extends LcdFace {
      */
     public static RemoteViews build(Context context, float widthDp, float heightDp, boolean lcdTime) {
         WorldFace face = new WorldFace(context, widthDp, heightDp);
-        ZonedDateTime now = displayTime();
+        ZonedDateTime now = displayTime(Zones.of(context, Face.WORLD));
+        String zone = Zones.forViews(context, Face.WORLD);
+        face.views.setString(R.id.time_text, "setTimeZone", zone);
+        face.views.setString(R.id.dial, "setTimeZone", zone);
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
         face.showWatch(R.id.face, R.drawable.world_face_smooth, R.drawable.world_face_lit_smooth);
         for (Label label : LABELS) {
@@ -86,7 +90,7 @@ public final class WorldFace extends LcdFace {
     /** What changes from one minute to the next; with the hour's first minutes, the offset too (DST). */
     public static RemoteViews buildMinute(Context context, float widthDp, float heightDp) {
         WorldFace face = new WorldFace(context, widthDp, heightDp);
-        ZonedDateTime now = displayTime();
+        ZonedDateTime now = displayTime(Zones.of(context, Face.WORLD));
         face.drawTime(now);
         face.drawDayDate(now);
         if (now.getMinute() % 15 == 0) {
@@ -100,8 +104,8 @@ public final class WorldFace extends LcdFace {
      * The minute to show. Minute redraws are asked for a moment before the minute turns, and the
      * seconds wheel rounds to the nearest second, so look a second ahead.
      */
-    static ZonedDateTime displayTime() {
-        return ZonedDateTime.now().plusSeconds(1);
+    static ZonedDateTime displayTime(ZoneId zone) {
+        return ZonedDateTime.now(zone).plusSeconds(1);
     }
 
     // --- Live text ------------------------------------------------------------------------------
@@ -159,9 +163,9 @@ public final class WorldFace extends LcdFace {
         return bitmap;
     }
 
-    /** City of the device's time zone and its UTC offset, in the window above the map. */
+    /** City of the face's time zone and its UTC offset, in the window above the map. */
     private void drawCity(ZonedDateTime t) {
-        Zones.Place place = Zones.current(context);
+        Zones.Place place = Zones.place(context, t.getZone());
         String offset = Zones.offsetLabel(t.getOffset());
         showLcd(R.id.city, lit -> cityBitmap(place, offset, lit), place.name + ", " + offset, CITY_WIN);
     }
@@ -178,7 +182,7 @@ public final class WorldFace extends LcdFace {
 
     /** Land in grey, the time zone's band of it dark, a dotted grid, and the city marked. */
     private void drawMap(ZonedDateTime t) {
-        Zones.Place place = Zones.current(context);
+        Zones.Place place = Zones.place(context, t.getZone());
         showLcd(R.id.map, lit -> mapBitmap(t, place, lit), context.getString(R.string.world_map_description, place.name),
                 MAP_WIN);
     }

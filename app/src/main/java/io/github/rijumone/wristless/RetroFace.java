@@ -121,7 +121,8 @@ public final class RetroFace {
     public static RemoteViews build(Context context, float widthDp, float heightDp, boolean lcdTime) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_retro);
         RetroFace face = new RetroFace(context, views, scaleFor(widthDp, heightDp));
-        ZonedDateTime now = WorldFace.displayTime();
+        ZonedDateTime now = WorldFace.displayTime(Zones.of(context, Face.RETRO));
+        views.setString(R.id.time_text, "setTimeZone", Zones.forViews(context, Face.RETRO));
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
         Backlight.setDrawable(context, views, face.backlight, R.id.face, "setImageIcon", R.drawable.retro_face,
                 R.drawable.retro_face_lit);
@@ -149,7 +150,7 @@ public final class RetroFace {
     public static RemoteViews buildMinute(Context context, float widthDp, float heightDp) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_retro);
         RetroFace face = new RetroFace(context, views, scaleFor(widthDp, heightDp));
-        ZonedDateTime now = WorldFace.displayTime();
+        ZonedDateTime now = WorldFace.displayTime(Zones.of(context, Face.RETRO));
         face.drawTime(now);
         face.drawPm(now);
         face.drawDay(now);

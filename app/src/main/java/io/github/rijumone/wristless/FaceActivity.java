@@ -10,23 +10,27 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /** One face: live preview, its printed text, and adding it to the home screen. */
 public class FaceActivity extends Activity {
@@ -85,7 +89,7 @@ public class FaceActivity extends Activity {
             label.setText(slot.labelRes);
             EditText field = (EditText) inflater.inflate(R.layout.dial_text_field, container, false);
             field.setId(View.generateViewId());
-            field.setText(DialTexts.get(this, slot));
+            field.setText(DialTexts.stored(this, slot));
             label.setLabelFor(field.getId());
             container.addView(label);
             container.addView(field);
@@ -122,6 +126,18 @@ public class FaceActivity extends Activity {
                 pin();
             }
         });
+        showZone();
+        findViewById(R.id.zone_change).setOnClickListener(v -> chooseZone(R.string.zone_title,
+                getString(R.string.zone_phone), id -> {
+                    Zones.set(this, face, id);
+                    showZone();
+                    if (face.isDigital()) {
+                        face.updateAll(this);
+                    } else {
+                        AnalogWidgetProvider.refresh(this, face);
+                    }
+                    showPreview();
+                }));
         colors = face.colors(this);
         findViewById(R.id.colors_section).setVisibility(colors == null ? View.GONE : View.VISIBLE);
         if (colors != null) {
@@ -215,37 +231,98 @@ public class FaceActivity extends Activity {
     private void showGmtZone() {
         String id = SportsFace.gmtZoneSetting(this);
         ((TextView) findViewById(R.id.gmt_zone_value)).setText(
-                id.isEmpty() ? getString(R.string.gmt_zone_local) : zoneLabel(SportsFace.gmtZone(this)));
+                id.isEmpty() ? getString(R.string.gmt_zone_local) : Zones.label(SportsFace.gmtZone(this)));
     }
 
-    /** The phone's zone, UTC, then every region zone by name, each with its current offset. */
     private void chooseGmtZone() {
-        List<String> ids = new ArrayList<>();
-        ids.add("");
-        ids.add("UTC");
-        ZoneId.getAvailableZoneIds().stream()
-                .filter(id -> id.contains("/") && !id.startsWith("Etc/") && !id.startsWith("SystemV/"))
-                .sorted()
-                .forEach(ids::add);
-        String[] labels = new String[ids.size()];
-        for (int i = 0; i < labels.length; i++) {
-            labels[i] = ids.get(i).isEmpty() ? getString(R.string.gmt_zone_local) : zoneLabel(ZoneId.of(ids.get(i)));
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.gmt_zone_title)
-                .setItems(labels, (dialog, which) -> {
-                    SportsFace.setGmtZone(this, ids.get(which));
-                    showGmtZone();
-                    face.updateAll(this);
-                    showPreview();
-                })
-                .show();
+        chooseZone(R.string.gmt_zone_title, getString(R.string.gmt_zone_local), id -> {
+            SportsFace.setGmtZone(this, id);
+            showGmtZone();
+            face.updateAll(this);
+            showPreview();
+        });
     }
 
-    private static String zoneLabel(ZoneId zone) {
-        String offset = Zones.offsetLabel(zone.getRules().getOffset(Instant.now()));
-        String id = zone.getId();
-        return "UTC".equals(id) ? id : id.replace('_', ' ') + "  (" + offset + ")";
+    /** The face's zone, and the city it puts in the upper text's empty field as a hint. */
+    private void showZone() {
+        String id = Zones.chosen(this, face);
+        ((TextView) findViewById(R.id.zone_value)).setText(
+                id.isEmpty() ? getString(R.string.zone_phone) : Zones.label(ZoneId.of(id)));
+        for (int i = 0; i < face.slots.length; i++) {
+            String city = DialTexts.zoneCity(this, face.slots[i]);
+            if (city != null) {
+                fields[i].setHint(city);
+            } else {
+                fields[i].setHint(R.string.hint_brand);
+            }
+        }
+    }
+
+    /** One zone in the chooser; the list filters on its label. */
+    private static final class ZoneChoice {
+        final String id;
+        final String label;
+
+        ZoneChoice(String id, String label) {
+            this.id = id;
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /**
+     * Chooses a time zone: the first choice (stored as ""), UTC, then a city for every zone, by name, with a field to
+     * search them.
+     */
+    private void chooseZone(int titleRes, String first, Consumer<String> chosen) {
+        List<ZoneChoice> choices = new ArrayList<>();
+        choices.add(new ZoneChoice("", first));
+        for (String id : Zones.choices(this)) {
+            choices.add(new ZoneChoice(id, Zones.label(ZoneId.of(id))));
+        }
+        ArrayAdapter<ZoneChoice> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, choices);
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(20 * density);
+        box.setPadding(pad, Math.round(8 * density), pad, 0);
+        EditText search = new EditText(this);
+        search.setHint(R.string.zone_search);
+        search.setSingleLine(true);
+        search.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        box.addView(search);
+        ListView list = new ListView(this);
+        list.setAdapter(adapter);
+        int height = Math.round(Math.min(440 * density, getResources().getDisplayMetrics().heightPixels * 0.55f));
+        box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(titleRes)
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+                adapter.getFilter().filter(text);
+            }
+        });
+        list.setOnItemClickListener((parent, view, position, rowId) -> {
+            chosen.accept(adapter.getItem(position).id);
+            dialog.dismiss();
+        });
+        dialog.show();
     }
 
     /** The palettes, two to a row, with the one in use highlighted. */

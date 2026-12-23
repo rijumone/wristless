@@ -54,12 +54,13 @@ public final class OctagonFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, OctagonArt.LAYERS, colors, dialPx), dialDp);
         AnalogFace.tintHands(views, OctagonArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, OctagonArt.HANDS, Zones.forViews(context, Face.OCTAGON));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.octagon_cap,
                 colors.get("seconds"), FaceText.px(capDp, density)), capDp);
 
         FaceText.drawLines(context, views, LINES, colors.get("dial_print"), u, density);
-        FaceText.drawDate(context, views, R.id.date, R.font.archivo_semibold, DATE_INK, DATE_CX,
+        FaceText.drawDate(context, Zones.of(context, Face.OCTAGON), views, R.id.date, R.font.archivo_semibold, DATE_INK, DATE_CX,
                 DATE_APERTURE_W, DATE_APERTURE_H, DATE_CAP_SHARE, u, density);
         return views;
     }

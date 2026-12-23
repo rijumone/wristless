@@ -63,6 +63,7 @@ public final class ReefFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, ReefArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, ReefArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, ReefArt.HANDS, Zones.forViews(context, Face.REEF));
         AnalogFace.showSweep(context, views, ReefArt.HANDS, colors, SweepHand.isSupported(),
                 FaceText.px(AnalogFace.SWEEP_DETAIL * SECOND_UNITS * u, density), SECOND_UNITS / VIEWPORT);
         float capDp = CAP_UNITS * u;
@@ -70,7 +71,7 @@ public final class ReefFace {
                 colors.get("seconds"), FaceText.px(capDp, density)), capDp);
 
         FaceText.drawLines(context, views, LINES, colors.get("dial_print"), u, density);
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(Zones.of(context, Face.REEF));
         // The watch's day disc is in English.
         String day = today.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase(Locale.ENGLISH);
         FaceText.drawWindow(context, views, R.id.day, R.font.archivo_semibold, WINDOW_INK, day,

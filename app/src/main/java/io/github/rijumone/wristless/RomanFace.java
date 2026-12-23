@@ -46,6 +46,7 @@ public final class RomanFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, RomanArt.LAYERS, colors, dialPx), dialDp);
         AnalogFace.tintHands(views, RomanArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, RomanArt.HANDS, Zones.forViews(context, Face.ROMAN));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.roman_cap,
                 colors.get("seconds"), FaceText.px(capDp, density)), capDp);

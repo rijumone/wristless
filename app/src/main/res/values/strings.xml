@@ -157,7 +157,11 @@
     <string name="label_duo_wr">Above 6</string>
     <string name="gmt_zone_title">GMT hand</string>
     <string name="gmt_zone_body">The gold hand goes round once a day and reads against the 24-hour bezel. Choose the time zone it shows.</string>
-    <string name="gmt_zone_local">This phone\'s time zone</string>
+    <string name="gmt_zone_local">The watch\'s own time zone</string>
+    <string name="zone_title">Time zone</string>
+    <string name="zone_body">The time this watch shows, on all its widgets. A city chosen here is printed as the upper text while that is empty.</string>
+    <string name="zone_phone">This phone\'s time zone</string>
+    <string name="zone_search">Search cities</string>
     <string name="gmt_zone_choose">Change</string>
     <string name="badge_flip_title">Upside-down badge letter</string>
     <string name="badge_flip_body">Mirrors the badge\'s text top to bottom on all your Circuit widgets.</string>

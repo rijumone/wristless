@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * Printed text on the analog faces. The launcher draws widgets in its own process and can't load
@@ -92,9 +93,9 @@ final class FaceText {
     }
 
     /** The day of the month, centred in a date aperture (box and centre in units). */
-    static void drawDate(Context context, RemoteViews views, int viewId, int fontRes, int ink, float centreX,
+    static void drawDate(Context context, ZoneId zone, RemoteViews views, int viewId, int fontRes, int ink, float centreX,
                          float apertureW, float apertureH, float capShare, float u, float density) {
-        String day = Integer.toString(LocalDate.now().getDayOfMonth());
+        String day = Integer.toString(LocalDate.now(zone).getDayOfMonth());
         float boxW = apertureW * u;
         float boxH = apertureH * u;
         Paint paint = paint(context, fontRes, ink);

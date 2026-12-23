@@ -109,6 +109,50 @@
                 android:text="@string/exact_allow" />
         </LinearLayout>
 
+        <!-- The face's time zone: the phone's, or a city's. -->
+        <LinearLayout
+            android:id="@+id/zone_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="#FF1E2024"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/zone_title"
+                android:textColor="#FFEDEDED"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/zone_body"
+                android:textColor="#FF9EA2A8"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/zone_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#FFEDEDED"
+                android:textIsSelectable="true"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/zone_change"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:text="@string/gmt_zone_choose" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/gmt_card"
             android:layout_width="match_parent"

@@ -3,6 +3,8 @@ package io.github.rijumone.wristless;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.Locale;
+
 /** The user-editable printed text of each face, shared by every widget of that face. */
 public final class DialTexts {
 
@@ -20,6 +22,9 @@ public final class DialTexts {
             this.labelRes = labelRes;
         }
     }
+
+    /** The key of each face's upper text, the line a real watch prints its brand on. */
+    private static final String PRIMARY = "brand";
 
     private static final String DIVER = "diver_dial_text";
     private static final String WORLD = "world_dial_text";
@@ -162,8 +167,43 @@ public final class DialTexts {
     private DialTexts() {
     }
 
+    /**
+     * The text the face prints. A face's upper text (the brand line, empty by default) shows the city of the time
+     * zone chosen for the face, while the user hasn't written anything there.
+     */
     public static String get(Context context, Slot slot) {
+        String text = stored(context, slot);
+        if (text.isEmpty()) {
+            String city = zoneCity(context, slot);
+            if (city != null) {
+                return city;
+            }
+        }
+        return text;
+    }
+
+    /** The text as the user wrote it, without the time zone's city. */
+    static String stored(Context context, Slot slot) {
         return prefs(context, slot).getString(slot.key, context.getString(slot.defaultRes));
+    }
+
+    /**
+     * For a face's upper text, the city of the zone chosen for the face, in capitals; null for other lines, or if the
+     * face follows the phone.
+     */
+    static String zoneCity(Context context, Slot slot) {
+        if (!PRIMARY.equals(slot.key)) {
+            return null;
+        }
+        for (Face face : Face.values()) {
+            for (Slot s : face.slots) {
+                if (s == slot) {
+                    return Zones.chosen(context, face).isEmpty() ? null
+                            : Zones.city(Zones.of(context, face)).toUpperCase(Locale.ROOT);
+                }
+            }
+        }
+        return null;
     }
 
     public static String getDefault(Context context, Slot slot) {

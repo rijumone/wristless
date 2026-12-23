@@ -27,7 +27,7 @@ The top line is empty by default; the others default to `WR 200M`, `JAPAN` and `
 
 The second face is **World Time**: a digital world-time watch with a steel case, a large LCD time
 with live seconds, day and date, a small LCD analog dial with a 60-second ring, and a world map.
-The window above the map shows the city of the phone's time zone and its UTC offset; the map darkens
+The window above the map shows the city of the watch's time zone (see [Time zones](#time-zones)) and its UTC offset; the map darkens
 that zone's band and marks the city. This comes from the time-zone name and the time-zone database's
 coordinates for it (`assets/zones.tsv`), so it needs no location permission: anyone on India time
 sees Kolkata. Its printed text is editable too; the upper text is empty by default. Like the watch, it
@@ -44,7 +44,7 @@ The fourth face is **5 Sports**: an automatic GMT sports watch with a coin-edge 
 batons at 6 and 9, a big fluted crown at 4, a cushion date window at 3, lume hour and arrow minute hands, a black-tailed
 seconds hand and a gold GMT hand. Its printed text is editable: the upper text (empty by default),
 `Automatic` in script and `GMT`. The GMT hand shows UTC by default; the face screen lets you pick
-the phone's own zone or any other.
+the watch's own zone or any city's.
 
 The fifth face is **Data Bank**: a polished steel databank digital watch with raised lettering on a curved top
 band, side pushers and two large pushers below a big LCD. The LCD shows the day in dot-matrix
@@ -151,6 +151,14 @@ Each of these faces also has four ready-made palettes (5 Sports six, Roman seven
 offers the same ones (`Presets.java` and `docs/app.js`). *Reset defaults*, on every face, restores both
 the colours and the printed text.
 
+### Time zones
+
+Each face shows the phone's time zone by default. Its screen lets you choose another, by city, for all
+its widgets: the time, day and date, the moon, and the 24-hour hands follow that city's time. The list
+has a city for every time zone in the time-zone database, with its current UTC offset, and a search
+field. While a face's upper text (the line a real watch prints its brand on) is empty, the face prints
+the chosen city there, in capitals; text you write there takes its place.
+
 ## How it works
 
 Each analog widget stacks three layers (`res/layout/widget_diver.xml`, `widget_octagon.xml`):
@@ -163,7 +171,9 @@ Each analog widget stacks three layers (`res/layout/widget_diver.xml`, `widget_o
 
 On Android 12+ the system animates `AnalogClock` widgets, seconds hand included, so no service
 runs. `AnalogWidgetProvider` redraws the date from an inexact alarm just after midnight (the system
-may run it up to about 10 minutes late) and when the time, time zone or app changes. The in-app
+may run it up to about 10 minutes late) and when the time, time zone or app changes. A face set to
+another city's time zone gives its `AnalogClock`s and `TextClock` that zone (`setTimeZone`), and the date,
+midnight and the other hands follow it (`Zones`). The in-app
 preview uses the same views as the widget (`DiverFace`, `OctagonFace`, `SportsFace`, `RomanFace`, `SolarFace`, `DuoFace`, `MoonFace`, `ReefFace`, `ChronoFace`, `SunsetFace`, `CircuitFace`).
 
 **The GMT hand** turns once a day, which an `AnalogClock` can't do, so `SportsFace` draws it into a
@@ -358,7 +368,8 @@ scipy, Pillow and cairocffi as well as fontTools.
 `tools/gen_world.py` writes World Time: the watch (`res/drawable-nodpi/world_face.webp`, lit `world_face_lit.webp`, the picker's
 `world_preview.webp` and the website's copies of both), and the small dial's hands, the seconds wheel and the map as vector
 drawables (`res/drawable/world_*.xml`). It also writes
-`assets/zones.tsv` from the tzdata in `/usr/share/zoneinfo`, the shared positions in
+`assets/zones.tsv` (each zone's coordinates, marking the cities the time zone chooser offers) from the tzdata in
+`/usr/share/zoneinfo`, the shared positions in
 `WorldGeometry.java`, and the map from `tools/ne_110m_land.geojson` (Natural Earth 1:110m land,
 public domain), bent to the watch's own stylised one. Pass `--png FILE` to also write a preview of the face. It and
 `gen_databank.py` and `gen_retroblack.py` also write the face's line in `docs/watches-data.js`.

@@ -71,6 +71,7 @@ public final class SportsFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, SportsArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, SportsArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, SportsArt.HANDS, Zones.forViews(context, Face.SPORTS));
         AnalogFace.showSweep(context, views, SportsArt.HANDS, colors, SweepHand.isSupported(),
                 FaceText.px(AnalogFace.SWEEP_DETAIL * SECOND_UNITS * u, density), SECOND_UNITS / VIEWPORT);
         float capDp = CAP_UNITS * u;
@@ -80,7 +81,7 @@ public final class SportsFace {
 
         FaceText.drawLines(context, views, PRINT_LINES, colors.get("dial_print"), u, density);
         FaceText.drawLines(context, views, GMT_LINES, colors.get("gmt"), u, density);
-        FaceText.drawDate(context, views, R.id.date, R.font.archivo_semibold, DATE_INK, DATE_CX,
+        FaceText.drawDate(context, Zones.of(context, Face.SPORTS), views, R.id.date, R.font.archivo_semibold, DATE_INK, DATE_CX,
                 DATE_APERTURE_W, DATE_APERTURE_H, DATE_CAP_SHARE, u, density);
         return views;
     }
@@ -103,7 +104,7 @@ public final class SportsFace {
     static ZoneId gmtZone(Context context) {
         String id = gmtZoneSetting(context);
         if (id.isEmpty()) {
-            return ZoneId.systemDefault();
+            return Zones.of(context, Face.SPORTS);
         }
         try {
             return ZoneId.of(id);
@@ -112,7 +113,7 @@ public final class SportsFace {
         }
     }
 
-    /** The zone id the user chose for the GMT hand, or "" for the phone's own time zone. */
+    /** The zone id the user chose for the GMT hand, or "" for the watch's own time zone. */
     static String gmtZoneSetting(Context context) {
         return prefs(context).getString(KEY_GMT_ZONE, DEFAULT_GMT_ZONE);
     }

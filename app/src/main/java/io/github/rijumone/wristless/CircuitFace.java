@@ -80,6 +80,7 @@ public final class CircuitFace {
         AnalogFace.showCentred(views, R.id.dial,
                 AnalogFace.renderDial(context, CircuitArt.LAYERS, colors, FaceText.px(dialDp, density)), dialDp);
         AnalogFace.tintHands(views, CircuitArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, CircuitArt.HANDS, Zones.forViews(context, Face.CIRCUIT));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.circuit_cap,
                 colors.get("hands"), FaceText.px(capDp, density)), capDp);
@@ -88,7 +89,7 @@ public final class CircuitFace {
             drawLabel(context, views, label, colors.get(label.section), u, density);
         }
         drawBadge(context, views, colors.get("accent"), u, density);
-        showDate(views, colors.get("lcd_ink"), u, density);
+        showDate(views, LocalDate.now(Zones.of(context, Face.CIRCUIT)), colors.get("lcd_ink"), u, density);
         showSeconds(views, colors.get("lcd_ink"), u);
         return views;
     }
@@ -222,8 +223,7 @@ public final class CircuitFace {
     }
 
     /** The day in two letters and the day of the month, in slanted dots. */
-    private static void showDate(RemoteViews views, int ink, float u, float density) {
-        LocalDate today = LocalDate.now();
+    private static void showDate(RemoteViews views, LocalDate today, int ink, float u, float density) {
         int day = today.getDayOfMonth();
         String text = DAYS[today.getDayOfWeek().getValue() - 1] + (day < 10 ? " " : "") + day;
 

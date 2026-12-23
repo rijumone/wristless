@@ -43,7 +43,8 @@ public final class RetroBlackFace extends LcdFace {
      */
     public static RemoteViews build(Context context, float widthDp, float heightDp, boolean lcdTime) {
         RetroBlackFace face = new RetroBlackFace(context, widthDp, heightDp);
-        ZonedDateTime now = WorldFace.displayTime();
+        ZonedDateTime now = WorldFace.displayTime(Zones.of(context, Face.RETRO_BLACK));
+        face.views.setString(R.id.time_text, "setTimeZone", Zones.forViews(context, Face.RETRO_BLACK));
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
         face.showWatch(R.id.face, R.drawable.retroblack_face_smooth, R.drawable.retroblack_face_lit_smooth);
         for (int i = 0; i < LABELS.length; i++) {
@@ -72,7 +73,7 @@ public final class RetroBlackFace extends LcdFace {
     /** What changes from one minute to the next. */
     public static RemoteViews buildMinute(Context context, float widthDp, float heightDp) {
         RetroBlackFace face = new RetroBlackFace(context, widthDp, heightDp);
-        ZonedDateTime now = WorldFace.displayTime();
+        ZonedDateTime now = WorldFace.displayTime(Zones.of(context, Face.RETRO_BLACK));
         face.drawTime(now);
         face.drawDate(now);
         return face.views;

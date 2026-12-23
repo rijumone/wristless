@@ -56,12 +56,13 @@ public final class DiverFace {
         int dialPx = px(dialDp, density);
         AnalogFace.showCentred(views, R.id.dial, AnalogFace.renderDial(context, DiverArt.LAYERS, colors, dialPx), dialDp);
         AnalogFace.tintHands(views, DiverArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, DiverArt.HANDS, Zones.forViews(context, Face.DIVER));
         float capDp = 16f * u;
         AnalogFace.showCentred(views, R.id.cap,
                 AnalogFace.renderTinted(context, R.drawable.diver_cap, colors.get("hands"), px(capDp, density)), capDp);
 
         FaceText.drawLines(context, views, LINES, print, u, density);
-        FaceText.drawDate(context, views, R.id.date, R.font.michroma, DATE_INK, DATE_CX,
+        FaceText.drawDate(context, Zones.of(context, Face.DIVER), views, R.id.date, R.font.michroma, DATE_INK, DATE_CX,
                 DATE_APERTURE_W, DATE_APERTURE_H, DATE_CAP_SHARE, u, density);
         return views;
     }

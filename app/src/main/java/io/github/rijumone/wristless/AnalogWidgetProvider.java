@@ -80,7 +80,8 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
     }
 
     private void scheduleMidnight(Context context) {
-        long midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        ZoneId zone = Zones.of(context, face());
+        long midnight = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
         context.getSystemService(AlarmManager.class)
                 .setWindow(AlarmManager.RTC, midnight + 1_000, MIDNIGHT_WINDOW_MS, newDayIntent(context));
     }
@@ -89,6 +90,11 @@ public abstract class AnalogWidgetProvider extends AppWidgetProvider {
         Intent intent = new Intent(context, getClass()).setAction(ACTION_NEW_DAY);
         return PendingIntent.getBroadcast(context, 0, intent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Redraws every widget of the face and sets its alarms again, e.g. after its time zone changes. */
+    static void refresh(Context context, Face face) {
+        context.sendBroadcast(new Intent(context, face.provider).setAction(ACTION_NEW_DAY));
     }
 
     /** Redraws every widget of the face, e.g. after its text or colours change. */

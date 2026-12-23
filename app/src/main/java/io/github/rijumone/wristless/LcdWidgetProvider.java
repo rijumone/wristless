@@ -120,11 +120,11 @@ public abstract class LcdWidgetProvider extends AppWidgetProvider {
     private static void schedule(Context context, Face face) {
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         if (alarms.canScheduleExactAlarms()) {
-            ZonedDateTime shown = WorldFace.displayTime().truncatedTo(ChronoUnit.MINUTES);
+            ZonedDateTime shown = WorldFace.displayTime(Zones.of(context, face)).truncatedTo(ChronoUnit.MINUTES);
             long next = shown.plusMinutes(1).toInstant().toEpochMilli() - LEAD_MS;
             Alarms.exact(context, next, tickIntent(context, face));
         } else {
-            ZoneId zone = ZoneId.systemDefault();
+            ZoneId zone = Zones.of(context, face);
             LocalDate today = LocalDate.now(zone);
             long next = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
             if ((face == Face.RETRO || face == Face.RETRO_BLACK) && LocalTime.now(zone).getHour() < 12) {

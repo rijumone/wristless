@@ -82,6 +82,7 @@ public final class DuoFace {
         size(views, R.id.hands, HANDS_UNITS * u, HANDS_UNITS * u);
         FaceText.place(views, R.id.hands, 0f, -PIVOT_UP * u);
         AnalogFace.tintHands(views, DuoArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, DuoArt.HANDS, Zones.forViews(context, Face.DUO));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.duo_cap,
                 colors.get("hands"), FaceText.px(capDp, density)), capDp);
@@ -94,7 +95,7 @@ public final class DuoFace {
 
     /** Today's month, day and weekday. */
     private static void drawLcd(Context context, RemoteViews views, int ink, float u, float density) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(Zones.of(context, Face.DUO));
         String month = Integer.toString(today.getMonthValue());
         String date = Integer.toString(today.getDayOfMonth());
         String weekday = WEEKDAYS[today.getDayOfWeek().getValue() - 1];

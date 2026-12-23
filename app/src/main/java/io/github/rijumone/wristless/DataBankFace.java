@@ -47,7 +47,8 @@ public final class DataBankFace extends LcdFace {
      */
     public static RemoteViews build(Context context, float widthDp, float heightDp, boolean lcdTime) {
         DataBankFace face = new DataBankFace(context, widthDp, heightDp);
-        ZonedDateTime now = WorldFace.displayTime();
+        ZonedDateTime now = WorldFace.displayTime(Zones.of(context, Face.DATABANK));
+        face.views.setString(R.id.time_text, "setTimeZone", Zones.forViews(context, Face.DATABANK));
         face.setBox(R.id.face, FACE_X, FACE_Y, FACE_X + FACE_W, FACE_Y + FACE_H);
         face.showWatch(R.id.face, R.drawable.databank_face_smooth, R.drawable.databank_face_lit_smooth);
         for (Label label : LABELS) {
@@ -71,7 +72,7 @@ public final class DataBankFace extends LcdFace {
     /** What changes from one minute to the next. */
     public static RemoteViews buildMinute(Context context, float widthDp, float heightDp) {
         DataBankFace face = new DataBankFace(context, widthDp, heightDp);
-        ZonedDateTime now = WorldFace.displayTime();
+        ZonedDateTime now = WorldFace.displayTime(Zones.of(context, Face.DATABANK));
         face.drawTime(now);
         face.drawDay(now);
         face.drawDate(now);

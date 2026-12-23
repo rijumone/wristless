@@ -59,7 +59,8 @@ public final class MoonFace {
         float heightDp = FACE_H * u;
         float density = context.getResources().getDisplayMetrics().density;
         FaceColors colors = colors(context);
-        LocalDate today = LocalDate.now();
+        ZoneId zone = Zones.of(context, Face.MOON);
+        LocalDate today = LocalDate.now(zone);
 
         Bitmap dial = AnalogFace.renderDial(context, MoonArt.LAYERS, colors,
                 FaceText.px(widthDp, density), FaceText.px(heightDp, density));
@@ -67,7 +68,7 @@ public final class MoonFace {
         canvas.scale(dial.getWidth() / FACE_W, dial.getHeight() / FACE_H);
         canvas.translate(FACE_W / 2f, FACE_H / 2f);
         float pxPerUnit = dial.getWidth() / FACE_W;
-        drawMoon(context, canvas, colors, moonAngle(today), pxPerUnit);
+        drawMoon(context, canvas, colors, moonAngle(today, zone), pxPerUnit);
         Bitmap hand = AnalogFace.renderTinted(context, R.drawable.moon_subhand, colors.get("hands"),
                 Math.max(1, Math.round(SUBHAND_UNITS * pxPerUnit)));
         drawSubHand(canvas, hand, DAY_X, today.getDayOfWeek().getValue() % 7 * 360f / 7f);  // Sunday at the top
@@ -77,6 +78,7 @@ public final class MoonFace {
 
         size(views, R.id.hands, HANDS_UNITS * u, HANDS_UNITS * u);
         AnalogFace.tintHands(views, MoonArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, MoonArt.HANDS, Zones.forViews(context, Face.MOON));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.moon_cap,
                 colors.get("seconds"), FaceText.px(capDp, density)), capDp);
@@ -90,8 +92,8 @@ public final class MoonFace {
      * month, from -90 (new, the moon behind the left hump) to 90. It counts mean lunar months from a
      * known new moon to noon of that day, so it can be about half a day from the true phase.
      */
-    static float moonAngle(LocalDate date) {
-        long noon = date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+    static float moonAngle(LocalDate date, ZoneId zone) {
+        long noon = date.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
         double months = ((double) noon / DAY_MS - NEW_MOON) / LUNAR_MONTH;
         return (float) ((months - Math.floor(months) - 0.5) * 180);
     }

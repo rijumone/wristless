@@ -58,13 +58,14 @@ public final class SolarFace {
         drawRing(context, dial, colors.get("dial_print"));
         AnalogFace.showCentred(views, R.id.dial, dial, dialDp);
         AnalogFace.tintHands(views, SolarArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, SolarArt.HANDS, Zones.forViews(context, Face.SOLAR));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.solar_cap,
                 colors.get("seconds"), FaceText.px(capDp, density)), capDp);
 
         FaceText.drawLines(context, views, LINES, colors.get("dial_print"), u, density);
         FaceText.drawLines(context, views, SMALL_LINES, colors.get("small_print"), u, density);
-        showDate(views, u, density);
+        showDate(views, LocalDate.now(Zones.of(context, Face.SOLAR)), u, density);
         return views;
     }
 
@@ -96,8 +97,7 @@ public final class SolarFace {
     }
 
     /** The LCD: the day in two letters and the day of the month, in dots. */
-    private static void showDate(RemoteViews views, float u, float density) {
-        LocalDate today = LocalDate.now();
+    private static void showDate(RemoteViews views, LocalDate today, float u, float density) {
         int day = today.getDayOfMonth();
         String text = DAYS[today.getDayOfWeek().getValue() - 1] + (day < 10 ? " " : "") + day;
 

@@ -54,6 +54,7 @@ public final class ChronoFace {
 
         drawSub24(context, views, dialDp, colors);
         AnalogFace.tintHands(views, ChronoArt.HANDS, colors);
+        AnalogFace.setTimeZone(views, ChronoArt.HANDS, Zones.forViews(context, Face.CHRONO));
         float capDp = CAP_UNITS * u;
         AnalogFace.showCentred(views, R.id.cap, AnalogFace.renderTinted(context, R.drawable.chrono_cap,
                 colors.get("seconds"), FaceText.px(capDp, density)), capDp);
@@ -67,14 +68,14 @@ public final class ChronoFace {
         float u = dialDp / VIEW;
         float sizeDp = SUB24_UNITS * u;
         int sizePx = FaceText.px(sizeDp, context.getResources().getDisplayMetrics().density);
-        AnalogFace.showCentred(views, R.id.sub24, AnalogFace.renderStack(context, colors, sizePx, sub24Angle(),
+        AnalogFace.showCentred(views, R.id.sub24, AnalogFace.renderStack(context, colors, sizePx, sub24Angle(context),
                 SUB24_DRAWABLES, SUB24_SECTIONS), sizeDp);
         FaceText.place(views, R.id.sub24, SUB24_X * u, SUB24_Y * u);
     }
 
-    /** Degrees clockwise from 24 at the top: one turn a day, in the phone's time zone. */
-    static float sub24Angle() {
-        LocalTime now = LocalTime.now();
+    /** Degrees clockwise from 24 at the top: one turn a day, in the watch's time zone. */
+    static float sub24Angle(Context context) {
+        LocalTime now = LocalTime.now(Zones.of(context, Face.CHRONO));
         float minutes = now.getHour() * 60 + now.getMinute() + now.getSecond() / 60f;
         return minutes / (24 * 60) * 360f;
     }
@@ -106,7 +107,7 @@ public final class ChronoFace {
 
     /** The day of the month in the window at 4:30, turned with the disc as on the watch. */
     private static void drawDate(Context context, Canvas canvas) {
-        String day = Integer.toString(LocalDate.now().getDayOfMonth());
+        String day = Integer.toString(LocalDate.now(Zones.of(context, Face.CHRONO)).getDayOfMonth());
         Paint paint = FaceText.paint(context, R.font.michroma, DATE_INK);
         paint.setTextSize(DATE_CAP / FaceText.capRatio(paint));
         paint.setTextScaleX(Math.min(DATE_SQUEEZE, DATE_W * 0.94f / paint.measureText(day)));
