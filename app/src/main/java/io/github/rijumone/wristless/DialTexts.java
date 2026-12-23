@@ -189,7 +189,7 @@ public final class DialTexts {
 
     /**
      * For a face's upper text, the city of the zone chosen for the face, in capitals; null for other lines, or if the
-     * face follows the phone.
+     * face follows the phone. World Time shows the city in its LCD window instead.
      */
     static String zoneCity(Context context, Slot slot) {
         if (!PRIMARY.equals(slot.key)) {
@@ -198,7 +198,7 @@ public final class DialTexts {
         for (Face face : Face.values()) {
             for (Slot s : face.slots) {
                 if (s == slot) {
-                    return Zones.chosen(context, face).isEmpty() ? null
+                    return face == Face.WORLD || Zones.chosen(context, face).isEmpty() ? null
                             : Zones.city(Zones.of(context, face)).toUpperCase(Locale.ROOT);
                 }
             }

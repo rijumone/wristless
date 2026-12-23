@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wristless — Watch Faces for Your Android Home Screen</title>
-  <meta name="description" content="Watch faces inspired by real watches as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta name="description" content="Watch faces inspired by real watches as live Android 12+ home-screen widgets. Customise every dial line, colour and time zone. Zero ads, zero tracking.">
   <meta name="keywords" content="Wristless, Android watch widgets, home screen clock widget, analog clock widget, digital watch widget, Android 12 clock widget, diver watch, world time, GMT">
   <meta name="author" content="Wristless">
   <meta name="robots" content="index, follow">
@@ -22,7 +22,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://wristless.riju.tech/">
   <meta property="og:title" content="Wristless — Watch Faces for Your Android Home Screen">
-  <meta property="og:description" content="Fifteen analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line and colour. Zero ads, zero tracking.">
+  <meta property="og:description" content="Fifteen analog and digital watch faces as live Android 12+ home-screen widgets. Customise every dial line, colour and time zone. Zero ads, zero tracking.">
   <meta property="og:image" content="https://wristless.riju.tech/assets/og.png">
   <meta property="og:image:secure_url" content="https://wristless.riju.tech/assets/og.png">
   <meta property="og:image:type" content="image/png">
@@ -45,7 +45,7 @@
     "name": "Wristless",
     "operatingSystem": "Android 12+",
     "applicationCategory": "PersonalizationApplication",
-    "description": "Analog and digital watch faces as native Android 12+ home-screen widgets with editable dial text and per-component colours.",
+    "description": "Analog and digital watch faces as native Android 12+ home-screen widgets with editable dial text, per-component colours and a time zone per face.",
     "url": "https://wristless.riju.tech/",
     "image": "https://wristless.riju.tech/assets/og.png"
   }
@@ -119,7 +119,7 @@
           </div>
           <h2 class="heading-1">Real watch craft.<br>On your phone.</h2>
           <p class="hero-lead">
-            Fifteen analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, and keep everything on-device.
+            Fifteen analog and digital watch faces built directly as native home-screen widgets—never Wear OS faces. Edit every line of printed dial text, tint every layer, set each face to any city's time, and keep everything on-device.
           </p>
           <div class="hero-actions">
             <a href="#faces" class="cta-outline cta-outline--accent">
@@ -240,7 +240,7 @@
                   <p class="cards-item-subtitle">LCD time, dial &amp; map</p>
                   <div class="cards-item-mobile-watch"><div class="watch-frame js-mobile-watch" data-face="world"></div></div>
                   <p class="cards-item-desc">
-                    Steel case, large custom LCD digits with rolling seconds wheel, small LCD analog dial, month-first date, and a world map that highlights your time zone band and marks your city locally via <code>zones.tsv</code>—zero location permission.
+                    Steel case, large custom LCD digits with rolling seconds wheel, small LCD analog dial, month-first date, and a world map that highlights the time zone band and marks the city (yours, or any you choose) locally via <code>zones.tsv</code>—zero location permission.
                   </p>
                   <hr class="cards-item-sep">
                   <div class="cards-item-specs">
@@ -903,6 +903,11 @@
           <div class="cust-presets" id="custPresets"></div>
         </div>
 
+        <div id="custZoneWrap">
+          <p class="cust-group-title" id="custZoneTitle">Time Zone</p>
+          <div id="custZone"></div>
+        </div>
+
         <div id="custTextWrap">
           <p class="cust-group-title">Dial Text</p>
           <div class="cust-field-grid" id="custTextFields"></div>
@@ -918,6 +923,7 @@
   </div>
 
   <script src="./watches-data.js"></script>
+  <script src="./zones.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

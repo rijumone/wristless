@@ -157,7 +157,12 @@ Each face shows the phone's time zone by default. Its screen lets you choose ano
 its widgets: the time, day and date, the moon, and the 24-hour hands follow that city's time. The list
 has a city for every time zone in the time-zone database, with its current UTC offset, and a search
 field. While a face's upper text (the line a real watch prints its brand on) is empty, the face prints
-the chosen city there, in capitals; text you write there takes its place.
+the chosen city there, in capitals; text you write there takes its place. World Time doesn't, as the
+window above its map already shows the city.
+
+The website's customiser offers the same choice on every face, starting from the visitor's own time zone;
+its cities and their places on World Time's map are in `docs/zones.js`, which `tools/gen_world.py` writes
+with `assets/zones.tsv`.
 
 ## How it works
 

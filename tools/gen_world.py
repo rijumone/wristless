@@ -17,6 +17,7 @@ Outputs (paths relative to the repo root):
   res/drawable/world_sec_*.xml       seconds digits on a wheel turned by an AnalogClock's second hand
   res/drawable/world_land.xml        land outlines for the map (Natural Earth, public domain)
   assets/zones.tsv                   time-zone id -> latitude, longitude, listed city or not (tzdata)
+  docs/zones.js                      the website's copy of zones.tsv
   java/.../WorldGeometry.java        positions shared with WorldFace.java
   docs/watches-data.js, docs/assets/watches/world.webp and world_lit.webp   the website's copy
 
@@ -432,6 +433,20 @@ def coord(s):
     return dms(lat, 2), dms(lon, 3)
 
 
+def web_zones(table):
+    """The website's copy of zones.tsv, for World Time's map and the customiser's time zone choice."""
+    rows = []
+    for line in table.splitlines():
+        if line.startswith("#") or not line:
+            continue
+        zid, lat, lon, listed = line.split("\t")
+        rows.append(f'  {json.dumps(zid)}: [{float(lat):g}, {float(lon):g}, {listed}]')
+    return ("// Where each time zone's city is, for World Time's map, and the cities the customiser offers: a copy of the app's\n"
+            "// app/src/main/assets/zones.tsv (written by tools/gen_world.py from tzdata, public domain). id: [latitude, longitude,\n"
+            "// 1 for a city the database lists (offered as a choice), 0 for another name of one]. Written by tools/gen_world.py.\n"
+            "window.WRISTLESS_ZONES = {\n" + ",\n".join(rows) + "\n};\n")
+
+
 def zones():
     places = {}
     for name in ("zone1970.tab", "zone.tab"):  # zone.tab last: one entry per country, more cities
@@ -693,6 +708,7 @@ def main():
     write(os.path.join(DRAWABLE, "world_land.xml"), land().xml())
     os.makedirs(ASSETS, exist_ok=True)
     write(os.path.join(ASSETS, "zones.tsv"), zones())
+    write(os.path.join(DOCS, "zones.js"), web_zones(zones()))
     write(os.path.join(JAVA, "WorldGeometry.java"), java(wheel_size, letters))
     write_web_face(os.path.join(DOCS, "watches-data.js"), "world", web(letters), kind="digital")
 

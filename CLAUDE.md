@@ -76,7 +76,8 @@ In `app/src/main/java/io/github/rijumone/wristless/`:
 - `Zones`: each face's time zone (the phone's by default, or a city's), city names and coordinates. Anything that reads the
   time or date must use `Zones.of(context, face)`, never the system default, and every `AnalogClock` hand and LCD
   `TextClock` gets `setTimeZone(Zones.forViews(...))`, null included, since a launcher may reapply new views to old
-  ones. While a face's upper text (slot key `brand`) is empty, `DialTexts.get` returns the chosen city; the editor
+  ones. While a face's upper text (slot key `brand`) is empty, `DialTexts.get` returns the chosen city (not on World
+  Time, whose LCD window shows it); the editor
   uses `DialTexts.stored`.
 - `ExactAlarmActivity`: the widget configure activity of the LCD faces. It asks for the exact-alarm
   permission when such a widget is added, unless it's granted or was declined in the last 2 minutes.

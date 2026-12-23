@@ -126,6 +126,9 @@ public class FaceActivity extends Activity {
                 pin();
             }
         });
+        if (face == Face.WORLD) {
+            ((TextView) findViewById(R.id.zone_body)).setText(R.string.zone_body_world);
+        }
         showZone();
         findViewById(R.id.zone_change).setOnClickListener(v -> chooseZone(R.string.zone_title,
                 getString(R.string.zone_phone), id -> {

@@ -279,21 +279,131 @@
     },
   };
 
-  // Approximate lon/lat lookup for major tz prefixes/cities so World Time marks the user's zone cleanly
-  const ZONE_COORDS = {
-    Kolkata: [88.36, 22.57], Mumbai: [72.88, 19.07], Delhi: [77.21, 28.61],
-    Tokyo: [139.69, 35.69], Seoul: [126.98, 37.57], Singapore: [103.82, 1.35],
-    Hong_Kong: [114.17, 22.32], Shanghai: [121.47, 31.23], Taipei: [121.56, 25.03],
-    Bangkok: [100.50, 13.75], Dubai: [55.27, 25.20], Riyadh: [46.68, 24.71],
-    London: [-0.13, 51.51], Paris: [2.35, 48.86], Berlin: [13.40, 52.52],
-    Zurich: [8.54, 47.37], Rome: [12.50, 41.90], Madrid: [-3.70, 40.42],
-    New_York: [-74.01, 40.71], Chicago: [-87.63, 41.88], Denver: [-104.99, 39.74],
-    Los_Angeles: [-118.24, 34.05], Toronto: [-79.38, 43.65], Vancouver: [-123.12, 49.28],
-    Sao_Paulo: [-46.63, -23.55], Buenos_Aires: [-58.38, -34.60], Mexico_City: [-99.13, 19.43],
-    Sydney: [151.21, -33.87], Melbourne: [144.96, -37.81], Auckland: [174.76, -36.85],
-    Cairo: [31.24, 30.04], Johannesburg: [28.05, -26.20], Nairobi: [36.82, -1.29],
-    UTC: [0, 51.48],
-  };
+  // =========================================================================
+  // Time zones: each face shows the visitor's own zone ('') or a city's, as the app does (Zones.java)
+  // =========================================================================
+
+  // Zone id -> [latitude, longitude, 1 for a listed city or 0 for another name of one] (zones.js)
+  const ZONE_TABLE = window.WRISTLESS_ZONES || {};
+  let ownZoneId = 'UTC';
+  try {
+    ownZoneId = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch (_) {}
+
+  // One formatter per zone, made when first needed; null for a zone this browser doesn't know
+  const zoneFormatters = new Map();
+  function zoneFormatter(id) {
+    if (!zoneFormatters.has(id)) {
+      let fmt = null;
+      try {
+        fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: id, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+        });
+      } catch (_) {}
+      zoneFormatters.set(id, fmt);
+    }
+    return zoneFormatters.get(id);
+  }
+
+  // A zone's offset from UTC in minutes at a moment ('' is the visitor's own zone)
+  function offsetAt(zone, ms) {
+    if (!zone) return -new Date(ms).getTimezoneOffset();
+    const fmt = zoneFormatter(zone);
+    if (!fmt) return 0;
+    const f = {};
+    for (const part of fmt.formatToParts(ms)) f[part.type] = Number(part.value);
+    const minute = Math.floor(ms / 60000);
+    return Date.UTC(f.year, f.month - 1, f.day, f.hour % 24, f.minute) / 60000 - minute;
+  }
+
+  // The same, for every animation frame: offsets change only on whole minutes, so each zone keeps the current minute's
+  const zoneOffsets = new Map();
+  function zoneOffset(zone, ms) {
+    if (!zone) return -new Date(ms).getTimezoneOffset();
+    const minute = Math.floor(ms / 60000);
+    const cached = zoneOffsets.get(zone);
+    if (cached && cached[0] === minute) return cached[1];
+    const offset = offsetAt(zone, ms);
+    zoneOffsets.set(zone, [minute, offset]);
+    return offset;
+  }
+
+  // Everything a face shows of the time, as the wall clock of its zone reads it. The seconds don't depend on the zone.
+  function faceTime(faceKey, ms = Date.now()) {
+    const zone = state.zones[faceKey] || '';
+    const offset = zoneOffset(zone, ms);
+    const wall = new Date(ms + offset * 60000);
+    return {
+      ms, offset,
+      year: wall.getUTCFullYear(), month: wall.getUTCMonth(), date: wall.getUTCDate(), day: wall.getUTCDay(),
+      hours: wall.getUTCHours(), minutes: wall.getUTCMinutes(), seconds: wall.getUTCSeconds(), millis: wall.getUTCMilliseconds(),
+    };
+  }
+
+  // The city a zone is named after, e.g. "Buenos Aires"; "UTC" for UTC, GMT and fixed offsets (Zones.city)
+  function zoneCity(id) {
+    const slash = id.lastIndexOf('/');
+    if (id.startsWith('Etc/') || slash < 0) return 'UTC';
+    return id.slice(slash + 1).replace(/_/g, ' ');
+  }
+
+  // "UTC", "UTC+5:30", "UTC-4" (Zones.offsetLabel)
+  function offsetLabel(minutes) {
+    if (!minutes) return 'UTC';
+    const abs = Math.abs(minutes);
+    return `UTC${minutes < 0 ? '-' : '+'}${Math.floor(abs / 60)}${abs % 60 ? `:${String(abs % 60).padStart(2, '0')}` : ''}`;
+  }
+
+  // "Kolkata  (UTC+5:30)", with the zone's offset now (Zones.label)
+  function zoneLabel(id) {
+    const offset = offsetLabel(zoneOffset(id, Date.now()));
+    return id === 'UTC' || zoneCity(id) === 'UTC' ? offset : `${zoneCity(id)}  (${offset})`;
+  }
+
+  // The zones to choose from: UTC, then one per city, by city name (Zones.choices). The cities are those the time zone
+  // database lists (zones.js, as in the app), plus any newer zone the browser knows and the table doesn't; without
+  // the table, the browser's own list. Only zones this browser can show are offered.
+  let zoneChoices = null;
+  function zoneChoiceList() {
+    if (zoneChoices) return zoneChoices;
+    let supported = [];
+    try {
+      supported = Intl.supportedValuesOf('timeZone');
+    } catch (_) {}
+    const ids = new Set(Object.keys(ZONE_TABLE).filter((id) => ZONE_TABLE[id][2]));
+    for (const id of supported) {
+      if (!(id in ZONE_TABLE) && id.includes('/') && !id.startsWith('Etc/')) ids.add(id);
+    }
+    const collator = new Intl.Collator();
+    const cities = [...ids].filter((id) => zoneFormatter(id)).sort((a, b) => collator.compare(zoneCity(a), zoneCity(b)));
+    zoneChoices = ['UTC', ...cities];
+    return zoneChoices;
+  }
+
+  // World Time's city window and map, and Data Bank's DST, for the face's zone
+  function zoneInfo(faceKey) {
+    const zone = state.zones[faceKey] || '';
+    const id = zone || ownZoneId;
+    const now = Date.now();
+    const offset = zoneOffset(zone, now);
+    const city = zoneCity(id).toUpperCase();
+    const at = city === 'UTC' ? null : ZONE_TABLE[id];
+    const year = new Date(now + offset * 60000).getUTCFullYear();
+    const [jan, jul] = [Date.UTC(year, 0, 1), Date.UTC(year, 6, 1)].map((ms) => offsetAt(zone, ms));
+    return { city, coords: at ? [at[1], at[0]] : null, offsetHours: offset / 60, utcLabel: offsetLabel(offset), isDst: offset > Math.min(jan, jul) };
+  }
+
+  // A line of dial text as the face prints it: while the upper text is empty, a face set to a city prints the city
+  // there, except World Time, whose window above the map shows it (DialTexts.get)
+  function zoneBrand(faceKey) {
+    const zone = state.zones[faceKey];
+    return zone && faceKey !== 'world' ? zoneCity(zone).toUpperCase() : '';
+  }
+
+  function dialText(faceKey, key) {
+    const text = state.texts[faceKey]?.[key] || '';
+    return key === 'brand' && text === '' ? zoneBrand(faceKey) : text;
+  }
 
   // App state per face
   const state = {
@@ -303,9 +413,11 @@
     colors: {}, // faceKey -> { sectionKey: '#rrggbb' }
     texts: {},  // faceKey -> { textKey: 'value' }
     toggles: {}, // faceKey -> { toggleKey: true/false }
+    zones: {},   // faceKey -> a zone id, or '' for the visitor's own
   };
 
   function initDefaultState() {
+    for (const key of FACE_ORDER) state.zones[key] = '';
     for (const key of Object.keys(ANALOG_META)) {
       state.colors[key] = {};
       for (const sec of (DATA.analog[key]?.sections || [])) {
@@ -414,9 +526,10 @@
     return el;
   }
 
-  // Degrees the moon disc is turned from full moon: half a turn per lunar month (MoonFace.moonAngle)
-  function moonAngle(moon, date) {
-    const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTime() / 86400000;
+  // Degrees the moon disc is turned from full moon: half a turn per lunar month, at noon of the face's day in its zone
+  // (MoonFace.moonAngle)
+  function moonAngle(moon, t) {
+    const noon = (Date.UTC(t.year, t.month, t.date, 12) - t.offset * 60000) / 86400000;
     const months = (noon - moon.newMoon) / moon.month;
     return (months - Math.floor(months) - 0.5) * 180;
   }
@@ -457,7 +570,7 @@
         fill: meta.date.color,
         'data-role': 'date-day',
       });
-      dateText.textContent = String(new Date().getDate());
+      dateText.textContent = String(faceTime(faceKey).date);
       svg.appendChild(dateText);
     }
 
@@ -582,7 +695,7 @@
           'data-arc-fit': t.maxW,
         });
         const path = createSvgEl('textPath', { href: `#${id}`, startOffset: '50%', 'text-anchor': 'middle', 'data-text-key': t.key });
-        path.textContent = state.texts[faceKey][t.key] || '';
+        path.textContent = dialText(faceKey, t.key);
         el.appendChild(path);
         svg.appendChild(el);
         continue;
@@ -604,7 +717,7 @@
         ...(t.transform ? { transform: t.transform } : {}),
         ...(t.section ? { 'data-arc-fit': t.maxW } : {}),
       });
-      el.textContent = state.texts[faceKey][t.key] || '';
+      el.textContent = dialText(faceKey, t.key);
       svg.appendChild(el);
     }
 
@@ -733,28 +846,6 @@
     path.setAttribute('d', d);
   }
 
-  function getZoneInfo() {
-    let tz = 'UTC';
-    try {
-      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    } catch (_) {}
-    const parts = tz.split('/');
-    const rawCity = parts[parts.length - 1] || 'UTC';
-    const cityDisplay = rawCity.replace(/_/g, ' ').toUpperCase();
-    const coords = ZONE_COORDS[rawCity] || null;
-    const now = new Date();
-    const offsetMin = -now.getTimezoneOffset();
-    const sign = offsetMin >= 0 ? '+' : '-';
-    const absM = Math.abs(offsetMin);
-    const oh = Math.floor(absM / 60);
-    const om = absM % 60;
-    const utcLabel = om === 0 ? `UTC${sign}${oh}` : `UTC${sign}${oh}:${String(om).padStart(2, '0')}`;
-    const jan = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
-    const jul = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
-    const isDst = now.getTimezoneOffset() < Math.max(jan, jul);
-    return { tz, cityDisplay, coords, offsetHours: offsetMin / 60, utcLabel, isDst };
-  }
-
   // Several copies of a watch can be on the page, and a gradient or clip found by id comes from the first
   // one, which fails if that copy is hidden. So each copy gets its own ids.
   let idCopies = 0;
@@ -879,7 +970,7 @@
 
   function addLabels(svg, d, faceKey) {
     for (const p of d.labels) {
-      const text = state.texts[faceKey][p.key];
+      const text = dialText(faceKey, p.key);
       if (!text) continue;
       if (p.style === 'band') {
         svg.appendChild(bandText(p, d.band, text));
@@ -995,7 +1086,7 @@
   function renderWorldWatch(container) {
     if (!DATA.digital.world) return;
     const d = digitalLook('world');
-    const zone = getZoneInfo();
+    const zone = zoneInfo('world');
     const svg = startDigitalWatch('world', 'World Time live digital watch face', ['time', 'sec', 'pm', 'day', 'date'], d);
 
     // Map: land in grey, the time zone's band of it dark, a dotted grid, and the city marked
@@ -1017,7 +1108,7 @@
     svg.appendChild(mapG);
 
     const city = { ...d.city, fill: d.ink };
-    svg.appendChild(printText(city, zone.cityDisplay, city.y[0]));
+    svg.appendChild(printText(city, zone.city, city.y[0]));
     svg.appendChild(printText(city, zone.utcLabel, city.y[1]));
     for (const name of ['hour', 'minute', 'second']) {
       svg.appendChild(createSvgEl('path', { d: d.dial.hands[name], fill: d.ink, 'data-world-hand': name }));
@@ -1031,7 +1122,7 @@
     if (!DATA.digital.databank) return;
     const d = digitalLook('databank');
     const svg = startDigitalWatch('databank', 'Data Bank live digital watch face', ['day', 'time', 'sec', 'date'], d);
-    if (getZoneInfo().isDst) svg.appendChild(printText(d.dst, 'DST'));
+    if (zoneInfo('databank').isDst) svg.appendChild(printText(d.dst, 'DST'));
     container.innerHTML = '';
     container.appendChild(svg);
   }
@@ -1119,16 +1210,16 @@
 
   function updateSingleWatchTime(svg) {
     if (!svg) return;
-    const now = new Date();
-    const ms = now.getMilliseconds();
-    const rawSec = now.getSeconds();
     const faceKey = svg.getAttribute('data-watch-face');
+    const now = faceTime(faceKey);   // the wall clock of the face's zone
+    const ms = now.millis;
+    const rawSec = now.seconds;
     // The automatics can sweep at 6Hz; the quartz-inspired faces tick at 1Hz
     const sec = SWEEP_FACES.includes(faceKey)
       ? rawSec + Math.floor((ms / 1000) * 6) / 6
       : rawSec;
-    const min = now.getMinutes() + rawSec / 60;
-    const hr = (now.getHours() % 12) + min / 60;
+    const min = now.minutes + rawSec / 60;
+    const hr = (now.hours % 12) + min / 60;
 
     const secDeg = sec * 6;
     const minDeg = min * 6;
@@ -1137,12 +1228,12 @@
     if (DIGITAL_META[faceKey]) {
       const d = looks.get(svg) || DATA.digital[faceKey];
       const pad = (v) => String(v).padStart(2, ' ');
-      const h24 = now.getHours();
+      const h24 = now.hours;
       const pm = h24 >= 12;
-      const hm = pad(h24 % 12 || 12) + String(now.getMinutes()).padStart(2, '0');
+      const hm = pad(h24 % 12 || 12) + String(now.minutes).padStart(2, '0');
       const secStr = String(rawSec).padStart(2, '0');
-      const date = pad(now.getMonth() + 1) + pad(now.getDate());
-      const day = DAYS_3[now.getDay()];
+      const date = pad(now.month + 1) + pad(now.date);
+      const day = DAYS_3[now.day];
       if (faceKey === 'world') {
         const turns = { hour: hrDeg, minute: minDeg, second: secDeg };
         for (const el of svg.querySelectorAll('[data-world-hand]')) {
@@ -1154,7 +1245,7 @@
         setLcd(svg, 'day', day, d, () => lcdText('DialLCD', day, d.day), false);
         setLcd(svg, 'date', date, d, () => lcdText('DialLCDBold', date, d.date) + lcdRects([d.date.dash]), false);
       } else if (faceKey === 'retro') {
-        const [day2, dom] = [DAYS_2[now.getDay()], pad(now.getDate())];
+        const [day2, dom] = [DAYS_2[now.day], pad(now.date)];
         const colon = d.colon.y.map((y) => `<circle cx="${d.colon.x}" cy="${y}" r="${d.colon.r}"/>`).join('');
         setLcd(svg, 'day', day2, d, () => lcdText('DialLCDClassicSmall', day2, d.day), false);
         setLcd(svg, 'date', dom, d, () => lcdText('DialLCDClassicSmall', dom, d.date), false);
@@ -1162,14 +1253,14 @@
         setLcd(svg, 'time', hm, d, () => lcdText('DialLCDClassic', hm, d.time) + colon, false);
         setLcd(svg, 'sec', secStr, d, () => lcdText('DialLCDClassic', secStr, d.sec), false);
       } else if (faceKey === 'retroblack') {
-        const [day2, dom] = [DAYS_2[now.getDay()], pad(now.getDate())];
+        const [day2, dom] = [DAYS_2[now.day], pad(now.date)];
         setLcd(svg, 'day', day2, d, () => negativeLcd(d, d.day.edge, lcdText('DialLCDNegativeSmall', day2, d.day)));
         setLcd(svg, 'date', dom, d, () => negativeLcd(d, d.date.edge, lcdText('DialLCDNegativeSmall', dom, d.date)));
         setLcd(svg, 'pm', String(pm), d, () => (pm ? negativePm(d) : ''));
         setLcd(svg, 'time', hm, d, () => negativeLcd(d, d.time.edge, lcdText('DialLCDNegative', hm, d.time) + lcdRects(d.colon, 4.5)));
         setLcd(svg, 'sec', secStr, d, () => negativeLcd(d, d.sec.edge, lcdText('DialLCDNegative', secStr, d.sec)));
       } else {
-        const year = String(now.getFullYear());
+        const year = String(now.year);
         setLcd(svg, 'day', day, d, () => dotDay(d.dots, day));
         setLcd(svg, 'time', hm + pm, d, () => lcdText('DialLCDUprightBold', hm, d.time) + lcdRects(d.colon) +
           (pm ? lcdText('DialLCDUprightBold', 'P', { ...d.pm, x: [d.pm.x] }) : ''));
@@ -1189,44 +1280,46 @@
     if (mEl) mEl.setAttribute('transform', `rotate(${minDeg.toFixed(2)} 200 200)`);
     if (sEl) sEl.setAttribute('transform', `rotate(${secDeg.toFixed(2)} 200 200)`);
     if (gEl) {
-      const utcMin = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+      // UTC, whatever the face's zone
+      const utc = new Date(now.ms);
+      const utcMin = utc.getUTCHours() * 60 + utc.getUTCMinutes() + utc.getUTCSeconds() / 60;
       const gmtDeg = (utcMin / 1440) * 360;
       gEl.setAttribute('transform', `rotate(${gmtDeg.toFixed(2)} 200 200)`);
     }
     const dayNumEl = svg.querySelector('[data-role="date-day"]');
-    const dStr = String(now.getDate());
+    const dStr = String(now.date);
     if (dayNumEl && dayNumEl.textContent !== dStr) dayNumEl.textContent = dStr;
     for (const w of DATA.analog[faceKey].window || []) {
-      setWindowText(svg.querySelector(`[data-role="${w.role}"]`), w, w.role === 'window-day' ? DAYS_3[now.getDay()] : dStr);
+      setWindowText(svg.querySelector(`[data-role="${w.role}"]`), w, w.role === 'window-day' ? DAYS_3[now.day] : dStr);
     }
     const sub24El = svg.querySelector('[data-role="sub24"]');
     if (sub24El) {
       // One turn a day, from 24 at the top (ChronoFace.sub24Angle)
-      const dayMin = now.getHours() * 60 + now.getMinutes() + rawSec / 60;
+      const dayMin = now.hours * 60 + now.minutes + rawSec / 60;
       sub24El.setAttribute('transform', `rotate(${((dayMin / 1440) * 360).toFixed(2)} 200 200)`);
     }
     for (const el of svg.querySelectorAll('[data-arc-fit]')) fitArcText(el);
     syncBadge(svg, faceKey);
     const discEl = svg.querySelector('[data-role="moon-disc"]');
-    const today = now.toDateString();
+    const today = `${now.year}-${now.month + 1}-${now.date}`;
     if (discEl && discEl.dataset.date !== today) {
       discEl.dataset.date = today;
       const { moon } = DATA.analog[faceKey];
       discEl.setAttribute('transform', `rotate(${moonAngle(moon, now).toFixed(2)} ${moon.pivot.join(' ')})`);
-      svg.querySelector('[data-role="sub-day"]').setAttribute('transform', `rotate(${((now.getDay() * 360) / 7).toFixed(2)} 200 200)`);
-      svg.querySelector('[data-role="sub-date"]').setAttribute('transform', `rotate(${((now.getDate() * 360) / 31).toFixed(2)} 200 200)`);
+      svg.querySelector('[data-role="sub-day"]').setAttribute('transform', `rotate(${((now.day * 360) / 7).toFixed(2)} 200 200)`);
+      svg.querySelector('[data-role="sub-date"]').setAttribute('transform', `rotate(${((now.date * 360) / 31).toFixed(2)} 200 200)`);
     }
     const dotEl = svg.querySelector('[data-role="dot-lcd"]');
-    if (dotEl) drawDotLcd(dotEl, DATA.analog[faceKey].lcd, DAYS_2[now.getDay()] + dStr.padStart(2, ' '));
+    if (dotEl) drawDotLcd(dotEl, DATA.analog[faceKey].lcd, DAYS_2[now.day] + dStr.padStart(2, ' '));
     const segEl = svg.querySelector('[data-role="seg-sec"]');
     if (segEl) drawSegSeconds(segEl, DATA.analog[faceKey].seg, rawSec);
     const lcdEl = svg.querySelector('[data-role="lcd-day"]');
-    const lcdDate = `${now.getMonth() + 1}/${dStr}`;
+    const lcdDate = `${now.month + 1}/${dStr}`;
     if (lcdEl && lcdEl.dataset.date !== lcdDate) {
       lcdEl.dataset.date = lcdDate;
       lcdEl.textContent = dStr;
-      svg.querySelector('[data-role="lcd-month"]').textContent = String(now.getMonth() + 1);
-      svg.querySelector('[data-role="lcd-weekday"]').textContent = DAYS_2[now.getDay()];
+      svg.querySelector('[data-role="lcd-month"]').textContent = String(now.month + 1);
+      svg.querySelector('[data-role="lcd-weekday"]').textContent = DAYS_2[now.day];
     }
   }
 
@@ -1254,7 +1347,7 @@
         applyAnalogTint(custSvg, faceKey);
         for (const el of custSvg.querySelectorAll('[data-text-key]')) {
           const k = el.getAttribute('data-text-key');
-          el.textContent = state.texts[faceKey][k] || '';
+          el.textContent = dialText(faceKey, k);
         }
         drawRingText(custSvg, faceKey);
         syncBadge(custSvg, faceKey);
@@ -1459,7 +1552,8 @@
       inp.id = id;
       inp.type = 'text';
       inp.className = 'cust-input';
-      inp.placeholder = t.defaultVal || 'Empty by default';
+      // While the upper text is empty, the face prints its city there: shown as the field's hint
+      inp.placeholder = (t.key === 'brand' && zoneBrand(faceKey)) || t.defaultVal || 'Empty by default';
       inp.value = state.texts[faceKey][t.key] || '';
       inp.maxLength = 22;
       inp.addEventListener('input', () => {
@@ -1470,6 +1564,11 @@
       wrap.appendChild(inp);
       textFieldsEl.appendChild(wrap);
     }
+
+    // The time zone, by city
+    const zoneEl = document.getElementById('custZone');
+    zoneEl.innerHTML = '';
+    zoneEl.appendChild(zoneControl(faceKey));
 
     // Switches, such as Circuit's upside-down badge letter
     const togglesEl = document.getElementById('custToggles');
@@ -1567,6 +1666,152 @@
     };
     show();
     return group;
+  }
+
+  // The face's time zone: the visitor's own, UTC or a city, picked from a list that the field above it searches
+  // (FaceActivity's time zone chooser). The upper text's hint follows it.
+  let zonePickers = 0;
+  function zoneControl(faceKey) {
+    const wrap = document.createElement('div');
+    wrap.className = 'cust-field cust-zone';
+    const n = ++zonePickers;
+    const inp = document.createElement('input');
+    Object.assign(inp, { id: `cust-zone-input-${n}`, type: 'text', className: 'cust-input cust-zone-input', autocomplete: 'off', spellcheck: false });
+    inp.placeholder = 'Search for a city';
+    inp.setAttribute('aria-labelledby', 'custZoneTitle');   // the group's title, "Time Zone"
+    inp.setAttribute('role', 'combobox');
+    inp.setAttribute('aria-autocomplete', 'list');
+    inp.setAttribute('aria-expanded', 'false');
+    inp.setAttribute('aria-controls', `cust-zone-list-${n}`);
+    const list = document.createElement('ul');
+    list.id = `cust-zone-list-${n}`;
+    list.className = 'cust-zone-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Time zones');
+    list.hidden = true;
+    const none = document.createElement('li');
+    none.className = 'cust-zone-none';
+    none.textContent = 'No city found';
+    const box = document.createElement('div');
+    box.className = 'cust-zone-box';
+    box.append(inp, list);
+    wrap.appendChild(box);
+
+    const current = () => state.zones[faceKey] || '';
+    const labelOf = (id) => (id ? zoneLabel(id) : 'Your time zone');
+    const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    let options = null;   // [li, words to search], made when the list first opens
+    let shown = [];
+    let active = -1;
+
+    const build = () => {
+      const own = `(${zoneCity(ownZoneId)}, ${offsetLabel(zoneOffset('', Date.now()))})`;
+      options = ['', ...zoneChoiceList()].map((id, i) => {
+        const li = document.createElement('li');
+        li.id = `cust-zone-${n}-${i}`;
+        li.className = 'cust-zone-option';
+        li.setAttribute('role', 'option');
+        li.dataset.zone = id;
+        const name = document.createElement('span');
+        const detail = document.createElement('span');
+        detail.className = 'cust-zone-offset';
+        if (!id) {
+          name.textContent = 'Your time zone';
+          detail.textContent = own;
+        } else {
+          const city = zoneCity(id);
+          const offset = offsetLabel(zoneOffset(id, Date.now()));
+          name.textContent = city === 'UTC' ? offset : city;
+          if (city !== 'UTC') detail.textContent = `(${offset})`;
+        }
+        li.append(name, ...(detail.textContent ? ['  ', detail] : []));
+        li.addEventListener('mousedown', (e) => {
+          e.preventDefault();   // keep the field's focus until the choice is made
+          choose(id);
+        });
+        list.appendChild(li);
+        return [li, fold(`${li.textContent} ${id.replace(/[_/]/g, ' ')}`)];
+      });
+      list.appendChild(none);
+    };
+
+    const setActive = (i) => {
+      if (active >= 0 && shown[active]) shown[active].classList.remove('is-active');
+      active = shown.length ? Math.max(0, Math.min(shown.length - 1, i)) : -1;
+      if (active < 0) {
+        inp.removeAttribute('aria-activedescendant');
+        return;
+      }
+      shown[active].classList.add('is-active');
+      inp.setAttribute('aria-activedescendant', shown[active].id);
+      shown[active].scrollIntoView({ block: 'nearest' });
+    };
+
+    // Shows the zones whose city, offset or id has every word typed; all of them for an empty search
+    const open = (query) => {
+      if (!options) build();
+      const words = fold(query).split(/\s+/).filter(Boolean);
+      shown = [];
+      for (const [li, text] of options) {
+        const match = words.every((w) => text.includes(w));
+        li.hidden = !match;
+        const selected = li.dataset.zone === current();
+        li.classList.toggle('is-selected', selected);
+        li.setAttribute('aria-selected', String(selected));
+        li.classList.remove('is-active');
+        if (match) shown.push(li);
+      }
+      none.hidden = shown.length > 0;
+      list.hidden = false;
+      inp.setAttribute('aria-expanded', 'true');
+      active = -1;
+      const at = words.length ? 0 : shown.findIndex((li) => li.dataset.zone === current());
+      if (words.length) list.scrollTop = 0;
+      setActive(at);
+      if (!words.length && shown[at]) list.scrollTop = shown[at].offsetTop - list.clientHeight / 2 + shown[at].offsetHeight / 2;
+    };
+
+    const close = () => {
+      list.hidden = true;
+      inp.setAttribute('aria-expanded', 'false');
+      inp.removeAttribute('aria-activedescendant');
+      inp.value = labelOf(current());
+    };
+
+    const choose = (id) => {
+      state.zones[faceKey] = id;
+      close();
+      const brand = document.getElementById(`cust-txt-${faceKey}-brand`);
+      const slot = (ANALOG_META[faceKey] || DIGITAL_META[faceKey]).texts.find((t) => t.key === 'brand');
+      if (brand && slot) brand.placeholder = zoneBrand(faceKey) || slot.defaultVal || 'Empty by default';
+      refreshFaceInstances(faceKey);
+    };
+
+    inp.value = labelOf(current());
+    inp.addEventListener('focus', () => {
+      inp.select();
+      open('');
+    });
+    inp.addEventListener('click', () => {
+      if (list.hidden) open('');
+    });
+    inp.addEventListener('input', () => open(inp.value));
+    inp.addEventListener('blur', close);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) open('');
+        else setActive(active + (e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === 'Enter' && !list.hidden) {
+        e.preventDefault();
+        if (shown[active]) choose(shown[active].dataset.zone);
+      } else if (e.key === 'Escape' && !list.hidden) {
+        e.stopPropagation();   // closes the list, not the customiser
+        close();
+        inp.select();
+      }
+    });
+    return wrap;
   }
 
   function closeCustomizer() {

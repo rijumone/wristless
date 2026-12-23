@@ -161,6 +161,7 @@
     <string name="zone_title">Time zone</string>
     <string name="zone_body">The time this watch shows, on all its widgets. A city chosen here is printed as the upper text while that is empty.</string>
     <string name="zone_phone">This phone\'s time zone</string>
+    <string name="zone_body_world">The time this watch shows, on all its widgets. The window above the map shows its city.</string>
     <string name="zone_search">Search cities</string>
     <string name="gmt_zone_choose">Change</string>
     <string name="badge_flip_title">Upside-down badge letter</string>
